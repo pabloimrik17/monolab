@@ -1,6 +1,6 @@
 # Workspace
 
-How the monolab monorepo classifies its projects, how Clean Architecture code is divided inside them, and the tests each kind of project carries. Business language lives in each product's own glossary; this one covers the workspace itself.
+How the monolab monorepo classifies its projects, how Clean Architecture code is divided inside them, the tests each kind of project carries and the tools its checks run. Business language lives in each product's own glossary; this one covers the workspace itself.
 
 ## Language
 
@@ -152,3 +152,45 @@ Using every published library in at least one of the monorepo's own apps or pack
 **Legacy test**:
 A test written under the strategy that predates this policy, kept only until it is replaced and never to be imitated.
 _Avoid_: old test.
+
+### Tooling
+
+**Node toolchain**:
+The Node and pnpm versions the whole workspace installs, builds and runs its scripts with.
+_Avoid_: runtime, engines.
+
+**External tool**:
+A command-line program the workspace's checks run that is not distributed as an npm package, so it is neither part of the Node toolchain nor a dev dependency.
+_Avoid_: binary, runtime, dev dependency, security tool.
+
+**CVE gate**:
+The check that fails a change when its lockfile resolves a package with a known advisory of blocking severity; below that severity it only reports.
+_Avoid_: audit, vulnerability scan.
+
+**Accepted advisory**:
+An advisory the CVE gate ignores until a review date, recorded with a reason and an owner.
+_Avoid_: whitelist, suppression, exception.
+
+**Secret scan**:
+The check that fails a change when one of its commits adds text matching a credential pattern.
+_Avoid_: leak check, gitleaks.
+
+**False positive**:
+A Secret scan match that is not a credential, recorded with a reason so the Secret scan skips it. A real credential is never one: it is revoked and becomes a Revoked secret.
+_Avoid_: whitelist, allowlist, ignored leak, exception.
+
+**Revoked secret**:
+A real credential that stays in history after it was revoked, recorded with its revocation date so the Secret scan skips that one occurrence; the same credential added again fails the Secret scan.
+_Avoid_: False positive, ignored leak.
+
+**Workflow lint**:
+The check that fails a change when a CI workflow would not run as written: invalid syntax, a wrong expression or action input, or a shell mistake in one of its steps.
+_Avoid_: actionlint, workflow validation.
+
+**Workflow audit**:
+The check that fails a change when a CI workflow could be abused: permissions broader than its jobs need, untrusted input reaching a command, credentials left where later steps can read them, or an action not pinned to an exact commit.
+_Avoid_: zizmor, workflow scan, workflow security scan.
+
+**Accepted finding**:
+A Workflow lint or Workflow audit finding left in place on purpose, recorded with the reason it stays. Unlike an Accepted advisory, it has no review date.
+_Avoid_: False positive, which belongs to the Secret scan; suppression, whitelist, exception.

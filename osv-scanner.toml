@@ -1,0 +1,28 @@
+# CVE gate policy (docs/adr/0014-osv-scanner-with-a-severity-filter-as-the-cve-gate.md)
+#
+# CI blocks on a finding scored CVSS >= 7.0, and on an unscored one unless its
+# database labels it LOW or MODERATE (.github/osv-gate.jq). Everything else is
+# reported only.
+#
+# This file is the only valve. An Accepted advisory is one [[IgnoredVulns]] entry:
+#   id          = the advisory id osv-scanner reports (GHSA-…, CVE-…)
+#   ignoreUntil = review date, at most 90 days after the entry is added; past it,
+#                 the advisory blocks again. Switch to effectiveUntil once the
+#                 pinned osv-scanner is >= 2.7.1, which deprecates ignoreUntil.
+#   reason      = why it cannot be fixed yet, ending with "Owner: <handle>"
+# Review rejects an entry missing any of them.
+#
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-xxxx-xxxx"
+# ignoreUntil = 2027-02-17
+# reason = "No fixed version; only reached through dev tooling. Owner: pfe"
+
+[[IgnoredVulns]]
+id = "GHSA-mrhx-c7xc-m3w5"
+ignoreUntil = 2027-02-17
+reason = "zod 3.25.76 has no fixed 3.x release; the fix is zod 4. Investlab pins zod 3 directly (agentic-task-vfdd) and the Codecov bundler plugin core requires it (agentic-task-fu5s). Owner: pfe"
+
+[[IgnoredVulns]]
+id = "GHSA-3r8g-jcqq-3p5j"
+ignoreUntil = 2027-02-17
+reason = "@sveltejs/kit 2.70.0 in green-beard is fixed only in 3.1.1; the SvelteKit 3 migration is agentic-task-wmnx, blocked by the Codecov plugin replacement. Owner: pfe"

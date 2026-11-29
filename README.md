@@ -6,8 +6,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Monorepo](https://img.shields.io/badge/Monorepo-Nx-blue)](https://nx.dev)
 [![Nx Cloud](https://img.shields.io/badge/Nx%20Cloud-Enabled-blue?logo=nx)](https://nx.app/)
-[![Node.js](https://img.shields.io/badge/Node.js-24.21.0-green?logo=node.js)](https://nodejs.org)
-[![pnpm](https://img.shields.io/badge/pnpm-12.14.0-orange?logo=pnpm)](https://pnpm.io/)
+[![Node.js](https://img.shields.io/badge/Node.js-26.13.1-green?logo=node.js)](https://nodejs.org)
+[![pnpm](https://img.shields.io/badge/pnpm-12.21.0-orange?logo=pnpm)](https://pnpm.io/)
 ![CodeRabbit Pull Request Reviews](https://img.shields.io/coderabbit/prs/github/pabloimrik17/monolab?utm_source=oss&utm_medium=github&utm_campaign=pabloimrik17%2Fmonolab&labelColor=171717&color=FF570A&link=https%3A%2F%2Fcoderabbit.ai&label=CodeRabbit+Reviews)
 [![Maintained with](https://img.shields.io/badge/Maintained%20with-❤️-red)](https://github.com/pabloimrik17/monolab)
 
@@ -57,7 +57,7 @@ npm install @m0n0lab/http-client
 
 ### Node.js Installation
 
-This project uses Node.js version 24.21.0. To install and use this specific version:
+This project uses Node.js version 26.13.1. To install and use this specific version:
 
 1. Make sure you have [nvm (Node Version Manager)](https://github.com/nvm-sh/nvm) installed
 2. Clone the repository and navigate to the project directory
@@ -67,31 +67,91 @@ This project uses Node.js version 24.21.0. To install and use this specific vers
 nvm use
 ```
 
-This will automatically read the `.nvmrc` file and switch to Node.js version 24.21.0.
+This will automatically read the `.nvmrc` file and switch to Node.js version 26.13.1.
 
 ### Package Manager Setup
 
-This project uses pnpm as the package manager. To activate pnpm version 12.14.0 using corepack:
+This project uses pnpm as the package manager. To install pnpm version 12.21.0 with npm:
 
-1. Make sure you have corepack enabled:
-
-```bash
-corepack enable
-```
-
-2. Activate pnpm version 12.14.0:
+1. Install pnpm version 12.21.0 globally:
 
 ```bash
-corepack prepare pnpm@12.14.0 --activate
+npm install -g pnpm@12.21.0
 ```
 
-3. Verify the installation:
+2. Verify the installation:
 
 ```bash
 pnpm --version
 ```
 
-The output should be `12.14.0`.
+The output should be `12.21.0`.
+
+### External tools
+
+An external tool is a command-line program that a check runs and that is not an npm package. Node.js and pnpm are not external tools: they stay on `.nvmrc` and `packageManager`.
+
+External tools are managed with [mise](https://mise.jdx.dev/getting-started.html). Install mise 2026.10.0 or newer.
+
+Versions are pinned in `mise.toml` and checksums in `mise.lock`. Renovate keeps both current. Git hooks install the tools on first use, so there is no setup step.
+
+To run osv-scanner by hand:
+
+```bash
+mise x -- osv-scanner scan source -L pnpm-lock.yaml --config osv-scanner.toml
+```
+
+It exits with 1 when it finds advisories.
+
+gitleaks runs the Secret scan. It scans staged changes in the pre-commit hook, the commits no remote has in the pre-push hook, and the full history in CI. Any finding blocks the commit, the push or the CI run.
+
+To run it by hand:
+
+```bash
+mise x -- gitleaks git --redact -v --log-opts="--remerge-diff HEAD"
+```
+
+To tell a False positive from a real credential, look at the matched line without `--redact`. A live token or key is a real credential. An identifier or test value that only fits the rule's pattern is a False positive. When in doubt, treat it as real.
+
+To record a False positive:
+
+- Add an `[[allowlists]]` entry to `.gitleaks.toml`.
+- Set `targetRules` to the one rule that matched.
+- Add a pattern for the matched text.
+- Add a `description` saying why it is not a credential.
+
+To handle a real credential found by a hook, remove it from the staged changes or the unpushed commits. That copy has not reached the remote. If the same value already appears in pushed history, treat it as exposed and follow the steps for pushed history below.
+
+To handle a real credential found in pushed history:
+
+- Revoke it at the provider first.
+- Add its commit fingerprint (`<commit>:<file>:<rule>:<line>`) to `.gitleaksignore`, under a comment `# revoked YYYY-MM-DD: <provider, reason>`. Only that one commit is skipped, so the same credential added again fails the Secret scan.
+- Remove it from the code in the same pull request. Squash and rebase merges create new commits the fingerprint does not name, so the credential must not reach `develop`.
+- Never add a fingerprint without a commit (`<file>:<rule>:<line>`, as the pre-commit hook prints it): it skips that line in every commit.
+- Never record a real credential as a False positive.
+
+Pushed history is never rewritten.
+
+actionlint runs the Workflow lint and zizmor runs the Workflow audit. Both check the workflow files staged in the pre-commit hook and every workflow in the `workflows` CI job. Any finding blocks the commit or the CI run.
+
+The hook skips shellcheck for `run:` steps and zizmor's online audits. CI runs both.
+
+To run them by hand from the repository root:
+
+```bash
+mise x -- actionlint -pyflakes=
+GH_TOKEN=$(gh auth token) mise x -- zizmor .
+```
+
+Without a token, add `--offline` to the zizmor command. That skips the online audits, as the hook does.
+
+On Apple Silicon, if actionlint hangs, add `-shellcheck=` to its command. CI still runs shellcheck.
+
+Fix every finding except an Accepted finding. To record an Accepted finding, write the reason where the tool reads it:
+
+- zizmor: add `# zizmor: ignore[<audit>] <reason>` on the line it reports.
+- shellcheck: add `# shellcheck disable=SC<code> # <reason>` in the script, above the line.
+- Any other actionlint finding: add an `ignore` pattern for the file path and the message to `.github/actionlint.yaml`, with a comment saying why.
 
 ## Testing
 

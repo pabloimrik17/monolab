@@ -7,6 +7,7 @@ const ESLINT_MAX_WARNINGS = 40;
 const MARKDOWN_FILES = /\.(?:md|markdown)$/;
 const FALLOW_FILES = /\.(?:ts|tsx|js|jsx|mjs|cjs|json|jsonc)$/;
 const RENOVATE_FILES = /(?:^|\/)renovate\.json$/;
+const WORKFLOW_FILES = /^\.github\/workflows\/[^/]+\.ya?ml$/;
 
 function toRelativePath(filename: string): string {
     return path.relative(process.cwd(), filename).replaceAll("\\", "/");
@@ -46,10 +47,9 @@ function whenStaged(pattern: RegExp, command: string, filenames: readonly string
 export default defineConfig({
     // Steps run in order, so writers never overlap; an array a step returns runs in parallel.
     "**/*": [
+        "oxfmt --no-error-on-unmatched-pattern",
         (filenames: readonly string[]): string =>
             `${affected("lint:eslint:fix", filenames)} -- --max-warnings=${ESLINT_MAX_WARNINGS}`,
-        // After ESLint: its unused-import removal leaves code that oxfmt must re-format.
-        "oxfmt --no-error-on-unmatched-pattern",
         // Each fixer writes only its own file type, so they can run together.
         (filenames: readonly string[]): string[] => [
             ...forStaged(
@@ -59,6 +59,7 @@ export default defineConfig({
             ),
             affected("lint:stylelint:fix", filenames),
         ],
+        "oxfmt --no-error-on-unmatched-pattern",
         (filenames: readonly string[]): string[] => [
             "pnpm run lint:knip",
             // New-only ratchet vs the merge-base; the full-repo lint:fallow gate stays in push CI.
@@ -68,6 +69,9 @@ export default defineConfig({
                 "pnpx --package renovate@44.181.6 renovate-config-validator --strict",
                 filenames,
             ),
+            ...forStaged(WORKFLOW_FILES, "mise x -- zizmor --offline", filenames),
+            // No shellcheck: actionlint 1.7.12 can deadlock on it (rhysd/actionlint#650); CI runs it.
+            ...forStaged(WORKFLOW_FILES, "mise x -- actionlint -shellcheck= -pyflakes=", filenames),
         ],
     ],
 });

@@ -13,7 +13,9 @@
         "investlab:test": "nx run-many -t test -p @m0n0lab/investlab @m0n0lab/investlab-api",
         "health:coverage": "node scripts/merge-coverage.mjs && fallow health --coverage coverage/merged",
         "lint:fallow": "fallow dead-code --fail-on-issues",
-        "lint:knip": "knip --max-issues 60 && knip --cycles --max-issues 1",
+        "lint:knip": "knip --max-issues 40 && knip --cycles --max-issues 1",
+        "lint:knip:production": "knip --production --max-issues 60",
+        "lint:knip:production:strict": "knip --strict --max-issues 60",
         "lint:legacy-tests": "git ls-files '*.legacy.test.*' | diff docs/legacy-tests.txt -",
         "lint:knip:fix": "knip --fix",
         "lint:markdownlint": "markdownlint --config .markdownlint.jsonc --dot .",
@@ -58,7 +60,7 @@
         "@commitlint/config-conventional": "21.2.4",
         "@commitlint/types": "21.2.3",
         "@eslint/js": "10.0.1",
-        "@nx/js": "23.1.0",
+        "@nx/js": "23.3.2",
         "@stryker-mutator/api": "catalog:",
         "@stryker-mutator/core": "catalog:",
         "@stryker-mutator/typescript-checker": "catalog:",
@@ -84,9 +86,9 @@
         "lint-staged": "17.6.0",
         "markdownlint": "0.42.1",
         "markdownlint-cli": "0.50.0",
-        "nx": "23.2.1",
-        "oxfmt": "0.59.0",
-        "playwright": "1.61.1",
+        "nx": "23.3.2",
+        "oxfmt": "0.76.0",
+        "playwright": "1.65.1",
         "stylelint": "17.16.0",
         "stylelint-config-standard": "40.0.0",
         "tslib": "catalog:",
@@ -99,16 +101,16 @@
         "runtime": [
             {
                 "name": "node",
-                "version": "24.21.0",
+                "version": "26.13.1",
                 "onFail": "download"
             }
         ]
     },
     "engines": {
-        "node": "24.21.0",
-        "pnpm": "12.14.0"
+        "node": "26.13.1",
+        "pnpm": "12.21.0"
     },
-    "packageManager": "pnpm@12.14.0",
+    "packageManager": "pnpm@12.21.0",
     "nx": {
         "includedScripts": [
             "lint:fallow",
