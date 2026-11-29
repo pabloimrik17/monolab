@@ -209,7 +209,7 @@ After execution (or after `cancel`), the command SHALL print a markdown summary 
 - `Skipped improvements ({N}):` — one line per improvement bullet declined under `pick-subset` or rejected at the changeset gate.
 - `Skipped or unavailable groups ({N}):` — sourced from `dossier.md`'s corresponding section.
 - `Isolation:` — on every `apply-*` path: `none (applied in current tree)`, or the isolation mode and the workspace it created.
-- `Install:` — `<pm> install executed` if any bump was applied, `skipped (isolation already ran install)` when creating the isolated workspace already installed dependencies, otherwise `skipped (no bumps applied)`.
+- `Install:` — `<pm> install executed` if any bump was applied, otherwise `skipped (no bumps applied)`.
 - `Knowledge:` — the one-line digest returned by `persist-run-knowledge` at Step 7.5, reproduced verbatim: `Knowledge: persisted <runId> → <root> (<p> packages, <h> hubs, <d> distilled, status <ok|draft>)` when the run was persisted, or `Knowledge: not persisted (<reason>)` when it was not.
 - `Suggested next steps (not executed):` — bullets reading `Run your test suite.`, `Run lint / typecheck.`, `Review changes (\`git diff\`) and commit — any isolation branch may not pass repo commit hooks, so run lint/build before committing.`
 
@@ -226,7 +226,8 @@ Sections with count zero SHALL be omitted, except `Knowledge:` and `Suggested ne
 
 - **WHEN** the summary renders on any terminal path of the flow
 - **THEN** exactly one `Knowledge:` line is present, immediately after `Install:`
-- **AND** its text is the `persist-run-knowledge` digest verbatim, with no rewording or truncation
+- **AND** when the run is persisted, its text is the `persist-run-knowledge` digest verbatim, with no rewording or truncation
+- **AND** when it is not, including after an `abort`, its text is `Knowledge: not persisted (<reason>)`
 
 #### Scenario: Knowledge line states the skip reason
 
