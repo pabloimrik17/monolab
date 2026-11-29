@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.1](https://github.com/pabloimrik17/monolab/compare/ts-types-v2.0.0...ts-types-v2.0.1) (2026-11-29)
+
+
+### Code Refactoring
+
+* purge comment noise from source and test files ([#464](https://github.com/pabloimrik17/monolab/issues/464)) ([0ff2cea](https://github.com/pabloimrik17/monolab/commit/0ff2ceac83b3926f20a19cfb966a01a33e823d75))
+
 ## [2.0.0](https://github.com/pabloimrik17/monolab/compare/ts-types-v1.1.2...ts-types-v2.0.0) (2026-11-15)
 
 
