@@ -4,7 +4,7 @@ import { z } from "zod";
 import { RequestValidationError } from "#core/error/request-validation.error.ts";
 import { errorJson } from "#core/mapper/error-http.mapper.ts";
 import type { Context, Env } from "hono";
-import type { ZodTypeAny } from "zod";
+import type { ZodType } from "zod";
 
 // Same matches as Hono's `jsonRegex`: its validator parses only these and validates `{}` for others.
 const JSON_CONTENT_TYPE = /^application\/(?:[a-z.-]+\+)?json(?:;\s*[a-z0-9-]+=[^;]+)*$/i;
@@ -21,7 +21,7 @@ const rejectBody = (c: Context, message: string): Response =>
  * Hono's validator skips parsing when the Content-Type is not JSON and validates `{}`, which
  * would let a mislabelled body through as an empty update; the body is rejected here instead.
  */
-export const validateJsonBody = <T extends ZodTypeAny>(schema: T) => {
+export const validateJsonBody = <T extends ZodType>(schema: T) => {
     const validator = zValidator("json", schema, rejectInvalid);
 
     const guarded: typeof validator = async (c, next) => {
@@ -42,8 +42,8 @@ export const validateJsonBody = <T extends ZodTypeAny>(schema: T) => {
 };
 
 /** The query string parsed with `schema`, read in the handler as `c.req.valid("query")`. */
-export const validateQuery = <T extends ZodTypeAny>(schema: T) =>
+export const validateQuery = <T extends ZodType>(schema: T) =>
     zValidator("query", schema, rejectInvalid);
 
 /** The `:id` route parameter, which must be a UUID, read in the handler as `c.req.valid("param")`. */
-export const validateId = zValidator("param", z.object({ id: z.string().uuid() }), rejectInvalid);
+export const validateId = zValidator("param", z.object({ id: z.uuid() }), rejectInvalid);
