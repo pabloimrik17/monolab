@@ -114,8 +114,8 @@ The package SHALL include proper versioning, authoring, and publishing configura
 #### Scenario: Publishing configuration
 
 - **WHEN** preparing for publication
-- **THEN** `engines` field SHALL require Node `>=22.0.0` and pnpm 12.14.0
-- **AND** `packageManager` SHALL specify pnpm 12.14.0
+- **THEN** `engines` field SHALL require Node `>=22.0.0` and pnpm 12.21.0
+- **AND** `packageManager` SHALL specify pnpm 12.21.0
 - **AND** `publishConfig` SHALL set `access: "public"`
 - **AND** `publishConfig` SHALL use npm registry URL
 
