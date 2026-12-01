@@ -4,7 +4,7 @@ import { createContainer } from "#di/container.ts";
 import { apiErrorDtoSchema, type ApiErrorDto } from "@m0n0lab/investlab-core";
 import { PLATFORM, type ServerConfig } from "@m0n0lab/investlab-platform/server";
 import type { Container, ServiceIdentifier } from "inversify";
-import type { ZodType, ZodTypeDef } from "zod";
+import type { ZodType } from "zod";
 
 /** Stands in for `ProcessEnvConfig`; the guards make sure no URL is ever dialled. */
 const TEST_CONFIG: ServerConfig = {
@@ -232,7 +232,7 @@ export class ApiHarness implements AsyncDisposable {
 
     protected async reply<T>(
         response: Promise<Response>,
-        schema: ZodType<T, ZodTypeDef, unknown>,
+        schema: ZodType<T>,
     ): Promise<ApiReply<T>> {
         const res = await response;
         const json: unknown = res.status === 204 ? undefined : await res.json();
