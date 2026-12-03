@@ -15,10 +15,7 @@ const cachedQuoteSchema = z.object({
     price: z.number(),
     change: z.number(),
     changePercent: z.number(),
-    updatedAt: z
-        .string()
-        .datetime()
-        .transform((iso) => new Date(iso)),
+    updatedAt: z.iso.datetime().transform((iso) => new Date(iso)),
 });
 
 const parseJson = Result.fromThrowable(

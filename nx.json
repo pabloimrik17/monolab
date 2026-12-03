@@ -327,5 +327,8 @@
         }
     ],
     "analytics": false,
-    "maxCacheSize": "1GB"
+    "maxCacheSize": "1GB",
+    "affected": {
+        "legacy": true
+    }
 }
