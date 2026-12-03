@@ -116,7 +116,7 @@ catalog:
     drizzle-kit: 0.31.10
     drizzle-orm: 0.45.2
     inversify: 8.2.3
-    ioredis: 5.11.1
+    ioredis: 6.1.0
     msw: 3.0.4
     neverthrow: 8.2.0
     pg: 8.22.0
