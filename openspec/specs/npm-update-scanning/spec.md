@@ -260,7 +260,7 @@ Each update record SHALL:
 
 ### Requirement: Error paths
 
-The skill SHALL abort ONLY for the four numbered preconditions (invalid level, undetectable PM, PM without a `minimumReleaseAge` row, missing runner). Every subsequent runtime failure (ncu non-zero exit, parse failure, `npm view` failure during catalog processing, named catalog found) SHALL degrade to a `warnings` entry and continue; the `updates` for affected manifests default to `[]`.
+The skill SHALL abort ONLY for the four numbered preconditions (invalid level, undetectable PM, PM without a `minimumReleaseAge` row, missing runner). Every subsequent runtime failure (ncu non-zero exit, parse failure, `npm view` failure during catalog processing) SHALL degrade to a `warnings` entry and continue; the `updates` for affected manifests default to `[]`.
 
 #### Scenario: ncu failure is non-fatal
 
@@ -371,12 +371,12 @@ The skill SHALL emit a single JSON object conforming to `ScanResult`:
 }
 ```
 
-`catalogSource` SHALL be present on every record whose `location` is `catalog:default` or `catalog:<name>`, and absent on `root`/`workspace:*` records. `skippedByReleaseAge` MAY appear on records of any `location` (the release-age gate is applied uniformly). `clampedTo` SHALL be present only on an emitted `@types/node` record whose target the engine-major clamp lowered, and absent otherwise; when no eligible lower-major target exists the record is omitted entirely (a warning is pushed) and carries no `clampedTo`. Version-family skew is reported through `warnings`, never by rewriting a record. The skill SHALL NOT emit prose, tables, or user-facing formatting. The JSON object is the only output (plus the warnings embedded in it). `warnings` SHALL be de-duplicated (identical repeated strings collapse to a single entry).
+`catalogSource` SHALL be present on every record whose `location` is `catalog:default` or `catalog:<name>`, and absent on `root`/`workspace:*` records. `skippedByReleaseAge` MAY appear on records of any `location` (the release-age gate is applied uniformly). `clampedTo` SHALL be present only on an emitted `@types/node` record whose target the engine-major clamp lowered, and absent otherwise; when no eligible lower-major target exists the record is omitted entirely (a warning is pushed) and carries no `clampedTo`. Version-family skew is reported through `warnings`, never by rewriting a record. The skill SHALL NOT emit prose, tables, or user-facing formatting. The JSON object is the only output (plus the warnings embedded in it); the caller decides whether it comes raw or inside a single Markdown fence. `warnings` SHALL be de-duplicated (identical repeated strings collapse to a single entry).
 
-#### Scenario: Raw JSON-only output
+#### Scenario: JSON-only output
 
 - **WHEN** the skill execution completes successfully
-- **THEN** the only output is the **raw** `ScanResult` JSON (no Markdown fences or additional prose)
+- **THEN** the only output is the `ScanResult` JSON, raw or in a single Markdown fence as the caller asks, with no additional prose
 
 #### Scenario: Warnings deduped
 
