@@ -1,7 +1,7 @@
 command -v mise >/dev/null 2>&1 || { echo "pre-commit: install mise (https://mise.jdx.dev/getting-started.html) to run the git hooks"; exit 1; }
 # With auto-install off, mise x would run any same-named binary on PATH instead of the pinned one.
 export MISE_EXEC_AUTO_INSTALL=true MISE_AUTO_INSTALL=true
-# worktrunk (0.80+) squashes on a detached HEAD, which has no branch name to validate.
+# A detached HEAD (during a rebase, a bisect or a squash) has no branch name to validate.
 if git symbolic-ref -q HEAD >/dev/null; then
     validate-branch-name
 fi
