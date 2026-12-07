@@ -101,6 +101,8 @@ To run osv-scanner by hand:
 mise x -- osv-scanner scan source -L pnpm-lock.yaml --config osv-scanner.toml
 ```
 
+If you have turned mise's auto-install off, run `mise install` first; otherwise `mise x` runs whichever `osv-scanner` is on your PATH.
+
 It exits with 1 when it finds advisories.
 
 gitleaks runs the Secret scan. It scans staged changes in the pre-commit hook, the commits no remote has in the pre-push hook, and the full history in CI. Any finding blocks the commit, the push or the CI run.
