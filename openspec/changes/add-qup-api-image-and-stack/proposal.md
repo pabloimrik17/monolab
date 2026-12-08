@@ -51,6 +51,6 @@
     - `renovate.json` (pnpm group)
     - `apps/qup-api/.env.example` (how to start the Stack)
 - `ci.yml` is an Nx shared global, so this pull request's CI marks every project affected and builds the qup-api Image.
-- Developers need Docker with Compose 2.22 or later for `up --watch`. Nothing changes for anyone who runs qup outside Docker.
+- Developers need Docker with Compose 2.24.7 or later for `up --watch`. Nothing changes for anyone who runs qup outside Docker.
 - No package export, peer dependency or published package changes.
 - Terms: Image and Stack, in the Tooling section of the [Workspace glossary](../../../docs/GLOSSARY.md).

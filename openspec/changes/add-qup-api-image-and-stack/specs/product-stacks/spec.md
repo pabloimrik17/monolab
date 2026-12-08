@@ -2,7 +2,7 @@
 
 ### Requirement: Each product has one Stack compose file
 
-Each product SHALL have one compose file that starts its Stack, next to its API: the qup Stack is `apps/qup-api/docker-compose.yml`. The file SHALL start the product's services, a one-shot `migrate` service and its apps, and SHALL default to development mode.
+Each product SHALL have one compose file that starts its Stack, next to its API, or next to its app while the product has no API: the qup Stack is `apps/qup-api/docker-compose.yml`. The file SHALL start the product's services, a one-shot `migrate` service and its apps, and SHALL default to development mode.
 
 #### Scenario: Start the qup Stack
 

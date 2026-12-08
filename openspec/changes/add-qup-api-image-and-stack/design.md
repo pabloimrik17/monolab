@@ -141,4 +141,4 @@ Node needs no rule (`group:nodeJs`). Digest-only refreshes of either image keep 
 - [Whole-workspace install makes the build stage slow and large] → locally the BuildKit store cache mount speeds it up, and in CI the Nx cache skips unchanged Images. The `prod` Image does not carry it.
 - [The pnpm image's internal layout (binary path) may change between versions] → the `COPY --from` path is checked when Renovate bumps it, and a broken path fails `docker:build` in that pull request's CI.
 - [`files` fields could hide a runtime file a package reads outside `dist`] → none of the three packages reads one today. qup-data's migrations run from the build stage, not from `prod`.
-- [Compose Watch needs a recent Compose] → `up --watch` needs Compose 2.25 or later. `.env.example` notes the command.
+- [Compose Watch needs a recent Compose] → `up --watch` needs Compose 2.24.7 or later. `.env.example` notes the command.
