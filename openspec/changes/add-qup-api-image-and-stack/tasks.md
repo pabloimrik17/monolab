@@ -2,8 +2,8 @@
 
 ## 1. Shared build pieces
 
-- [ ] 1.1 Add the root `.dockerignore` (design: denylist) and verify with `docker build` of a throwaway `FROM scratch` / `COPY . /ctx` stage, or `docker buildx build --progress=plain`, that no `.env`, `node_modules`, `dist` or `.git` reaches the context while `.env.example` does
-- [ ] 1.2 Add `"files": ["dist"]` to `apps/qup-api`, `packages/qup-domain` and `packages/qup-data` `package.json`; verify `pnpm nx run-many -t build lint:publint -p @m0n0lab/qup-domain @m0n0lab/qup-data @m0n0lab/qup-api` passes and `pnpm --filter @m0n0lab/qup-api deploy --prod <tmp>` yields `dist` in qup-api and in each `node_modules/@m0n0lab/*` (no export change, so no attw run)
+- [x] 1.1 Add the root `.dockerignore` (design: denylist) and verify with `docker build` of a throwaway `FROM scratch` / `COPY . /ctx` stage, or `docker buildx build --progress=plain`, that no `.env`, `node_modules`, `dist` or `.git` reaches the context while `.env.example` does
+- [x] 1.2 Add `"files": ["dist"]` to `apps/qup-api`, `packages/qup-domain` and `packages/qup-data` `package.json`; verify `pnpm nx run-many -t build lint:publint -p @m0n0lab/qup-domain @m0n0lab/qup-data @m0n0lab/qup-api` passes and `pnpm --filter @m0n0lab/qup-api deploy --prod <tmp>` yields `dist` in qup-api and in each `node_modules/@m0n0lab/*` (no export change, so no attw run)
 - [ ] 1.3 Add `targetDefaults["docker:build"]` to `nx.json` (cache, inputs per design, no outputs, no dependsOn); verify `NX_DAEMON=false pnpm nx show project @m0n0lab/qup-api --json` shows them once the script exists
 
 ## 2. qup-api Image

@@ -36,6 +36,16 @@
                 }
             ]
         },
+        "docker:build": {
+            "cache": true,
+            "inputs": [
+                "default",
+                "^production",
+                "{workspaceRoot}/.dockerignore",
+                "{workspaceRoot}/pnpm-workspace.yaml",
+                "{workspaceRoot}/patches/**/*"
+            ]
+        },
         "dev": {
             "continuous": true,
             "dependsOn": ["^build", "^dev"]

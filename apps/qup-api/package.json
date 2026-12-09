@@ -2,6 +2,9 @@
     "name": "@m0n0lab/qup-api",
     "version": "0.1.0",
     "private": true,
+    "files": [
+        "dist"
+    ],
     "type": "module",
     "scripts": {
         "build": "tsdown",
