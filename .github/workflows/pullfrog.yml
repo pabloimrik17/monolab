@@ -34,7 +34,7 @@ jobs:
                   version: 2026.11.2
                   install_args: gitleaks
             - name: Run agent
-              uses: pullfrog/pullfrog@ed800018463e1b84e8e3377f662173aed1da98b0 # v0.1.95
+              uses: pullfrog/pullfrog@4c869d474c6dbee54234b6d311124eedcec9729b # v0.1.167
               with:
                   prompt: ${{ inputs.prompt }}
               env:
