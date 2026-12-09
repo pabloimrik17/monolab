@@ -23,12 +23,12 @@
 
 ## 4. CI and Renovate
 
-- [ ] 4.1 Add the `docker:build` step to the build job in `.github/workflows/ci.yml` (affected on pull requests, run-many on pushes, no secrets, no login, no push); verify actionlint and zizmor pass in pre-commit and the pull request's build job builds the qup-api Image
+- [x] 4.1 Add the `docker:build` step to the build job in `.github/workflows/ci.yml` (affected on pull requests, run-many on pushes, no secrets, no login, no push); verify actionlint and zizmor pass in pre-commit and the pull request's build job builds the qup-api Image
 - [ ] 4.2 Add the `pnpm` group rule to `renovate.json`; verify the renovate-config-validator workflow passes, and after merge check the Dependency Dashboard lists `node` (Docker) under the Node.js group and `ghcr.io/pnpm/pnpm` under `pnpm`
 
 ## 5. Integration
 
-- [ ] 5.1 Run the pre-push gate on the final HEAD (`pnpm nx affected -t build typecheck test docker:build` with the Nx cache) and confirm CI's `main` check is green
+- [x] 5.1 Run the pre-push gate on the final HEAD (`pnpm nx affected -t build typecheck test docker:build` with the Nx cache) and confirm CI's `main` check is green
 - [ ] 5.2 The owner runs 3.4 and 3.5 on their machine and confirms the dev loop (HITL)
 
 ## Workflow follow-up
