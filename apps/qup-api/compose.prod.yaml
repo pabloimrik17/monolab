@@ -1,0 +1,6 @@
+services:
+    api:
+        build:
+            target: prod
+        image: m0n0lab/qup-api:prod
+        develop: !reset null

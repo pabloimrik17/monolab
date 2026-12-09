@@ -15,11 +15,11 @@
 
 ## 3. qup Stack
 
-- [ ] 3.1 Extend `apps/qup-api/docker-compose.yml` with the `migrate` service, the api's `dev` target, `depends_on` order and `develop.watch` rules (design); verify `docker compose config` in `apps/qup-api` renders without errors
-- [ ] 3.2 Add `apps/qup-api/compose.prod.yaml` (prod target, prod tag, `develop: !reset null`); verify `docker compose -f docker-compose.yml -f compose.prod.yaml config` shows `target: prod` and no `develop` key
-- [ ] 3.3 Note in `apps/qup-api/.env.example` how to start the Stack (`docker compose up --watch`, and the prod overlay); verify `pnpm run lint:markdownlint` and oxfmt stay green
-- [ ] 3.4 Verify the dev loop: `docker compose up --watch` starts postgres, `migrate` exits 0, `curl localhost:3001` answers; an edit under `apps/qup-api/src` reloads without a rebuild; an edit under `packages/qup-domain/src` rebuilds the api; a second `up` re-runs `migrate` as a no-op
-- [ ] 3.5 Verify production mode: `docker compose -f docker-compose.yml -f compose.prod.yaml up` serves qup-api as user `node`; a deliberately failing migration (wrong `DATABASE_URL` for `migrate` only) keeps the api from starting
+- [x] 3.1 Extend `apps/qup-api/docker-compose.yml` with the `migrate` service, the api's `dev` target, `depends_on` order and `develop.watch` rules (design); verify `docker compose config` in `apps/qup-api` renders without errors
+- [x] 3.2 Add `apps/qup-api/compose.prod.yaml` (prod target, prod tag, `develop: !reset null`); verify `docker compose -f docker-compose.yml -f compose.prod.yaml config` shows `target: prod` and no `develop` key
+- [x] 3.3 Note in `apps/qup-api/.env.example` how to start the Stack (`docker compose up --watch`, and the prod overlay); verify `pnpm run lint:markdownlint` and oxfmt stay green
+- [x] 3.4 Verify the dev loop: `docker compose up --watch` starts postgres, `migrate` exits 0, `curl localhost:3001` answers; an edit under `apps/qup-api/src` reloads without a rebuild; an edit under `packages/qup-domain/src` rebuilds the api; a second `up` re-runs `migrate` as a no-op
+- [x] 3.5 Verify production mode: `docker compose -f docker-compose.yml -f compose.prod.yaml up` serves qup-api as user `node`; a deliberately failing migration (wrong `DATABASE_URL` for `migrate` only) keeps the api from starting
 
 ## 4. CI and Renovate
 

@@ -15,10 +15,25 @@ services:
             timeout: 3s
             retries: 5
 
+    migrate:
+        build:
+            context: ../..
+            dockerfile: apps/qup-api/Dockerfile
+            target: build
+        command: ["pnpm", "--filter", "@m0n0lab/qup-data", "db:migrate"]
+        environment:
+            DATABASE_URL: postgres://${POSTGRES_USER:-qup}:${POSTGRES_PASSWORD:-qup}@postgres:5432/${POSTGRES_DB:-qup}
+        depends_on:
+            postgres:
+                condition: service_healthy
+        restart: "no"
+
     api:
         build:
             context: ../..
             dockerfile: apps/qup-api/Dockerfile
+            target: dev
+        image: m0n0lab/qup-api:dev
         ports:
             - "3001:3001"
         environment:
@@ -26,8 +41,29 @@ services:
             DATABASE_URL: postgres://${POSTGRES_USER:-qup}:${POSTGRES_PASSWORD:-qup}@postgres:5432/${POSTGRES_DB:-qup}
             PORT: "3001"
         depends_on:
-            postgres:
-                condition: service_healthy
+            migrate:
+                condition: service_completed_successfully
+        develop:
+            watch:
+                - action: sync
+                  path: ./src
+                  target: /repo/apps/qup-api/src
+                - action: rebuild
+                  path: ../../packages/qup-domain/src
+                - action: rebuild
+                  path: ../../packages/qup-data/src
+                - action: rebuild
+                  path: ../../packages/qup-shared/src
+                - action: rebuild
+                  path: ./package.json
+                - action: rebuild
+                  path: ../../packages/qup-domain/package.json
+                - action: rebuild
+                  path: ../../packages/qup-data/package.json
+                - action: rebuild
+                  path: ../../packages/qup-shared/package.json
+                - action: rebuild
+                  path: ../../pnpm-lock.yaml
 
 volumes:
     pgdata:
