@@ -4,14 +4,14 @@
 
 - [x] 1.1 Add the root `.dockerignore` (design: denylist) and verify with `docker build` of a throwaway `FROM scratch` / `COPY . /ctx` stage, or `docker buildx build --progress=plain`, that no `.env`, `node_modules`, `dist` or `.git` reaches the context while `.env.example` does
 - [x] 1.2 Add `"files": ["dist"]` to `apps/qup-api`, `packages/qup-domain` and `packages/qup-data` `package.json`; verify `pnpm nx run-many -t build lint:publint -p @m0n0lab/qup-domain @m0n0lab/qup-data @m0n0lab/qup-api` passes and `pnpm --filter @m0n0lab/qup-api deploy --prod <tmp>` yields `dist` in qup-api and in each `node_modules/@m0n0lab/*` (no export change, so no attw run)
-- [ ] 1.3 Add `targetDefaults["docker:build"]` to `nx.json` (cache, inputs per design, no outputs, no dependsOn); verify `NX_DAEMON=false pnpm nx show project @m0n0lab/qup-api --json` shows them once the script exists
+- [x] 1.3 Add `targetDefaults["docker:build"]` to `nx.json` (cache, inputs per design, no outputs, no dependsOn); verify `NX_DAEMON=false pnpm nx show project @m0n0lab/qup-api --json` shows them once the script exists
 
 ## 2. qup-api Image
 
-- [ ] 2.1 Write `apps/qup-api/Dockerfile` with stages `base`, `build`, `dev`, `prod` (last), Node and pnpm images pinned by tag and digest (look up current digests with `docker buildx imagetools inspect`); verify `docker build -f apps/qup-api/Dockerfile .` succeeds at the repository root
-- [ ] 2.2 Add the `docker:build` script to `apps/qup-api/package.json`; verify `pnpm nx run @m0n0lab/qup-api:docker:build` builds and tags `m0n0lab/qup-api:dev` and `m0n0lab/qup-api:prod`, and a second run is read from the Nx cache
-- [ ] 2.3 Verify the `prod` Image against the app-images spec: `docker run --rm m0n0lab/qup-api:prod id -un` prints `node`; `which pnpm` finds nothing; no `drizzle-kit` and no `.env` in the filesystem (`docker run --rm --entrypoint sh m0n0lab/qup-api:prod -c 'ls node_modules/.pnpm | grep drizzle-kit; find / -name .env 2>/dev/null'` prints nothing)
-- [ ] 2.4 If the pre-commit knip run flags `docker` as an unlisted binary, add it to `ignoreBinaries` in `knip.config.ts`; verify `pnpm run lint:knip` passes
+- [x] 2.1 Write `apps/qup-api/Dockerfile` with stages `base`, `build`, `dev`, `prod` (last), Node and pnpm images pinned by tag and digest (look up current digests with `docker buildx imagetools inspect`); verify `docker build -f apps/qup-api/Dockerfile .` succeeds at the repository root
+- [x] 2.2 Add the `docker:build` script to `apps/qup-api/package.json`; verify `pnpm nx run @m0n0lab/qup-api:docker:build` builds and tags `m0n0lab/qup-api:dev` and `m0n0lab/qup-api:prod`, and a second run is read from the Nx cache
+- [x] 2.3 Verify the `prod` Image against the app-images spec: `docker run --rm m0n0lab/qup-api:prod id -un` prints `node`; `which pnpm` finds nothing; no `drizzle-kit` and no `.env` in the filesystem (`docker run --rm --entrypoint sh m0n0lab/qup-api:prod -c 'ls node_modules/.pnpm | grep drizzle-kit; find / -name .env 2>/dev/null'` prints nothing)
+- [x] 2.4 If the pre-commit knip run flags `docker` as an unlisted binary, add it to `ignoreBinaries` in `knip.config.ts`; verify `pnpm run lint:knip` passes
 
 ## 3. qup Stack
 

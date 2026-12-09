@@ -10,6 +10,7 @@
         "build": "tsdown",
         "dev": "tsx watch src/index.ts",
         "dev:migrate": "pnpm --filter @m0n0lab/qup-data db:migrate",
+        "docker:build": "docker build -f Dockerfile --target dev -t m0n0lab/qup-api:dev ../.. && docker build -f Dockerfile --target prod -t m0n0lab/qup-api:prod ../..",
         "lint:eslint": "eslint --cache --concurrency=auto --max-warnings 40 .",
         "lint:eslint:fix": "eslint --cache --concurrency=auto --max-warnings 40 --fix .",
         "start": "node dist/index.mjs",
