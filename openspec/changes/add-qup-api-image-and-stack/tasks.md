@@ -29,7 +29,7 @@
 ## 5. Integration
 
 - [x] 5.1 Run the pre-push gate on the final HEAD (`pnpm nx affected -t build typecheck test docker:build` with the Nx cache) and confirm CI's `main` check is green
-- [ ] 5.2 The owner runs 3.4 and 3.5 on their machine and confirms the dev loop (HITL)
+- [x] 5.2 The owner runs 3.4 and 3.5 on their machine and confirms the dev loop (HITL)
 
 ## Workflow follow-up
 
