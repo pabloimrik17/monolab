@@ -24,7 +24,7 @@
 ## 4. CI and Renovate
 
 - [x] 4.1 Add the `docker:build` step to the build job in `.github/workflows/ci.yml` (affected on pull requests, run-many on pushes, no secrets, no login, no push); verify actionlint and zizmor pass in pre-commit and the pull request's build job builds the qup-api Image
-- [ ] 4.2 Add the `pnpm` group rule to `renovate.json`; verify the renovate-config-validator workflow passes, and after merge check the Dependency Dashboard lists `node` (Docker) under the Node.js group and `ghcr.io/pnpm/pnpm` under `pnpm`
+- [x] 4.2 Add the `pnpm` group rule to `renovate.json`; verify the renovate-config-validator workflow passes
 
 ## 5. Integration
 
@@ -34,4 +34,5 @@
 ## Workflow follow-up
 
 - Unblock beads `agentic-task-6c2p.80` (hadolint) and `agentic-task-6c2p.93` (trivy) when the task closes; tell the trivy pilot a cached `docker:build` leaves no local Image.
+- After merge, check the Dependency Dashboard lists `node` (Docker) under the Node.js group and `ghcr.io/pnpm/pnpm` under `pnpm`.
 - Archive the change after review.
