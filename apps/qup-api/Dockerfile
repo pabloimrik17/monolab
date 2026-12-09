@@ -16,8 +16,10 @@ COPY . .
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm install --offline --frozen-lockfile --store-dir /pnpm/store
 RUN pnpm nx run @m0n0lab/qup-api:build
+# Not --offline: BuildKit can empty the store cache mount while the fetch layer stays cached.
+# install still passes (fetch left the packages in node_modules), but deploy reads the store.
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
-    pnpm deploy --filter @m0n0lab/qup-api --prod --offline --store-dir /pnpm/store /deploy
+    pnpm deploy --filter @m0n0lab/qup-api --prod --prefer-offline --store-dir /pnpm/store /deploy
 
 # Not `nx run :dev`: that would also run dev:migrate, the migrate service's job.
 FROM build AS dev
