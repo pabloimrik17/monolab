@@ -2,7 +2,8 @@
 
 ### Requirement: Deterministic targets are cacheable
 
-Every Nx target whose result depends only on its declared inputs SHALL be cacheable, with inputs that include everything it reads and outputs that include everything it writes. The targets that depend on git state, run continuously, are interactive, rewrite source files, touch a database or analyse the whole repository SHALL stay uncached.
+Every Nx target whose result depends only on its declared inputs SHALL be cacheable, with inputs that include everything it reads and outputs that include everything it writes inside the workspace. A target whose only effect is outside the workspace, such as an Image in the Docker daemon, SHALL declare no outputs. The targets that depend on git state, run continuously, are interactive, rewrite source files, touch a database or analyse the whole repository SHALL stay uncached.
+
 #### Scenario: Cached targets
 
 - **WHEN** `NX_DAEMON=false pnpm nx show project <name> --json` is run for any project

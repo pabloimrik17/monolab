@@ -134,6 +134,10 @@ Rebuilding on a dependency's source change is slower than a sync, but correct: t
 
 Node needs no rule (`group:nodeJs`). Digest-only refreshes of either image keep Renovate's own digest grouping.
 
+### Deviation: cache requirement wording narrowed to the workspace
+
+The proposal's requirement said every cacheable target declares outputs for everything it writes. The requirement contradicted its own new scenario: `docker:build` writes its Image to the Docker daemon, outside the workspace, and declares no outputs. Left as written, the contradiction would land in the live spec at archive. The owner approved fixing it. The requirement now says outputs cover what a target writes inside the workspace, and a target with only outside effects declares none.
+
 ## Risks / Trade-offs
 
 - [Docker was not running on the machine used for the grill] → CI's `docker:build` proves the build. The owner tries the dev loop and the prod overlay locally before the task closes (HITL).
