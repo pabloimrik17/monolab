@@ -22,6 +22,8 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
 
 # Not `nx run :dev`: that would also run dev:migrate, the migrate service's job.
 FROM build AS dev
+# Compose Watch sync replaces each file, so tsx's inotify watch can keep the dead inode; polling stats the path.
+ENV CHOKIDAR_USEPOLLING=1
 RUN chown -R node:node /repo/apps/qup-api/src
 USER node
 CMD ["pnpm", "--filter", "@m0n0lab/qup-api", "dev"]
