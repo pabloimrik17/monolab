@@ -33,7 +33,7 @@ See proposal.md for why. Current state:
     2. Copy the context.
     3. `pnpm install --offline --frozen-lockfile`.
     4. `pnpm nx run @m0n0lab/qup-api:build`.
-    5. `pnpm deploy --filter @m0n0lab/qup-api --prod /deploy`.
+    5. `pnpm deploy --filter @m0n0lab/qup-api --prod --prefer-offline --store-dir /pnpm/store /deploy`, in its own `RUN` under the same pnpm store cache mount (not `--offline`, see the Deviation below).
 - **`dev`** (from `build`): runs `pnpm --filter @m0n0lab/qup-api dev` (`tsx watch`) as `node`, and owns the directories Compose Watch syncs into. It does not use `nx run …:dev`, because that target would also run `dev:migrate`, which is the `migrate` service's job.
 - **`prod`** (from `node:…-slim` again, not `base`, so it has no pnpm): `COPY --from=build --chown=node:node /deploy`, `NODE_ENV=production`, `USER node` and `CMD ["node", "dist/index.mjs"]`.
 
@@ -137,6 +137,10 @@ Node needs no rule (`group:nodeJs`). Digest-only refreshes of either image keep 
 ### Deviation: cache requirement wording narrowed to the workspace
 
 The proposal's requirement said every cacheable target declares outputs for everything it writes. The requirement contradicted its own new scenario: `docker:build` writes its Image to the Docker daemon, outside the workspace, and declares no outputs. Left as written, the contradiction would land in the live spec at archive. The owner approved fixing it. The requirement now says outputs cover what a target writes inside the workspace, and a target with only outside effects declares none.
+
+### Deviation: deploy runs under the store cache mount, not offline
+
+The design had `pnpm deploy --prod` as a plain build-stage step. The Dockerfile runs it in its own `RUN` under the pnpm store cache mount with `--prefer-offline --store-dir /pnpm/store`, not `--offline`. BuildKit can empty the store mount while the fetch layer stays cached, and then `deploy --offline` fails with `ERR_PNPM_NO_OFFLINE_TARBALL`. `install --offline` still passes in that state, because fetch left the packages in `node_modules`, but `deploy` reads the store.
 
 ## Risks / Trade-offs
 
