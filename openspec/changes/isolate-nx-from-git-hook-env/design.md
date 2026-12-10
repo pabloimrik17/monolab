@@ -12,7 +12,7 @@ See proposal.md (Why) for the symptom. These findings come from reading Nx 23.3.
   2. Reflection: a client's first message sends `getDaemonEnv()`, which `applyDaemonEnvFromClient` writes into the daemon's `process.env`.
   
   `GIT_INDEX_FILE` and `GIT_DIR` are on neither exclusion list. Nx's own comment calls `GIT_DIR` a functional input. So a clean daemon also takes on the hook's variables on the next hook commit.
-- **Why it is intermittent.** It needs a daemon status computation while the daemon holds the hook's variables, and a clone cache under `$TMPDIR/nx-ai-agents-config` that misses upstream's current hash. A retry finds the cache warm.
+- **Why it is intermittent.** It needs a daemon status computation while the daemon holds the hook's variables, and a clone cache under `/tmp/nx-ai-agents-config` (when the daemon has no TMPDIR, as observed) that misses upstream's current hash. A retry finds the cache warm.
 
 ## Goals / Non-Goals
 
@@ -50,8 +50,13 @@ Alternatives considered:
 - [A daemon that an older hook started keeps the variables until a scrubbed client connects] → Reflection clears them on the first commit after the merge. The PR notes `pnpm nx daemon --stop` as the immediate cleanup.
 - [Another tool in the hook (fallow, knip, pnpx) runs a git subprocess of its own] → Out of scope. Only Nx starts an unrelated clone, and the other tools need the real index.
 
+## Deviations found during implementation
+
+- The clone cache path is `/tmp/nx-ai-agents-config/<hash>`, not under `$TMPDIR`. The Nx daemon's environment had no TMPDIR (seen with `ps eww` on the daemon during the reproduction), so the reproduction deleted that path.
+
 ## Assumptions (AFK, made without a human)
 
+- The daemon's missing TMPDIR is taken as observed Nx behaviour and not investigated further; the fix does not depend on where the cache lives.
 - The clone of `nrwl/nx-ai-agents-config` is the only trigger. The fix is generic anyway: it strips the variables for every git subprocess Nx starts.
 - The hook's Nx steps need none of git's repository-local variables. The implementation verifies this with the reproduction and the partial-commit check.
 - No unit test for `affected()`. ADR 0008 asks for the fewest tests that run the most real code, and a string-shape test would not cover the bug. The verification is the end-to-end reproduction recorded in tasks.md.
