@@ -66,7 +66,7 @@ export default defineConfig({
             ...whenStaged(FALLOW_FILES, "fallow audit", filenames),
             ...forStaged(
                 RENOVATE_FILES,
-                "pnpx --package renovate@44.181.6 renovate-config-validator --strict",
+                "pnpx --package renovate@44.239.1 renovate-config-validator --strict",
                 filenames,
             ),
             ...forStaged(WORKFLOW_FILES, "mise x -- zizmor --offline", filenames),
