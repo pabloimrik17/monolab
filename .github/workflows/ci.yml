@@ -487,6 +487,7 @@ jobs:
               run: mise lock --check
 
             - name: Lint workflows
+              if: ${{ !cancelled() }}
               run: actionlint -pyflakes= -format '{{range .}}::error file={{.Filepath}},line={{.Line}},col={{.Column}},title=actionlint [{{.Kind}}]::{{.Message}}\n{{end}}'
 
             - name: Audit workflows
