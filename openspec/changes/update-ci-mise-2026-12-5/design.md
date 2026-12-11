@@ -31,6 +31,11 @@ See proposal.md for why. Current state on `develop` (1635e239):
 - A3. One check step in `workflows` is enough (decision 3).
 - A4. "Check that Renovate's mise.lock updates keep working" is met by a documented check during implement plus the `--check` fallback, not by waiting for a real Renovate mise pull request.
 - A5. `openspec/changes/add-workflow-lint-and-audit/design.md` still quotes v5.2.10, 2026.11.2 and 2026.10.0. It is another change's history and is left as is.
+- A6. Task 3.2 is met by reading Renovate's source instead of a job log (the Mend portal needs a login): with no `constraints.mise`, `resolveConstraint` in `lib/util/exec/containerbase.ts` installs the newest stable `jdx/mise` GitHub release, and the mise manager reads no `min_version` from `mise.toml`. That release is past 2026.11.15, so no `constraints.mise` is added; `mise lock --check` stays the fallback.
+
+## Implementation deviations
+
+- D1. Task 3.3 ran the failing check on a scratch copy of `mise.toml` and `mise.lock` (gitleaks bumped to 8.30.2) instead of a scratch commit: same check, nothing to discard on the branch. Result: exit 1, "gitleaks@8.30.2 is not in the lockfile".
 
 ## Risks / Trade-offs
 
