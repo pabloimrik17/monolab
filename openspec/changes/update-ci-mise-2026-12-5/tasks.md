@@ -12,8 +12,8 @@
 
 ## 3. Verification
 
-- [ ] 3.1 Push and confirm on the pull request that `secrets`, `workflows` (with the new check step), `cve` (it scans: the PR touches `mise.toml`/`mise.lock`) and `main` pass, and that the install log shows mise 2026.12.5.
-- [ ] 3.2 Check that Renovate's `mise.lock` updates work on format 5: find which mise Renovate runs for the mise manager (its job log on the Mend developer portal, or the Containerbase mise it installs) and confirm it is 2026.11.15 or newer. If it is older, add `"constraints": {"mise": ">=2026.11.15"}` to `renovate.json` and validate it with the repo's Renovate config validation. Record the result in the pull request.
+- [x] 3.1 Push and confirm on the pull request that `secrets`, `workflows` (with the new check step), `cve` (it scans: the PR touches `mise.toml`/`mise.lock`) and `main` pass, and that the install log shows mise 2026.12.5.
+- [x] 3.2 Check that Renovate's `mise.lock` updates work on format 5: find which mise Renovate runs for the mise manager (its job log on the Mend developer portal, or the Containerbase mise it installs) and confirm it is 2026.11.15 or newer. If it is older, add `"constraints": {"mise": ">=2026.11.15"}` to `renovate.json` and validate it with the repo's Renovate config validation. Record the result in the pull request.
 - [x] 3.3 Confirm the lock check fails as specified: on a scratch commit (not pushed), bump one pin in `mise.toml` without `mise lock` and run `mise lock --check`; expect exit 1 naming the tool. Discard the commit.
 
 ## Workflow follow-up
