@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { remoteErrorMessage, remoteErrorStatus } from "#core/mapper/remote-error.mapper";
 import { getContainer } from "#di/container.server";
 import {
@@ -15,7 +16,6 @@ import type { RogerFieldErrors, RogerPageProps } from "#roger/view-model/roger.v
 import type { Route } from "./+types/roger";
 import type { RogerRemoteError } from "@m0n0lab/investlab-roger";
 import type { FC } from "react";
-import type { z } from "zod";
 
 export async function loader({ request }: Route.LoaderArgs): Promise<RogerPageProps> {
     const view = new URL(request.url).searchParams.get("view") === "history" ? "history" : "active";
@@ -86,11 +86,9 @@ function failed(error: RogerRemoteError): RogerActionResult {
 }
 
 function invalid(error: z.ZodError): RogerActionResult {
+    const messagesByField: Partial<Record<string, string[]>> = z.flattenError(error).fieldErrors;
     const fieldErrors: RogerFieldErrors = Object.fromEntries(
-        Object.entries(error.flatten().fieldErrors).map(([field, messages]) => [
-            field,
-            messages?.[0],
-        ]),
+        Object.entries(messagesByField).map(([field, messages]) => [field, messages?.[0]]),
     );
     return { error: "Please fix the highlighted fields.", fieldErrors };
 }

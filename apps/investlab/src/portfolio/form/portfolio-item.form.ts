@@ -16,8 +16,8 @@ function toNumber(value: unknown): unknown {
     return typeof present === "string" ? Number(present) : present;
 }
 
-const text = <T extends z.ZodTypeAny>(schema: T) => z.preprocess(blankToUndefined, schema);
-const numeric = <T extends z.ZodTypeAny>(schema: T) => z.preprocess(toNumber, schema);
+const text = <T extends z.ZodType>(schema: T) => z.preprocess(blankToUndefined, schema);
+const numeric = <T extends z.ZodType>(schema: T) => z.preprocess(toNumber, schema);
 
 const create = createPortfolioItemDtoSchema.shape;
 // The edit form always submits every field, so only notes may be left blank (to clear them).

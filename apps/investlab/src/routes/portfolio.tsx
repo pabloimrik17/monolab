@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { remoteErrorMessage, remoteErrorStatus } from "#core/mapper/remote-error.mapper";
 import { getContainer } from "#di/container.server";
 import {
@@ -11,7 +12,6 @@ import { PORTFOLIO } from "@m0n0lab/investlab-portfolio/client";
 import type { Route } from "./+types/portfolio";
 import type { PortfolioRemoteError } from "@m0n0lab/investlab-portfolio";
 import type { FC } from "react";
-import type { z } from "zod";
 
 export async function loader(_: Route.LoaderArgs): Promise<PortfolioPageProps> {
     const result = await getContainer().get(PORTFOLIO.ItemList).execute();
@@ -58,11 +58,9 @@ const failed = (error: PortfolioRemoteError): PortfolioActionResult => ({
 });
 
 function invalid(error: z.ZodError): PortfolioActionResult {
+    const messagesByField: Partial<Record<string, string[]>> = z.flattenError(error).fieldErrors;
     const fieldErrors = Object.fromEntries(
-        Object.entries(error.flatten().fieldErrors).map(([field, messages]) => [
-            field,
-            messages?.[0],
-        ]),
+        Object.entries(messagesByField).map(([field, messages]) => [field, messages?.[0]]),
     );
     return { error: "Please fix the highlighted fields.", fieldErrors };
 }
