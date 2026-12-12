@@ -2,12 +2,12 @@
 
 ## 1. Audit inputs
 
-- [ ] 1.1 For each target in scope (CI: `lint:eslint`, `lint:stylelint`, `lint:oxfmt`, `test:coverage`, `typecheck`, `test:mutation`; lint-staged: `lint:eslint:fix`, `lint:stylelint:fix`; root `*:affected`: `test`, `test:unit`, `test:types`, `test:integration`, `test:integration-platform`), write `NX_DAEMON=false pnpm nx show target inputs <project>:<target>` to a file for every project that has it. Verify: one audit row per target, listing what the command reads and which of those files the inputs miss.
+- [x] 1.1 For each target in scope (CI: `lint:eslint`, `lint:stylelint`, `lint:oxfmt`, `test:coverage`, `typecheck`, `test:mutation`; lint-staged: `lint:eslint:fix`, `lint:stylelint:fix`; root `*:affected`: `test`, `test:unit`, `test:types`, `test:integration`, `test:integration-platform`), write `NX_DAEMON=false pnpm nx show target inputs <project>:<target>` to a file for every project that has it. Verify: one audit row per target, listing what the command reads and which of those files the inputs miss.
 
 ## 2. Fix inputs
 
-- [ ] 2.1 Add `^production` to `targetDefaults` `lint:eslint` and `lint:eslint:fix` inputs in `nx.json`. Verify: `NX_DAEMON=false pnpm nx show target inputs @m0n0lab/investlab:lint:eslint` lists `packages/investlab-core/src` files, and `nx run-many -t lint:eslint` passes.
-- [ ] 2.2 Fix each other gap from 1.1 in that target's inputs. Candidates: `apps/green-beard` `typecheck` and `packages/ts-configs/tsconfig.node24.json` (design D3). Verify each fix with `nx show target inputs` on the affected project.
+- [x] 2.1 Add `^production` to `targetDefaults` `lint:eslint` and `lint:eslint:fix` inputs in `nx.json`. Verify: `NX_DAEMON=false pnpm nx show target inputs @m0n0lab/investlab:lint:eslint` lists `packages/investlab-core/src` files, and `nx run-many -t lint:eslint` passes.
+- [x] 2.2 Fix each other gap from 1.1 in that target's inputs. Candidates: `apps/green-beard` `typecheck` and `packages/ts-configs/tsconfig.node24.json` (design D3). Verify each fix with `nx show target inputs` on the affected project.
 
 ## 3. Compare legacy and task selection
 
