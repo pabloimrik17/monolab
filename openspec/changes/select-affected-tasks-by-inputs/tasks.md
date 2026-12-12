@@ -11,13 +11,13 @@
 
 ## 3. Compare legacy and task selection
 
-- [ ] 3.1 For PRs #448, #464, #460, #465, #463, #449 and #480, run `NX_DAEMON=false NX_NO_CLOUD=true NX_LEGACY_AFFECTED=<true|false> pnpm exec nx affected -t <targets of 1.1> --base=<merge>^1 --head=<merge> --graph=<file>.json` and diff the keys of `.tasks.tasks`. Verify: one table row per PR with legacy count, task count and the dropped tasks.
-- [ ] 3.2 Do the same with `--files` probes: a `packages/investlab-core` source file, a `packages/vitest-config` file, `eslint.config.ts`, `vitest.config.ts`, `packages/ts-configs/tsconfig.node24.json`, `pnpm-lock.yaml`. Verify: one table row per probe; the lockfile row drops nothing.
-- [ ] 3.3 Justify each dropped task: none of the files its command reads changed. A dropped task that reads a changed file goes back to 2.2. If a gap cannot be fixed in inputs, stop: keep `affected.legacy` and return the task to the human (design D4). Verify: every dropped task has a reason in the table.
+- [x] 3.1 For PRs #448, #464, #460, #465, #463, #449 and #480, run `NX_DAEMON=false NX_NO_CLOUD=true NX_LEGACY_AFFECTED=<true|false> pnpm exec nx affected -t <targets of 1.1> --base=<merge>^1 --head=<merge> --graph=<file>.json` and diff the keys of `.tasks.tasks`. Verify: one table row per PR with legacy count, task count and the dropped tasks.
+- [x] 3.2 Do the same with `--files` probes: a `packages/investlab-core` source file, a `packages/vitest-config` file, `eslint.config.ts`, `vitest.config.ts`, `packages/ts-configs/tsconfig.node24.json`, `pnpm-lock.yaml`. Verify: one table row per probe; the lockfile row drops nothing.
+- [x] 3.3 Justify each dropped task: none of the files its command reads changed. A dropped task that reads a changed file goes back to 2.2. If a gap cannot be fixed in inputs, stop: keep `affected.legacy` and return the task to the human (design D4). Verify: every dropped task has a reason in the table.
 
 ## 4. Drop legacy selection
 
-- [ ] 4.1 Remove the `affected` key from `nx.json`. Verify: `nx affected` without `NX_LEGACY_AFFECTED` gives the task-mode counts of 3.1 for one sampled PR, and `pnpm nx run-many -t typecheck test:unit` run twice reads every task from cache the second time.
+- [x] 4.1 Remove the `affected` key from `nx.json`. Verify: `nx affected` without `NX_LEGACY_AFFECTED` gives the task-mode counts of 3.1 for one sampled PR, and `pnpm nx run-many -t typecheck test:unit` run twice reads every task from cache the second time.
 
 ## 5. Deliver
 
