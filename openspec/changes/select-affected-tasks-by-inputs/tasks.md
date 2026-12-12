@@ -21,7 +21,7 @@
 
 ## 5. Deliver
 
-- [ ] 5.1 `openspec validate select-affected-tasks-by-inputs --strict` and `openspec validate --changes` pass.
+- [x] 5.1 `openspec validate select-affected-tasks-by-inputs --strict` and `openspec validate --changes` pass.
 - [ ] 5.2 Put the audit findings and the comparison table in the body of PR #495, push, and verify that CI is green.
 - [ ] 5.3 Comment on agentic-task-647o, agentic-task-ep3j and agentic-task-q681 with the lessons learned and links to PR #495 and the `ci-task-caching` spec. Verify: `bd show <id>` shows the comment.
 

@@ -67,3 +67,7 @@ One pull request. Rollback: restore `"affected": { "legacy": true }` in `nx.json
 - PRs #448, #464, #460, #465, #463 and #449 were squash-merged, so `<sha>^1` is the develop commit before them. A PR with a real merge commit uses its first parent.
 - "Every task legacy selects" counts the tasks of the requested targets only, not their `dependsOn` tasks, which run in both modes.
 - The comparison runs on this branch with the input fixes and `affected.legacy` still present, toggled by `NX_LEGACY_AFFECTED`; the key is removed only after.
+- Implementation: both D3 candidates were confirmed by probe and fixed. `tsconfig.node24.json` is listed in `sharedGlobals` by name instead of widening the glob. Its probe row shows the counts after the fix; the counts before it are in the pull request.
+- Implementation: counts include upstream tasks of a requested target that `dependsOn` pulls in (such as `^lint:eslint`), because they are tasks of requested targets too.
+- Implementation: the root `vitest.config.ts` stays in the `test*` inputs although only a root `vitest` run reads it. That selects too much, never too little, so narrowing it is left out of scope.
+- Implementation: `nx.json` is in `sharedGlobals`, so this pull request's CI runs every task; that run is the repository check. Locally, the pre-commit hook, `nx run-many -t lint:eslint` and `nx run-many -t typecheck test:unit` pass.
