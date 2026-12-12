@@ -36,6 +36,17 @@
                 }
             ]
         },
+        "docker:build": {
+            "cache": true,
+            "inputs": [
+                "default",
+                "^production",
+                "{workspaceRoot}/.dockerignore",
+                "{workspaceRoot}/pnpm-workspace.yaml",
+                "{workspaceRoot}/packages/ts-configs/tsconfig.node24.json",
+                "{workspaceRoot}/patches/**/*"
+            ]
+        },
         "dev": {
             "continuous": true,
             "dependsOn": ["^build", "^dev"]
