@@ -91,7 +91,7 @@ The output should be `12.21.0`.
 
 An external tool is a command-line program that a check runs and that is not an npm package. Node.js and pnpm are not external tools: they stay on `.nvmrc` and `packageManager`.
 
-External tools are managed with [mise](https://mise.jdx.dev/getting-started.html). Install mise 2026.10.0 or newer.
+External tools are managed with [mise](https://mise.jdx.dev/getting-started.html). Install mise 2026.11.15 or newer.
 
 Versions are pinned in `mise.toml` and checksums in `mise.lock`. Renovate keeps both current. Git hooks install the tools on first use, so there is no setup step.
 
