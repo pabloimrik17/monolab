@@ -1,15 +1,14 @@
 {
     "extends": "stylelint-config-standard",
+    "plugins": ["@stylistic/stylelint-plugin"],
     "rules": {
-        "selector-no-invalid": true,
-        "selector-no-deprecated": true,
-        "selector-no-unmatchable": true,
         "display-notation": "short",
         "relative-selector-nesting-notation": "explicit",
         "import-notation": "string",
         "property-layout-mappings": "flow-relative",
         "unit-layout-mappings": "flow-relative",
-        "value-keyword-layout-mappings": "flow-relative"
+        "value-keyword-layout-mappings": "flow-relative",
+        "@stylistic/declaration-block-single-line-max-declarations": 1
     },
     "languageOptions": {
         "directionality": {
