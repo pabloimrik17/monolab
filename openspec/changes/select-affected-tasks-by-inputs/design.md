@@ -51,6 +51,8 @@ What the inputs look like today:
 
 **D8. Nothing to change in lint-staged, `ci.yml` or root scripts (mine).** They call `nx affected`, and their selection follows the inputs once `nx.json` changes.
 
+**D9. "Change outside a target's inputs" scenario reworded (mine, a deviation found while implementing).** The proposal's scenario said an `eslint.config.ts`-only change selects no `typecheck` task. Measured task mode selects 15: the root `typecheck`, whose `tsconfig.node.json` includes `eslint.config.ts`, and the ones `lint:eslint` pulls in through `dependsOn: ["^build"]` → `build` → `typecheck`. It selects no `test:coverage` task. The scenario now says that instead.
+
 ## Risks / Trade-offs
 
 - [The samples miss a gap that a future change hits.] → The new `ci-task-caching` requirement makes any missing input a bug. Sibling tasks get the lessons.

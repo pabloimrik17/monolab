@@ -18,7 +18,8 @@
 
 - **WHEN** only `eslint.config.ts` changes
 - **THEN** `nx affected` selects the `lint:eslint` task of every project that has one
-- **AND** it selects no `test:coverage` or `typecheck` task
+- **AND** it selects no `test:coverage` task
+- **AND** the only `typecheck` tasks it selects are the root project's, whose `tsconfig.node.json` includes `eslint.config.ts`, and those that `lint:eslint` needs through `dependsOn`
 
 #### Scenario: Lockfile change
 
