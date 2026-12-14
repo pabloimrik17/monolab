@@ -388,6 +388,14 @@ jobs:
                   CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
               run: pnpm exec nx run-many -t build
 
+            - name: 🐳 Build app Images (Affected)
+              run: pnpm exec nx affected -t docker:build
+              if: ${{ github.event_name == 'pull_request' }}
+
+            - name: 🐳 Build app Images
+              run: pnpm exec nx run-many -t docker:build
+              if: ${{ github.event_name == 'push' }}
+
             - name: 📦 Analyze and upload bundle sizes to Codecov
               continue-on-error: true
               env:
