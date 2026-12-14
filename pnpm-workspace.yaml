@@ -67,7 +67,7 @@ overrides:
     "js-yaml@>=4 <4.3.2": ^4.3.2
     # minimatch 5 and 9 advisory groups (archive file matching).
     "minimatch@>=5 <5.1.8": ^5.1.8
-    "minimatch@>=9 <9.0.9": ^9.0.9
+    "minimatch@>=9 <9.0.9": 9.0.9
     # serialize-javascript advisory group: Nitro 2.13.2 moves the Terser plugin to serializer 7.
     "nitropack@>=2 <2.13.2": ^2.13.2
     # node-forge advisory groups (Vinxi and Nitro TLS tooling).
