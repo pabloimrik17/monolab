@@ -2,7 +2,7 @@
 
 ## 1. Audit inputs
 
-- [x] 1.1 For each target in scope (CI: `lint:eslint`, `lint:stylelint`, `lint:oxfmt`, `test:coverage`, `typecheck`, `test:mutation`; lint-staged: `lint:eslint:fix`, `lint:stylelint:fix`; root `*:affected`: `test`, `test:unit`, `test:types`, `test:integration`, `test:integration-platform`), write `NX_DAEMON=false pnpm nx show target inputs <project>:<target>` to a file for every project that has it. Verify: one audit row per target, listing what the command reads and which of those files the inputs miss.
+- [x] 1.1 For each target in scope (CI: `lint:eslint`, `lint:stylelint`, `lint:oxfmt`, `test:coverage`, `typecheck`, `test:mutation`; lint-staged: `lint:eslint:fix`, `lint:stylelint:fix`; root `*:affected`: `test`, `test:unit`, `test:types`, `test:integration`, `test:integration-platform`, `test:mutation`), write `NX_DAEMON=false pnpm nx show target inputs <project>:<target>` to a file for every project that has it. Verify: one audit row per target, listing what the command reads and which of those files the inputs miss.
 
 ## 2. Fix inputs
 
