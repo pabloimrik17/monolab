@@ -20,7 +20,7 @@ import {
     stripPreimageMarker,
     universalContent,
 } from "./lib/knowledge.mjs";
-import { compare } from "./lib/semver.mjs";
+import { compare, isValid, stripRangePrefix } from "./lib/semver.mjs";
 
 function changesetStatusText(status) {
     return CHANGESET_STATUSES.includes(status) ? status : "unknown";
@@ -136,13 +136,15 @@ function crossProjectNames(runDir) {
 function reconstructedProjects(runDir, meta, changesetFiles) {
     if (meta.mode !== "single-project") {
         if (changesetFiles.length > 0) {
-            return changesetFiles.map((cf) => reconstructedProject(cf.project, cf, runDir));
+            return changesetFiles.map((cf) =>
+                reconstructedProject(cf.project, cf.rounds.at(-1), runDir),
+            );
         }
         if (!hasApplyLog(runDir)) return [];
         return crossProjectNames(runDir).map((name) => reconstructedProject(name, null, runDir));
     }
     if (changesetFiles.length === 0 && !hasApplyLog(runDir)) return [];
-    return [reconstructedProject(meta.slug, changesetFiles[0] ?? null, runDir)];
+    return [reconstructedProject(meta.slug, changesetFiles[0]?.rounds.at(-1) ?? null, runDir)];
 }
 
 export function reconstructOutcome(runDir, meta) {
@@ -156,22 +158,29 @@ export function reconstructOutcome(runDir, meta) {
     };
 }
 
+function directoryNames(dir) {
+    return readdirSync(dir, { withFileTypes: true })
+        .filter((e) => e.isDirectory())
+        .map((e) => e.name)
+        .sort();
+}
+
+/** One item per project; its `rounds` run from the oldest archived `r<N>/` to the latest. */
 function findChangesetFiles(runDir) {
     const base = join(runDir, "changesets");
     if (!existsSync(base)) return [];
-    const flat = join(base, "changeset.md");
-    if (existsSync(flat)) {
-        return [{ project: null, relPath: "changesets/changeset.md", absPath: flat }];
-    }
-    return readdirSync(base, { withFileTypes: true })
-        .filter((e) => e.isDirectory())
-        .map((e) => e.name)
-        .sort()
-        .flatMap((project) => {
-            const absPath = join(base, project, "changeset.md");
-            if (!existsSync(absPath)) return [];
-            return [{ project, relPath: `changesets/${project}/changeset.md`, absPath }];
-        });
+    const round = (relPath, label) => ({ label, relPath, absPath: join(runDir, relPath) });
+    const flat = round("changesets/changeset.md", null);
+    if (existsSync(flat.absPath)) return [{ project: null, rounds: [flat] }];
+    return directoryNames(base).flatMap((project) => {
+        const archived = directoryNames(join(base, project))
+            .filter((name) => /^r\d+$/.test(name))
+            .sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)))
+            .map((name) => round(`changesets/${project}/${name}/changeset.md`, name));
+        const latest = round(`changesets/${project}/changeset.md`, null);
+        const rounds = [...archived, latest].filter((r) => existsSync(r.absPath));
+        return rounds.length > 0 ? [{ project, rounds }] : [];
+    });
 }
 
 function readGroups(runDir) {
@@ -282,46 +291,144 @@ function copyAllowlisted(runDir, destDir, groups, changesetFiles) {
         copyFileInto(runDir, destDir, `groups/${g.groupId}/research.md`);
         copyFileInto(runDir, destDir, `groups/${g.groupId}/_meta.json`);
     }
-    for (const cf of changesetFiles) {
-        copyFileInto(runDir, destDir, cf.relPath);
+    for (const { relPath } of changesetFiles.flatMap((cf) => cf.rounds)) {
+        copyFileInto(runDir, destDir, relPath);
     }
 }
 
-// Changeset prose is a fallback when no structured entry exists.
-function lineTitle(line) {
-    const t = line
-        .replace(/^#+\s*/, "")
-        .replace(/^-\s*/, "")
-        .trim();
-    const bold = /^\*\*(.+?):?\*\*/.exec(t);
-    return (bold ? bold[1] : t).trim();
+const ENTRY_HEADING_RE = /^(#{3,6})\s+(\S.*)$/;
+const LIST_ITEM_RE = /^(?:[-*+]|\d+[.)])\s+(\S.*)$/;
+const LEADING_TAG_RE = /^\[([^\]]*)\]\s*/;
+const ORDINAL_RE = /^(?:[A-Z]{0,2}\d+[a-z]?|[A-Z])[.)]\s+/;
+const ID_LABEL_RE = /^[A-Z]{1,2}\d+(?:\s*\+\s*[A-Z]{1,2}\d+)*$/;
+const SUBJECT_END_RE = / [—–-] |: /;
+const NAME_CONNECTORS = new Set(["+", "&", "/", "and", ","]);
+
+function entryTitle(text) {
+    const bold = /^\*\*(.+?):?\*\*/.exec(text);
+    return (bold ? bold[1] : text).trim();
 }
 
-function titlePackageName(line) {
-    return lineTitle(line)
-        .replace(/^\[[^\]]+\]\s*/, "")
-        .split(/\s+/)[0];
+function trimNamePunctuation(word) {
+    return word.replace(/[,;:]+$/, "");
 }
 
-/** Extracts exact-package titles from H3 or bullet changeset entries. */
-function extractSectionTitles(content, headingRe, packageName) {
+/** Reads `a, b + c / d` up to the first word that is not a name. */
+function leadingNameList(subject) {
+    const names = [];
+    let expectName = true;
+    for (const word of subject.split(/\s+/).filter(Boolean)) {
+        if (NAME_CONNECTORS.has(word)) {
+            expectName = true;
+            continue;
+        }
+        if (!expectName) break;
+        names.push(...trimNamePunctuation(word).split(/\/(?=@)/));
+        expectName = /[,;]$/.test(word);
+    }
+    return names;
+}
+
+function splitSubject(text) {
+    const end = SUBJECT_END_RE.exec(text);
+    const subject = (end ? text.slice(0, end.index) : text).replace(/\([^()]*\)/g, " ").trim();
+    return { subject, rest: end ? text.slice(end.index + end[0].length) : "" };
+}
+
+/** Names in `[tag] 1. a + b — title` or `B4 — a: title`: the subject's, else the tags'. */
+function titleNames(title, runNames) {
+    let text = title.replaceAll("`", "");
+    const tagWords = [];
+    for (;;) {
+        const tag = LEADING_TAG_RE.exec(text) ?? ORDINAL_RE.exec(text);
+        if (!tag) break;
+        if (tag[1] !== undefined) tagWords.push(...tag[1].split(/\s+/).map(trimNamePunctuation));
+        text = text.slice(tag[0].length);
+    }
+    let { subject, rest } = splitSubject(text);
+    if (rest && ID_LABEL_RE.test(subject)) ({ subject } = splitSubject(rest));
+    const named = leadingNameList(subject).filter((name) => runNames.has(name));
+    return named.length > 0 ? named : tagWords.filter((word) => runNames.has(word));
+}
+
+function changesetSection(content, headingRe) {
     let inSection = false;
+    let count = null;
     const lines = [];
     for (const line of content.split("\n")) {
         if (/^## /.test(line)) {
             inSection = headingRe.test(line);
+            if (inSection) count = /\((\d+)\)/.exec(line)?.[1] ?? null;
             continue;
         }
         if (inSection) lines.push(line);
     }
-    const entryRe = lines.some((l) => /^### /.test(l)) ? /^### / : /^-\s/;
-    return lines
-        .filter((line) => entryRe.test(line) && titlePackageName(line) === packageName)
-        .map(lineTitle);
+    return { lines, count: count === null ? null : Number(count) };
+}
+
+/**
+ * A heading that names a package is an entry unless an enclosing heading
+ * already is; top-level list items are the other kind of entry, preferred
+ * when `listFirst`. An item that names none of the run's packages inherits
+ * its enclosing heading's.
+ */
+function sectionEntries(lines, runNames, { listFirst }) {
+    const headingEntries = [];
+    const listEntries = [];
+    const headings = [];
+    for (const line of lines) {
+        const heading = ENTRY_HEADING_RE.exec(line);
+        const listItem = heading ? null : LIST_ITEM_RE.exec(line);
+        if (!heading && !listItem) continue;
+        const title = entryTitle(heading ? heading[2] : listItem[1]);
+        const own = titleNames(title, runNames);
+        if (listItem) {
+            listEntries.push({
+                title,
+                names: own.length > 0 ? own : (headings.at(-1)?.names ?? []),
+            });
+            continue;
+        }
+        const level = heading[1].length;
+        while (headings.length > 0 && headings.at(-1).level >= level) headings.pop();
+        const isEntry = own.length > 0 && !headings.some((h) => h.isEntry);
+        if (isEntry) headingEntries.push({ title, names: own });
+        headings.push({
+            level,
+            isEntry,
+            names: own.length > 0 ? own : (headings.at(-1)?.names ?? []),
+        });
+    }
+    const [first, second] = listFirst
+        ? [listEntries, headingEntries]
+        : [headingEntries, listEntries];
+    return (first.length > 0 ? first : second).filter((entry) => entry.names.length > 0);
+}
+
+function parseChangesetEntries(content, runNames) {
+    const applicable = changesetSection(content, /^## Applicable/);
+    const inapplicable = changesetSection(content, /^## Inapplicable/);
+    return {
+        applicable:
+            applicable.count === 0
+                ? []
+                : sectionEntries(applicable.lines, runNames, { listFirst: false }),
+        inapplicable: sectionEntries(inapplicable.lines, runNames, { listFirst: true }),
+    };
+}
+
+function readRound({ label, absPath }, runNames) {
+    const content = readFileSync(absPath, "utf8");
+    const headingRound = /^# .*\bround (\d+)/.exec(content)?.[1];
+    return {
+        label: label ?? (headingRound ? `r${headingRound}` : "latest"),
+        entries: parseChangesetEntries(content, runNames),
+    };
 }
 
 function outcomeEntriesForChangeset(cf, projects) {
-    const byPath = projects.filter((project) => project.changeset?.path === cf.relPath);
+    const paths = new Set(cf.rounds.map((round) => round.relPath));
+    const byPath = projects.filter((project) => paths.has(project.changeset?.path));
     if (byPath.length > 0) return byPath;
     if (cf.project !== null) {
         const byProject = projects.filter((project) => project.projectName === cf.project);
@@ -331,31 +438,61 @@ function outcomeEntriesForChangeset(cf, projects) {
     return names.size === 1 ? projects : [];
 }
 
-function buildHubAppliedInfo(packageName, changesetFiles, projects) {
-    if (changesetFiles.length === 0) return { text: "no changeset", anyApplicable: false };
+/** The highest version the given outcome entries landed for `name`, or `null`. */
+function installedVersion(outcomeEntries, name) {
+    const versions = [];
+    for (const { bumps } of outcomeEntries) {
+        if (!bumps || bumps.failure) continue;
+        for (const entry of [
+            ...(Array.isArray(bumps.appliedGeneric) ? bumps.appliedGeneric : []),
+            ...(Array.isArray(bumps.appliedOverrides) ? bumps.appliedOverrides : []),
+        ]) {
+            if (entry?.name === name && isValid(entry.version)) {
+                versions.push(stripRangePrefix(entry.version));
+            }
+        }
+        const engineTarget = bumps.resolvedTargets?.[name];
+        const engineApplied =
+            Array.isArray(bumps.applied) && bumps.applied.some((a) => a?.engine === name);
+        if (engineApplied && isValid(engineTarget)) versions.push(stripRangePrefix(engineTarget));
+    }
+    return versions.length > 0 ? versions.reduce((a, b) => (compare(a, b) >= 0 ? a : b)) : null;
+}
+
+function buildHubAppliedInfo(packageName, changesets, projects) {
+    if (changesets.length === 0) return { text: "no changeset", anyApplicable: false };
     const blocks = [];
     let anyApplicable = false;
-    for (const cf of changesetFiles) {
-        const content = readFileSync(cf.absPath, "utf8");
-        const applicableTitles = extractSectionTitles(content, /^## Applicable/, packageName);
-        const inapplicableCount = extractSectionTitles(
-            content,
-            /^## Inapplicable/,
-            packageName,
-        ).length;
-        if (applicableTitles.length === 0 && inapplicableCount === 0) continue;
+    for (const { cf, rounds } of changesets) {
+        const namesPackage = (entry) => entry.names.includes(packageName);
+        const found = rounds
+            .map(({ label, entries }) => ({
+                label,
+                titles: entries.applicable.filter(namesPackage).map((entry) => entry.title),
+                inapplicable: entries.inapplicable.filter(namesPackage).length,
+            }))
+            .filter((round) => round.titles.length > 0 || round.inapplicable > 0);
+        if (found.length === 0) continue;
+        const suffix = (...labels) => (found.length > 1 ? ` (${labels.join(", ")})` : "");
+        const applicableTitles = found.flatMap(({ label, titles }) =>
+            titles.map((title) => `${title}${suffix(label)}`),
+        );
+        const withInapplicable = found.filter((round) => round.inapplicable > 0);
+        const inapplicableCount = withInapplicable.reduce((sum, r) => sum + r.inapplicable, 0);
         if (applicableTitles.length > 0) anyApplicable = true;
         const outcomeEntries = outcomeEntriesForChangeset(cf, projects);
         const statuses = [
             ...new Set(outcomeEntries.map((entry) => changesetStatusText(entry.changeset?.status))),
         ];
+        const installed = installedVersion(outcomeEntries, packageName);
         blocks.push(
             [
                 `#### ${outcomeEntries[0]?.projectName ?? cf.project ?? "project"}`,
                 "",
                 ...(statuses.length > 0 ? [`- changeset: ${statuses.join(", ")}`] : []),
+                ...(installed ? [`- installed: ${installed}`] : []),
                 `- applicable: ${applicableTitles.length ? applicableTitles.join("; ") : "none"}`,
-                `- inapplicable: ${inapplicableCount ? `${inapplicableCount} title(s)` : "none"}`,
+                `- inapplicable: ${inapplicableCount ? `${inapplicableCount} title(s)${suffix(...withInapplicable.map((r) => r.label))}` : "none"}`,
             ].join("\n"),
         );
     }
@@ -613,6 +750,11 @@ export function copyRunKnowledge({ runDir, outcome = null, synthetic = false, ro
     copyAllowlisted(runDir, destDir, groups, changesetFiles);
 
     const packages = collectPackages(groups);
+    const runNames = new Set(packages.map((pkg) => pkg.name));
+    const changesets = changesetFiles.map((cf) => ({
+        cf,
+        rounds: cf.rounds.map((round) => readRound(round, runNames)),
+    }));
     const hubs = [];
     const packageRows = [];
     let slotCount = 1; // the run note's own summary slot
@@ -630,7 +772,7 @@ export function copyRunKnowledge({ runDir, outcome = null, synthetic = false, ro
         const distillNeeded = !researchMissing && universalContent(pkg.research) === null;
         const universalText =
             researchMissing || distillNeeded ? null : universalContent(pkg.research);
-        const appliedInfo = buildHubAppliedInfo(pkg.name, changesetFiles, resolvedOutcome.projects);
+        const appliedInfo = buildHubAppliedInfo(pkg.name, changesets, resolvedOutcome.projects);
 
         const updated = upsertHub(existing, {
             name: pkg.name,
