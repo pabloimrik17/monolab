@@ -16,7 +16,7 @@
 
 ### Requirement: CI installs a pinned, verified mise
 
-CI SHALL install mise at a version pinned in the workflow, through an action pinned by commit SHA, without a `sha256` input so the action keeps verifying mise's release signature. Every workflow step that installs mise SHALL pin the same mise version and the same action version. Renovate SHALL bump that pinned version.
+CI SHALL install mise at a version pinned in the workflow, through an action pinned by commit SHA, without a `sha256` input so the action keeps verifying mise's release signature. Every workflow step that installs mise SHALL pin the same mise version and the same action version. Renovate SHALL bump that pinned version. Every CI installation SHALL install all tools in locked mode with the mise action cache disabled. Only `~/.cache/mise/downloads-cas` SHALL be cached for mise, keyed by runner OS, architecture and the hash of `mise.lock`.
 
 #### Scenario: CI run
 
@@ -32,6 +32,25 @@ CI SHALL install mise at a version pinned in the workflow, through an action pin
 
 - **WHEN** a mise release passes the repository's release age
 - **THEN** Renovate opens a pull request that changes the pinned mise version in the workflow
+
+### Requirement: Git hooks run External tools through mise
+
+The pre-commit and pre-push hooks SHALL check every lock platform with `mise lock --check`, run `mise install` in locked mode and invoke the path returned by `mise which gitleaks`. A failed check, install or lookup SHALL stop the hook before the scan. Other External tools SHALL run through `mise x -- <tool>`. Each hook SHALL fail with a one-line hint to install mise when mise is missing. Developers SHALL need no setup step beyond installing mise: no `prepare` script and no trust step.
+
+#### Scenario: First push after cloning
+
+- **WHEN** a developer who has mise but never ran `mise install` pushes
+- **THEN** the hook installs the pinned osv-scanner and runs it
+
+#### Scenario: Same-named binary on PATH
+
+- **WHEN** a different osv-scanner version is on the developer's PATH
+- **THEN** the hook still runs the version `mise.toml` pins
+
+#### Scenario: mise missing
+
+- **WHEN** a developer without mise pushes
+- **THEN** the hook fails with a single line telling them to install mise
 
 ## ADDED Requirements
 

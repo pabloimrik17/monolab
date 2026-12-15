@@ -13,12 +13,12 @@ See proposal.md for why. Current state on `develop` (1635e239):
 
 **Goals:** one mise version in CI equal to the host freeze; a lock check on every CI run; format 5 with the matching `min_version`.
 
-**Non-Goals:** turning the action cache off; the v5.5.0 `min_version` and v5.6.0 `cache_tasks` inputs; any change to the Git hooks, `lint-staged.config.ts` or the tool versions in `mise.toml`; a test that holds the CI pins equal to the host freeze (dotfiles has one because it owns the freeze).
+**Non-Goals:** the v5.5.0 `min_version` and v5.6.0 `cache_tasks` inputs; any change to `lint-staged.config.ts` or the tool versions in `mise.toml`; a test that holds the CI pins equal to the host freeze (dotfiles has one because it owns the freeze).
 
 ## Decisions
 
 1. **CI pins mise 2026.12.5 and mise-action v5.6.0** (`138657d3802327733c2c415677eb495ff96a46ca`, read from the `v5.6.0` tag). Same version as the hosts, so CI and hooks resolve the lock the same way. v5.4.0 runs the verified mise by absolute path ahead of the shims directory; v5.3.0, v5.5.0 and v5.6.0 add only inputs we do not use. Alternative: v5.4.0, the smallest fixing release; rejected because Renovate would propose v5.6.0 next anyway.
-2. **Keep the action cache on.** The task does not ask to change it, and the v5.4.0 fix removes the reason it was risky. dotfiles set `cache: false` for its own reasons (every run re-checks downloads against the lock). Alternative: `cache: false` everywhere; rejected as scope the task did not ask for.
+2. **Cache only verified downloads.** Disable the action cache and key `~/.cache/mise/downloads-cas` by OS, architecture and the lock hash. Each job installs all tools in locked mode. Hooks check the full lock before installation because an already installed binary can hide a missing checksum. Resolving Gitleaks with `mise which` prevents an unrelated binary on `PATH` from running.
 3. **`mise lock --check` runs once, in the `ci.yml` `workflows` job, right after the install.** That job has no `if:` and runs on every pull request and push, so one step covers every change to `mise.toml` or `mise.lock`. Checked locally on mise 2026.12.5: it exits 1 with "the lockfile does not exist" when `mise.lock` is missing, and with "gitleaks@8.30.2 is not in the lockfile" after a pin bump, so no separate "require mise.lock" step is needed (dotfiles has one only because its check came later). The locked install alone notices only a missing linux-x64 entry. Alternative: a step in every mise job; rejected as duplicate work.
 4. **Upgrade the lock in the same commit as the CI pins, or after.** Never before: CI on 2026.11.2 refuses format 5. Checked on a copy of `mise.toml` and `mise.lock` with mise 2026.12.5: `mise lock --upgrade` changes only the line `lockfile_version = 3` → `5`, and `mise lock --check` passes on the result (15 platform entries).
 5. **`min_version = "2026.11.15"` is the format floor, not the freeze version.** It does not move with each brew cycle. README.md:94 follows it.
@@ -27,7 +27,7 @@ See proposal.md for why. Current state on `develop` (1635e239):
 ## Assumptions (AFK, no human asked)
 
 - A1. The freeze is still 2026.12.5 (the hosts' mise reports 2026.12.5 on 2026-12-11).
-- A2. The cache stays on (decision 2).
+- A2. CI caches only mise downloads (decision 2).
 - A3. One check step in `workflows` is enough (decision 3).
 - A4. "Check that Renovate's mise.lock updates keep working" is met by a documented check during implement plus the `--check` fallback, not by waiting for a real Renovate mise pull request.
 - A5. `openspec/changes/add-workflow-lint-and-audit/design.md` still quotes v5.2.10, 2026.11.2 and 2026.10.0. It is another change's history and is left as is.

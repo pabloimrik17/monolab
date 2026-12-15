@@ -29,4 +29,4 @@ None.
 - `mise.toml`, `mise.lock`, `README.md`.
 - The CVE gate scans on this pull request, since it changes `mise.toml`, `mise.lock` and `cve-scan.yml`.
 - Renovate's open updates for `jdx/mise` and `jdx/mise-action` (Dependency Dashboard #7) are superseded.
-- Git hooks keep running `mise x -- <tool>`; they need no change.
+- Git hooks check the lock, install the pinned tools and run the Gitleaks binary selected by mise. CI caches only the downloads.

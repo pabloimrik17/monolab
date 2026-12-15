@@ -2,7 +2,7 @@
 
 ## 1. CI mise pin and action
 
-- [x] 1.1 In `.github/workflows/ci.yml` (`secrets`, `workflows`), `cve-scan.yml` and `pullfrog.yml`, set `uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0` and `version: 2026.12.5`, keeping each `install_args`. Verify: `git grep -n -E "mise-action@|version: 20" .github/workflows` shows four identical pairs and no `90f833d3` or `2026.11.2`.
+- [x] 1.1 In `.github/workflows/ci.yml` (`secrets`, `workflows`), `cve-scan.yml` and `pullfrog.yml`, set `uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0` and `version: 2026.12.5`, installing all tools and caching only downloads. Verify: `git grep -n -E "mise-action@|version: 20" .github/workflows` shows four identical pairs and no `90f833d3` or `2026.11.2`.
 - [x] 1.2 Add a step "Check mise.lock against mise.toml" running `mise lock --check` right after the install in the `ci.yml` `workflows` job, with a one-line comment that it runs offline and covers every platform. Verify: `mise lock --check` passes locally, and actionlint and zizmor pass on the edited workflows through the pre-commit hook.
 
 ## 2. Lockfile format 5
