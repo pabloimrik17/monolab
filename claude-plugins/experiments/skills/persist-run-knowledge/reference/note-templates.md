@@ -121,6 +121,7 @@ tags: [package]
 #### monolab
 
 - changeset: approved
+- installed: 21.2.1
 - applicable: Adopt the new `--no-color` flag in the lint script
 - inapplicable: 55 title(s)
 
@@ -145,7 +146,7 @@ Exactly these six:
 
 ### Section shape
 
-Each persisted range is one `## <from> → <to>` section. `<from>` is the researched start. `<to>` is the highest version a clean project landed according to `outcome.json` (an `appliedGeneric` or `appliedOverrides` entry, or an applied engine's `resolvedTargets` value), and the researched target when no project landed the package. The run note's `packages` entries and `## Packages` rows use the same range. The section's first line is the marker, and the marker is the section's identity:
+Each persisted range is one `## <from> → <to>` section. Its first line is the marker, and the marker is the section's identity:
 
 ```text
 <!-- run:<runId> level:<level> mode:<mode> synthetic:<true|false> supersededBy:<runId or empty> -->
@@ -159,10 +160,12 @@ Then, in this order:
 | --------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `> [!info] Source:` callout | script                                                                  | Wikilink to the run note, plus level, mode, `createdAt`.                                                                        |
 | `### Universal`             | script-copied, or **subagent** when the slot carries `<!-- distill -->` | `<!-- slot:universal -->` … `<!-- /slot -->`, holding the run's `(universal)` research findings. No line cap.                   |
-| `### Applied`               | script                                                                  | Built from `outcome.json` and copied changesets: project gate status and applicable/inapplicable titles, or `no changeset`.     |
+| `### Applied`               | script                                                                  | Built from `outcome.json` and changesets: gate status, installed version, applicable/inapplicable titles, or `no changeset`.    |
 | `### Summary`               | **subagent**, one slot                                                  | `<!-- slot:summary -->` … `<!-- /slot -->`. At most 5 lines: what the range brings, who should care, what earlier projects did. |
 
-Re-persisting a run replaces the section carrying its marker in place — never appends a second one. Persisting a range the package does not yet hold appends a new `##` section and extends `ranges` and `runs`. `ranges` always lists the hub's section ranges, so a re-persist that moves a section's `<to>` also replaces its entry in `ranges`.
+Re-persisting a run replaces the section carrying its marker in place — never appends a second one. Persisting a range the package does not yet hold appends a new `##` section and extends `ranges` and `runs`.
+
+**Researched range, installed version.** `<from>` and `<to>` are the range the run researched, from the group's `_meta.json`. The section heading, `ranges`, `latest`, the run note's `packages` and its `## Packages` rows all carry that range, and recall treats it as research coverage. What a project actually installed can differ from `<to>`. It appears only as `- installed: <version>` in that project's `### Applied` block: the highest version the project landed according to `outcome.json`, from an `appliedGeneric` or `appliedOverrides` entry or an applied engine's `resolvedTargets` value. The line is omitted when `outcome.json` records no version for the package. Recall never reads it as coverage.
 
 A changeset entry counts toward a package's `### Applied` block when its title names the package: `<pkg> — …` or `<pkg>: …`, several packages joined by `,`, `+`, `/` or `and`, after any leading `[tag]`, ordinal (`1.`, `M1.`) or ID label (`B4 — <pkg>: …`). An entry that names none of the run's packages falls back to the packages its leading tags name, then to its enclosing heading's. In `## Applicable` the entries are the outermost headings that name a package (a group heading such as `### Migration edits` names none, so its `####` children are the entries), or the top-level list items when no heading names one; `## Inapplicable` prefers the list items.
 

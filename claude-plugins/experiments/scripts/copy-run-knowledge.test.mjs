@@ -337,7 +337,7 @@ describe("copy-run-knowledge", () => {
         assert.doesNotMatch(applied, /\/Users\/someone/);
     });
 
-    test("copyRunKnowledge: grouped changeset entries and the landed version reach the hub", () => {
+    test("copyRunKnowledge: hub keeps the researched range and shows grouped entries and the installed version", () => {
         const runDir = cloneFixture("commander-deep-minor-minor-1784387463");
         writeFileSync(
             join(runDir, "changesets", "monolab", "changeset.md"),
@@ -387,10 +387,11 @@ describe("copy-run-knowledge", () => {
 
         const hub = readFileSync(join(root, "packages", "@nx__js.md"), "utf8");
         assert.equal(hub.match(/^## /gm)?.length, 1);
-        assert.match(hub, /^## 23\.0\.2 → 23\.1\.2$/m);
-        assert.match(hub, /^ranges: \["23\.0\.2\.\.23\.1\.2"\]$/m);
-        assert.match(hub, /^latest: 23\.1\.2$/m);
+        assert.match(hub, /^## 23\.0\.2 → 23\.1\.0$/m);
+        assert.match(hub, /^ranges: \["23\.0\.2\.\.23\.1\.0"\]$/m);
+        assert.match(hub, /^latest: 23\.1\.0$/m);
         const applied = hub.split("### Applied")[1].split("### Summary")[0];
+        assert.match(applied, /^#### monolab\n\n- changeset: approved\n- installed: 23\.1\.2\n/m);
         assert.match(
             applied,
             /^- applicable: @nx\/js: move the build target to the inferred plugin; \[@nx\/js 23\] 2\. \[own: round rule\] pnpm — drop the stale age-gate exclusion$/m,
@@ -401,8 +402,8 @@ describe("copy-run-knowledge", () => {
             join(root, "runs", "commander-deep-minor-minor-1784387463.md"),
             "utf8",
         );
-        assert.ok(runNote.includes('"@nx/js@23.0.2..23.1.2"'));
-        assert.ok(runNote.includes("[[packages/@nx__js#23.0.2 → 23.1.2]]"));
+        assert.ok(runNote.includes('"@nx/js@23.0.2..23.1.0"'));
+        assert.ok(runNote.includes("[[packages/@nx__js#23.0.2 → 23.1.0]]"));
     });
 
     test("copyRunKnowledge: changeset titles match the exact package name", () => {

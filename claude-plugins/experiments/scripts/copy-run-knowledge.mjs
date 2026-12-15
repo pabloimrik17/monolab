@@ -13,7 +13,6 @@ import {
     findSlots,
     isSlotUnfilled,
     parseFrontmatter,
-    parseRangeHeading,
     parseResearchPackages,
     pkgSlug,
     resolveKnowledgeRoot,
@@ -420,6 +419,27 @@ function outcomeEntriesForChangeset(cf, projects) {
     return names.size === 1 ? projects : [];
 }
 
+/** The highest version the given outcome entries landed for `name`, or `null`. */
+function installedVersion(outcomeEntries, name) {
+    const versions = [];
+    for (const { bumps } of outcomeEntries) {
+        if (!bumps || bumps.failure) continue;
+        for (const entry of [
+            ...(Array.isArray(bumps.appliedGeneric) ? bumps.appliedGeneric : []),
+            ...(Array.isArray(bumps.appliedOverrides) ? bumps.appliedOverrides : []),
+        ]) {
+            if (entry?.name === name && isValid(entry.version)) {
+                versions.push(stripRangePrefix(entry.version));
+            }
+        }
+        const engineTarget = bumps.resolvedTargets?.[name];
+        const engineApplied =
+            Array.isArray(bumps.applied) && bumps.applied.some((a) => a?.engine === name);
+        if (engineApplied && isValid(engineTarget)) versions.push(stripRangePrefix(engineTarget));
+    }
+    return versions.length > 0 ? versions.reduce((a, b) => (compare(a, b) >= 0 ? a : b)) : null;
+}
+
 function buildHubAppliedInfo(packageName, changesets, projects) {
     if (changesets.length === 0) return { text: "no changeset", anyApplicable: false };
     const blocks = [];
@@ -437,11 +457,13 @@ function buildHubAppliedInfo(packageName, changesets, projects) {
         const statuses = [
             ...new Set(outcomeEntries.map((entry) => changesetStatusText(entry.changeset?.status))),
         ];
+        const installed = installedVersion(outcomeEntries, packageName);
         blocks.push(
             [
                 `#### ${outcomeEntries[0]?.projectName ?? cf.project ?? "project"}`,
                 "",
                 ...(statuses.length > 0 ? [`- changeset: ${statuses.join(", ")}`] : []),
+                ...(installed ? [`- installed: ${installed}`] : []),
                 `- applicable: ${applicableTitles.length ? applicableTitles.join("; ") : "none"}`,
                 `- inapplicable: ${inapplicableCount ? `${inapplicableCount} title(s)` : "none"}`,
             ].join("\n"),
@@ -496,50 +518,8 @@ function replaceOrAppendSection(body, runId, newSection) {
     return `${body.replace(/\s+$/, "")}\n\n${newSection}\n`;
 }
 
-function maxVersion(a, b) {
-    return compare(a, b) >= 0 ? a : b;
-}
-
 function maxVersionString(ranges) {
-    return ranges.map((r) => r.split("..")[1]).reduce(maxVersion);
-}
-
-function sectionRangeKeys(body) {
-    const lines = body.split("\n");
-    const keys = [];
-    lines.forEach((line, i) => {
-        const range = parseRangeHeading(line);
-        if (!range || !findSectionMarker(lines, i)) return;
-        const key = `${range.from}..${range.to}`;
-        if (!keys.includes(key)) keys.push(key);
-    });
-    return keys;
-}
-
-/** The highest version any clean project landed for `name`, or `null`. */
-function landedVersion(projects, name) {
-    const versions = [];
-    for (const { bumps } of projects) {
-        if (!bumps || bumps.failure) continue;
-        for (const entry of [
-            ...(Array.isArray(bumps.appliedGeneric) ? bumps.appliedGeneric : []),
-            ...(Array.isArray(bumps.appliedOverrides) ? bumps.appliedOverrides : []),
-        ]) {
-            if (entry?.name === name && isValid(entry.version)) {
-                versions.push(stripRangePrefix(entry.version));
-            }
-        }
-        const engineTarget = bumps.resolvedTargets?.[name];
-        const engineApplied =
-            Array.isArray(bumps.applied) && bumps.applied.some((a) => a?.engine === name);
-        if (engineApplied && isValid(engineTarget)) versions.push(stripRangePrefix(engineTarget));
-    }
-    return versions.length > 0 ? versions.reduce(maxVersion) : null;
-}
-
-function persistedTo(pkg, projects) {
-    const landed = landedVersion(projects, pkg.name);
-    return landed !== null && isValid(pkg.from) && compare(landed, pkg.from) > 0 ? landed : pkg.to;
+    return ranges.map((r) => r.split("..")[1]).reduce((a, b) => (compare(a, b) >= 0 ? a : b));
 }
 
 function upsertHub(existingContent, params) {
@@ -558,8 +538,11 @@ function upsertHub(existingContent, params) {
         };
         body = `\n# ${params.name}\n`;
     }
+    const rangeKey = `${params.from}..${params.to}`;
+    if (!data.ranges.includes(rangeKey)) data.ranges.push(rangeKey);
     const runLink = `[[runs/${params.runId}]]`;
     if (!data.runs.includes(runLink)) data.runs.push(runLink);
+    data.latest = maxVersionString(data.ranges);
 
     const marker = buildRunMarker({
         runId: params.runId,
@@ -594,10 +577,7 @@ function upsertHub(existingContent, params) {
         "",
     ].join("\n");
 
-    const updatedBody = replaceOrAppendSection(body, params.runId, newSection);
-    data.ranges = sectionRangeKeys(updatedBody);
-    data.latest = maxVersionString(data.ranges);
-    return serializeFrontmatter(data, updatedBody);
+    return serializeFrontmatter(data, replaceOrAppendSection(body, params.runId, newSection));
 }
 
 function countBumps(bumps) {
@@ -742,10 +722,7 @@ export function copyRunKnowledge({ runDir, outcome = null, synthetic = false, ro
     const destDir = join(knowledgeRoot, "runs", meta.planDirName);
     copyAllowlisted(runDir, destDir, groups, changesetFiles);
 
-    const packages = collectPackages(groups).map((pkg) => ({
-        ...pkg,
-        to: persistedTo(pkg, resolvedOutcome.projects),
-    }));
+    const packages = collectPackages(groups);
     const runNames = new Set(packages.map((pkg) => pkg.name));
     const changesets = changesetFiles.map((cf) => ({
         cf,

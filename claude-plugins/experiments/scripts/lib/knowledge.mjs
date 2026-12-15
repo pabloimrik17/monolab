@@ -215,24 +215,6 @@ export function withSupersededBy(markerLine, supersededBy) {
     return markerLine.replace(/supersededBy:\S*/, `supersededBy:${supersededBy ?? ""}`);
 }
 
-export function parseRangeHeading(line) {
-    if (!line.startsWith("## ")) return null;
-
-    const heading = line.slice(3).trim();
-    const unicodeIndex = heading.indexOf("→");
-    const asciiIndex = heading.indexOf("->");
-    if (unicodeIndex === -1 && asciiIndex === -1) return null;
-
-    const useAscii = asciiIndex !== -1 && (unicodeIndex === -1 || asciiIndex < unicodeIndex);
-    const separatorIndex = useAscii ? asciiIndex : unicodeIndex;
-    const separatorWidth = useAscii ? 2 : 1;
-    const from = heading.slice(0, separatorIndex).trim();
-    const to = heading.slice(separatorIndex + separatorWidth).trim();
-    if (!from || !to) return null;
-
-    return { from, to };
-}
-
 // Supports legacy, universal-only, and universal/project heading contracts.
 // `((?=\s).|.*?\S)\s*` matches as `(.+?)\s*` does, without its backtracking.
 const PACKAGE_HEADING_RE = /^## ((?=\s).|.*?\S)\s*\(([^()]+)\)\s*$/;
