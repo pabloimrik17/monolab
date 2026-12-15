@@ -2,7 +2,20 @@ command -v mise >/dev/null 2>&1 || { echo "pre-push: install mise (https://mise.
 mise lock --check || exit 1
 mise install || exit 1
 gitleaks_bin="$(mise which gitleaks)" || exit 1
-"$gitleaks_bin" git --redact -v --no-banner --ignore-gitleaks-allow --log-opts="--remerge-diff HEAD --not --remotes"
-git diff --quiet origin/develop...HEAD -- pnpm-lock.yaml \
-  || mise x -- osv-scanner scan source -L pnpm-lock.yaml --config osv-scanner.toml \
-  || echo "osv-scanner: reported only; CI blocks on CVSS >= 7.0"
+"$gitleaks_bin" git --redact -v --no-banner --ignore-gitleaks-allow --log-opts="--remerge-diff HEAD --not --remotes" || exit 1
+
+# OSV findings are advisory. Gitleaks above must still pass.
+changed=0
+git diff --quiet origin/develop...HEAD -- pnpm-lock.yaml 2>/dev/null || changed=$?
+case $changed in
+    0) ;;
+    1)
+        if scanner="$(mise which osv-scanner)"; then
+            "$scanner" scan source -L pnpm-lock.yaml --config osv-scanner.toml ||
+                echo "OSV-Scanner reported findings or an error. The push continues."
+        else
+            echo "OSV-Scanner is unavailable. The push continues."
+        fi
+        ;;
+    *) echo "Could not compare pnpm-lock.yaml with origin/develop. Skipping OSV-Scanner." ;;
+esac
