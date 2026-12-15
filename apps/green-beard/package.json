@@ -3,6 +3,9 @@
     "version": "0.0.1",
     "private": true,
     "type": "module",
+    "imports": {
+        "#lib/*": "./src/lib/*"
+    },
     "scripts": {
         "dev": "vite dev",
         "build": "vite build",
@@ -20,13 +23,13 @@
         "@codecov/sveltekit-plugin": "2.0.1",
         "@m0n0lab/ts-configs": "workspace:*",
         "@m0n0lab/vitest-config": "workspace:*",
-        "@sveltejs/adapter-auto": "7.0.1",
-        "@sveltejs/kit": "2.70.0",
+        "@sveltejs/adapter-auto": "10.0.0",
+        "@sveltejs/kit": "3.5.2",
         "@sveltejs/vite-plugin-svelte": "7.2.0",
         "@vitest/coverage-v8": "catalog:",
         "msw": "catalog:",
-        "svelte": "5.56.6",
-        "svelte-check": "4.7.3",
+        "svelte": "5.57.1",
+        "svelte-check": "4.7.9",
         "typescript": "catalog:",
         "vite": "catalog:",
         "vitest": "catalog:"

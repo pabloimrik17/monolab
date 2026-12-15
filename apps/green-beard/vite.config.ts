@@ -1,4 +1,6 @@
+import { relative, sep } from "node:path";
 import { codecovSvelteKitPlugin } from "@codecov/sveltekit-plugin";
+import adapter from "@sveltejs/adapter-auto";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { msw } from "msw/vite";
 import { defineConfig, type PluginOption } from "vite";
@@ -15,7 +17,18 @@ const codecovPlugin = codecovSvelteKitPlugin({
 
 export default defineConfig({
     plugins: [
-        sveltekit(),
+        sveltekit({
+            compilerOptions: {
+                runes: ({ filename }) => {
+                    const relativePath = relative(import.meta.dirname, filename);
+                    const pathSegments = relativePath.toLowerCase().split(sep);
+                    const isExternalLibrary = pathSegments.includes("node_modules");
+
+                    return isExternalLibrary ? undefined : true;
+                },
+            },
+            adapter: adapter(),
+        }),
         codecovPlugin,
         // worker-only mode also emits the worker into builds, so it only runs on the dev server.
         { ...msw({ mode: "worker-only" }), apply: "serve" },
