@@ -5,9 +5,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, test } from "vitest";
-import { buildKnowledgeIndex, parseRangeHeading } from "./build-knowledge-index.mjs";
+import { buildKnowledgeIndex } from "./build-knowledge-index.mjs";
 import { copyRunKnowledge } from "./copy-run-knowledge.mjs";
-import { verifyPreimage } from "./lib/knowledge.mjs";
+import { parseRangeHeading, verifyPreimage } from "./lib/knowledge.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = join(HERE, "fixtures", "knowledge");

@@ -13,6 +13,7 @@ import {
     findSlots,
     isSlotUnfilled,
     parseFrontmatter,
+    parseRangeHeading,
     parseResearchPackages,
     pkgSlug,
     resolveKnowledgeRoot,
@@ -20,7 +21,7 @@ import {
     stripPreimageMarker,
     universalContent,
 } from "./lib/knowledge.mjs";
-import { compare } from "./lib/semver.mjs";
+import { compare, isValid, stripRangePrefix } from "./lib/semver.mjs";
 
 function changesetStatusText(status) {
     return CHANGESET_STATUSES.includes(status) ? status : "unknown";
@@ -287,37 +288,125 @@ function copyAllowlisted(runDir, destDir, groups, changesetFiles) {
     }
 }
 
-// Changeset prose is a fallback when no structured entry exists.
-function lineTitle(line) {
-    const t = line
-        .replace(/^#+\s*/, "")
-        .replace(/^-\s*/, "")
-        .trim();
-    const bold = /^\*\*(.+?):?\*\*/.exec(t);
-    return (bold ? bold[1] : t).trim();
+const ENTRY_HEADING_RE = /^(#{3,6})\s+(\S.*)$/;
+const LIST_ITEM_RE = /^(?:[-*+]|\d+[.)])\s+(\S.*)$/;
+const LEADING_TAG_RE = /^\[([^\]]*)\]\s*/;
+const ORDINAL_RE = /^(?:[A-Z]{0,2}\d+[a-z]?|[A-Z])[.)]\s+/;
+const ID_LABEL_RE = /^[A-Z]{1,2}\d+(?:\s*\+\s*[A-Z]{1,2}\d+)*$/;
+const SUBJECT_END_RE = / [—–-] |: /;
+const NAME_CONNECTORS = new Set(["+", "&", "/", "and", ","]);
+
+function entryTitle(text) {
+    const bold = /^\*\*(.+?):?\*\*/.exec(text);
+    return (bold ? bold[1] : text).trim();
 }
 
-function titlePackageName(line) {
-    return lineTitle(line)
-        .replace(/^\[[^\]]+\]\s*/, "")
-        .split(/\s+/)[0];
+function trimNamePunctuation(word) {
+    return word.replace(/[,;:]+$/, "");
 }
 
-/** Extracts exact-package titles from H3 or bullet changeset entries. */
-function extractSectionTitles(content, headingRe, packageName) {
+/** Reads `a, b + c / d` up to the first word that is not a name. */
+function leadingNameList(subject) {
+    const names = [];
+    let expectName = true;
+    for (const word of subject.split(/\s+/).filter(Boolean)) {
+        if (NAME_CONNECTORS.has(word)) {
+            expectName = true;
+            continue;
+        }
+        if (!expectName) break;
+        names.push(...trimNamePunctuation(word).split(/\/(?=@)/));
+        expectName = /[,;]$/.test(word);
+    }
+    return names;
+}
+
+function splitSubject(text) {
+    const end = SUBJECT_END_RE.exec(text);
+    const subject = (end ? text.slice(0, end.index) : text).replace(/\([^()]*\)/g, " ").trim();
+    return { subject, rest: end ? text.slice(end.index + end[0].length) : "" };
+}
+
+/** Names in `[tag] 1. a + b — title` or `B4 — a: title`: the subject's, else the tags'. */
+function titleNames(title, runNames) {
+    let text = title.replaceAll("`", "");
+    const tagWords = [];
+    for (;;) {
+        const tag = LEADING_TAG_RE.exec(text) ?? ORDINAL_RE.exec(text);
+        if (!tag) break;
+        if (tag[1] !== undefined) tagWords.push(...tag[1].split(/\s+/).map(trimNamePunctuation));
+        text = text.slice(tag[0].length);
+    }
+    let { subject, rest } = splitSubject(text);
+    if (rest && ID_LABEL_RE.test(subject)) ({ subject } = splitSubject(rest));
+    const named = leadingNameList(subject).filter((name) => runNames.has(name));
+    return named.length > 0 ? named : tagWords.filter((word) => runNames.has(word));
+}
+
+function changesetSection(content, headingRe) {
     let inSection = false;
+    let count = null;
     const lines = [];
     for (const line of content.split("\n")) {
         if (/^## /.test(line)) {
             inSection = headingRe.test(line);
+            if (inSection) count = /\((\d+)\)/.exec(line)?.[1] ?? null;
             continue;
         }
         if (inSection) lines.push(line);
     }
-    const entryRe = lines.some((l) => /^### /.test(l)) ? /^### / : /^-\s/;
-    return lines
-        .filter((line) => entryRe.test(line) && titlePackageName(line) === packageName)
-        .map(lineTitle);
+    return { lines, count: count === null ? null : Number(count) };
+}
+
+/**
+ * A heading that names a package is an entry unless an enclosing heading
+ * already is; top-level list items are the other kind of entry, preferred
+ * when `listFirst`. An item that names none of the run's packages inherits
+ * its enclosing heading's.
+ */
+function sectionEntries(lines, runNames, { listFirst }) {
+    const headingEntries = [];
+    const listEntries = [];
+    const headings = [];
+    for (const line of lines) {
+        const heading = ENTRY_HEADING_RE.exec(line);
+        const listItem = heading ? null : LIST_ITEM_RE.exec(line);
+        if (!heading && !listItem) continue;
+        const title = entryTitle(heading ? heading[2] : listItem[1]);
+        const own = titleNames(title, runNames);
+        if (listItem) {
+            listEntries.push({
+                title,
+                names: own.length > 0 ? own : (headings.at(-1)?.names ?? []),
+            });
+            continue;
+        }
+        const level = heading[1].length;
+        while (headings.length > 0 && headings.at(-1).level >= level) headings.pop();
+        const isEntry = own.length > 0 && !headings.some((h) => h.isEntry);
+        if (isEntry) headingEntries.push({ title, names: own });
+        headings.push({
+            level,
+            isEntry,
+            names: own.length > 0 ? own : (headings.at(-1)?.names ?? []),
+        });
+    }
+    const [first, second] = listFirst
+        ? [listEntries, headingEntries]
+        : [headingEntries, listEntries];
+    return (first.length > 0 ? first : second).filter((entry) => entry.names.length > 0);
+}
+
+function parseChangesetEntries(content, runNames) {
+    const applicable = changesetSection(content, /^## Applicable/);
+    const inapplicable = changesetSection(content, /^## Inapplicable/);
+    return {
+        applicable:
+            applicable.count === 0
+                ? []
+                : sectionEntries(applicable.lines, runNames, { listFirst: false }),
+        inapplicable: sectionEntries(inapplicable.lines, runNames, { listFirst: true }),
+    };
 }
 
 function outcomeEntriesForChangeset(cf, projects) {
@@ -331,17 +420,16 @@ function outcomeEntriesForChangeset(cf, projects) {
     return names.size === 1 ? projects : [];
 }
 
-function buildHubAppliedInfo(packageName, changesetFiles, projects) {
-    if (changesetFiles.length === 0) return { text: "no changeset", anyApplicable: false };
+function buildHubAppliedInfo(packageName, changesets, projects) {
+    if (changesets.length === 0) return { text: "no changeset", anyApplicable: false };
     const blocks = [];
     let anyApplicable = false;
-    for (const cf of changesetFiles) {
-        const content = readFileSync(cf.absPath, "utf8");
-        const applicableTitles = extractSectionTitles(content, /^## Applicable/, packageName);
-        const inapplicableCount = extractSectionTitles(
-            content,
-            /^## Inapplicable/,
-            packageName,
+    for (const { cf, entries } of changesets) {
+        const applicableTitles = entries.applicable
+            .filter((entry) => entry.names.includes(packageName))
+            .map((entry) => entry.title);
+        const inapplicableCount = entries.inapplicable.filter((entry) =>
+            entry.names.includes(packageName),
         ).length;
         if (applicableTitles.length === 0 && inapplicableCount === 0) continue;
         if (applicableTitles.length > 0) anyApplicable = true;
@@ -408,8 +496,50 @@ function replaceOrAppendSection(body, runId, newSection) {
     return `${body.replace(/\s+$/, "")}\n\n${newSection}\n`;
 }
 
+function maxVersion(a, b) {
+    return compare(a, b) >= 0 ? a : b;
+}
+
 function maxVersionString(ranges) {
-    return ranges.map((r) => r.split("..")[1]).reduce((a, b) => (compare(a, b) >= 0 ? a : b));
+    return ranges.map((r) => r.split("..")[1]).reduce(maxVersion);
+}
+
+function sectionRangeKeys(body) {
+    const lines = body.split("\n");
+    const keys = [];
+    lines.forEach((line, i) => {
+        const range = parseRangeHeading(line);
+        if (!range || !findSectionMarker(lines, i)) return;
+        const key = `${range.from}..${range.to}`;
+        if (!keys.includes(key)) keys.push(key);
+    });
+    return keys;
+}
+
+/** The highest version any clean project landed for `name`, or `null`. */
+function landedVersion(projects, name) {
+    const versions = [];
+    for (const { bumps } of projects) {
+        if (!bumps || bumps.failure) continue;
+        for (const entry of [
+            ...(Array.isArray(bumps.appliedGeneric) ? bumps.appliedGeneric : []),
+            ...(Array.isArray(bumps.appliedOverrides) ? bumps.appliedOverrides : []),
+        ]) {
+            if (entry?.name === name && isValid(entry.version)) {
+                versions.push(stripRangePrefix(entry.version));
+            }
+        }
+        const engineTarget = bumps.resolvedTargets?.[name];
+        const engineApplied =
+            Array.isArray(bumps.applied) && bumps.applied.some((a) => a?.engine === name);
+        if (engineApplied && isValid(engineTarget)) versions.push(stripRangePrefix(engineTarget));
+    }
+    return versions.length > 0 ? versions.reduce(maxVersion) : null;
+}
+
+function persistedTo(pkg, projects) {
+    const landed = landedVersion(projects, pkg.name);
+    return landed !== null && isValid(pkg.from) && compare(landed, pkg.from) > 0 ? landed : pkg.to;
 }
 
 function upsertHub(existingContent, params) {
@@ -428,11 +558,8 @@ function upsertHub(existingContent, params) {
         };
         body = `\n# ${params.name}\n`;
     }
-    const rangeKey = `${params.from}..${params.to}`;
-    if (!data.ranges.includes(rangeKey)) data.ranges.push(rangeKey);
     const runLink = `[[runs/${params.runId}]]`;
     if (!data.runs.includes(runLink)) data.runs.push(runLink);
-    data.latest = maxVersionString(data.ranges);
 
     const marker = buildRunMarker({
         runId: params.runId,
@@ -467,7 +594,10 @@ function upsertHub(existingContent, params) {
         "",
     ].join("\n");
 
-    return serializeFrontmatter(data, replaceOrAppendSection(body, params.runId, newSection));
+    const updatedBody = replaceOrAppendSection(body, params.runId, newSection);
+    data.ranges = sectionRangeKeys(updatedBody);
+    data.latest = maxVersionString(data.ranges);
+    return serializeFrontmatter(data, updatedBody);
 }
 
 function countBumps(bumps) {
@@ -612,7 +742,15 @@ export function copyRunKnowledge({ runDir, outcome = null, synthetic = false, ro
     const destDir = join(knowledgeRoot, "runs", meta.planDirName);
     copyAllowlisted(runDir, destDir, groups, changesetFiles);
 
-    const packages = collectPackages(groups);
+    const packages = collectPackages(groups).map((pkg) => ({
+        ...pkg,
+        to: persistedTo(pkg, resolvedOutcome.projects),
+    }));
+    const runNames = new Set(packages.map((pkg) => pkg.name));
+    const changesets = changesetFiles.map((cf) => ({
+        cf,
+        entries: parseChangesetEntries(readFileSync(cf.absPath, "utf8"), runNames),
+    }));
     const hubs = [];
     const packageRows = [];
     let slotCount = 1; // the run note's own summary slot
@@ -630,7 +768,7 @@ export function copyRunKnowledge({ runDir, outcome = null, synthetic = false, ro
         const distillNeeded = !researchMissing && universalContent(pkg.research) === null;
         const universalText =
             researchMissing || distillNeeded ? null : universalContent(pkg.research);
-        const appliedInfo = buildHubAppliedInfo(pkg.name, changesetFiles, resolvedOutcome.projects);
+        const appliedInfo = buildHubAppliedInfo(pkg.name, changesets, resolvedOutcome.projects);
 
         const updated = upsertHub(existing, {
             name: pkg.name,

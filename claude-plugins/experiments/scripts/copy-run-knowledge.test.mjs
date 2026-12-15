@@ -337,6 +337,74 @@ describe("copy-run-knowledge", () => {
         assert.doesNotMatch(applied, /\/Users\/someone/);
     });
 
+    test("copyRunKnowledge: grouped changeset entries and the landed version reach the hub", () => {
+        const runDir = cloneFixture("commander-deep-minor-minor-1784387463");
+        writeFileSync(
+            join(runDir, "changesets", "monolab", "changeset.md"),
+            [
+                "# Changeset: monolab (deep-minor, round 2)",
+                "",
+                "## Applicable (2)",
+                "",
+                "### Migration edits",
+                "",
+                "#### @nx/js: move the build target to the inferred plugin",
+                "- **File**: /workspace/monolab/apps/api/project.json",
+                "",
+                "##### apps/api/project.json",
+                "",
+                "### Improvements",
+                "",
+                "#### [@nx/js 23] 2. [own: round rule] pnpm — drop the stale age-gate exclusion",
+                "",
+                "## Inapplicable (3)",
+                "",
+                "### @nx/js (2)",
+                "",
+                "- @nx/js: drops Node 20. The repo runs Node 26.",
+                "- [release notes @nx/js 23.1.2] Faster graph hashing. Automatic.",
+                "- @commitlint/cli — resolve-extends handles ESM presets. Not used.",
+                "",
+            ].join("\n"),
+        );
+        const root = tempRoot();
+        copyRunKnowledge({ runDir, outcome: CROSS_OUTCOME, root });
+        const landed = {
+            ...CROSS_OUTCOME,
+            projects: CROSS_OUTCOME.projects.map((p) =>
+                p.projectName === "monolab"
+                    ? {
+                          ...p,
+                          bumps: {
+                              ...p.bumps,
+                              appliedGeneric: [{ name: "@nx/js", version: "23.1.2" }],
+                          },
+                      }
+                    : p,
+            ),
+        };
+        copyRunKnowledge({ runDir, outcome: landed, root });
+
+        const hub = readFileSync(join(root, "packages", "@nx__js.md"), "utf8");
+        assert.equal(hub.match(/^## /gm)?.length, 1);
+        assert.match(hub, /^## 23\.0\.2 → 23\.1\.2$/m);
+        assert.match(hub, /^ranges: \["23\.0\.2\.\.23\.1\.2"\]$/m);
+        assert.match(hub, /^latest: 23\.1\.2$/m);
+        const applied = hub.split("### Applied")[1].split("### Summary")[0];
+        assert.match(
+            applied,
+            /^- applicable: @nx\/js: move the build target to the inferred plugin; \[@nx\/js 23\] 2\. \[own: round rule\] pnpm — drop the stale age-gate exclusion$/m,
+        );
+        assert.match(applied, /^- inapplicable: 2 title\(s\)$/m);
+
+        const runNote = readFileSync(
+            join(root, "runs", "commander-deep-minor-minor-1784387463.md"),
+            "utf8",
+        );
+        assert.ok(runNote.includes('"@nx/js@23.0.2..23.1.2"'));
+        assert.ok(runNote.includes("[[packages/@nx__js#23.0.2 → 23.1.2]]"));
+    });
+
     test("copyRunKnowledge: changeset titles match the exact package name", () => {
         const runDir = cloneFixture("dryrun-alpha-minor-1783854242");
         const changesetPath = join(runDir, "changesets", "changeset.md");
