@@ -136,13 +136,15 @@ function crossProjectNames(runDir) {
 function reconstructedProjects(runDir, meta, changesetFiles) {
     if (meta.mode !== "single-project") {
         if (changesetFiles.length > 0) {
-            return changesetFiles.map((cf) => reconstructedProject(cf.project, cf, runDir));
+            return changesetFiles.map((cf) =>
+                reconstructedProject(cf.project, cf.rounds.at(-1), runDir),
+            );
         }
         if (!hasApplyLog(runDir)) return [];
         return crossProjectNames(runDir).map((name) => reconstructedProject(name, null, runDir));
     }
     if (changesetFiles.length === 0 && !hasApplyLog(runDir)) return [];
-    return [reconstructedProject(meta.slug, changesetFiles[0] ?? null, runDir)];
+    return [reconstructedProject(meta.slug, changesetFiles[0]?.rounds.at(-1) ?? null, runDir)];
 }
 
 export function reconstructOutcome(runDir, meta) {
@@ -156,22 +158,29 @@ export function reconstructOutcome(runDir, meta) {
     };
 }
 
+function directoryNames(dir) {
+    return readdirSync(dir, { withFileTypes: true })
+        .filter((e) => e.isDirectory())
+        .map((e) => e.name)
+        .sort();
+}
+
+/** One item per project; its `rounds` run from the oldest archived `r<N>/` to the latest. */
 function findChangesetFiles(runDir) {
     const base = join(runDir, "changesets");
     if (!existsSync(base)) return [];
-    const flat = join(base, "changeset.md");
-    if (existsSync(flat)) {
-        return [{ project: null, relPath: "changesets/changeset.md", absPath: flat }];
-    }
-    return readdirSync(base, { withFileTypes: true })
-        .filter((e) => e.isDirectory())
-        .map((e) => e.name)
-        .sort()
-        .flatMap((project) => {
-            const absPath = join(base, project, "changeset.md");
-            if (!existsSync(absPath)) return [];
-            return [{ project, relPath: `changesets/${project}/changeset.md`, absPath }];
-        });
+    const round = (relPath, label) => ({ label, relPath, absPath: join(runDir, relPath) });
+    const flat = round("changesets/changeset.md", null);
+    if (existsSync(flat.absPath)) return [{ project: null, rounds: [flat] }];
+    return directoryNames(base).flatMap((project) => {
+        const archived = directoryNames(join(base, project))
+            .filter((name) => /^r\d+$/.test(name))
+            .sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)))
+            .map((name) => round(`changesets/${project}/${name}/changeset.md`, name));
+        const latest = round(`changesets/${project}/changeset.md`, null);
+        const rounds = [...archived, latest].filter((r) => existsSync(r.absPath));
+        return rounds.length > 0 ? [{ project, rounds }] : [];
+    });
 }
 
 function readGroups(runDir) {
@@ -282,8 +291,8 @@ function copyAllowlisted(runDir, destDir, groups, changesetFiles) {
         copyFileInto(runDir, destDir, `groups/${g.groupId}/research.md`);
         copyFileInto(runDir, destDir, `groups/${g.groupId}/_meta.json`);
     }
-    for (const cf of changesetFiles) {
-        copyFileInto(runDir, destDir, cf.relPath);
+    for (const { relPath } of changesetFiles.flatMap((cf) => cf.rounds)) {
+        copyFileInto(runDir, destDir, relPath);
     }
 }
 
@@ -408,8 +417,18 @@ function parseChangesetEntries(content, runNames) {
     };
 }
 
+function readRound({ label, absPath }, runNames) {
+    const content = readFileSync(absPath, "utf8");
+    const headingRound = /^# .*\bround (\d+)/.exec(content)?.[1];
+    return {
+        label: label ?? (headingRound ? `r${headingRound}` : "latest"),
+        entries: parseChangesetEntries(content, runNames),
+    };
+}
+
 function outcomeEntriesForChangeset(cf, projects) {
-    const byPath = projects.filter((project) => project.changeset?.path === cf.relPath);
+    const paths = new Set(cf.rounds.map((round) => round.relPath));
+    const byPath = projects.filter((project) => paths.has(project.changeset?.path));
     if (byPath.length > 0) return byPath;
     if (cf.project !== null) {
         const byProject = projects.filter((project) => project.projectName === cf.project);
@@ -444,14 +463,22 @@ function buildHubAppliedInfo(packageName, changesets, projects) {
     if (changesets.length === 0) return { text: "no changeset", anyApplicable: false };
     const blocks = [];
     let anyApplicable = false;
-    for (const { cf, entries } of changesets) {
-        const applicableTitles = entries.applicable
-            .filter((entry) => entry.names.includes(packageName))
-            .map((entry) => entry.title);
-        const inapplicableCount = entries.inapplicable.filter((entry) =>
-            entry.names.includes(packageName),
-        ).length;
-        if (applicableTitles.length === 0 && inapplicableCount === 0) continue;
+    for (const { cf, rounds } of changesets) {
+        const namesPackage = (entry) => entry.names.includes(packageName);
+        const found = rounds
+            .map(({ label, entries }) => ({
+                label,
+                titles: entries.applicable.filter(namesPackage).map((entry) => entry.title),
+                inapplicable: entries.inapplicable.filter(namesPackage).length,
+            }))
+            .filter((round) => round.titles.length > 0 || round.inapplicable > 0);
+        if (found.length === 0) continue;
+        const suffix = (...labels) => (found.length > 1 ? ` (${labels.join(", ")})` : "");
+        const applicableTitles = found.flatMap(({ label, titles }) =>
+            titles.map((title) => `${title}${suffix(label)}`),
+        );
+        const withInapplicable = found.filter((round) => round.inapplicable > 0);
+        const inapplicableCount = withInapplicable.reduce((sum, r) => sum + r.inapplicable, 0);
         if (applicableTitles.length > 0) anyApplicable = true;
         const outcomeEntries = outcomeEntriesForChangeset(cf, projects);
         const statuses = [
@@ -465,7 +492,7 @@ function buildHubAppliedInfo(packageName, changesets, projects) {
                 ...(statuses.length > 0 ? [`- changeset: ${statuses.join(", ")}`] : []),
                 ...(installed ? [`- installed: ${installed}`] : []),
                 `- applicable: ${applicableTitles.length ? applicableTitles.join("; ") : "none"}`,
-                `- inapplicable: ${inapplicableCount ? `${inapplicableCount} title(s)` : "none"}`,
+                `- inapplicable: ${inapplicableCount ? `${inapplicableCount} title(s)${suffix(...withInapplicable.map((r) => r.label))}` : "none"}`,
             ].join("\n"),
         );
     }
@@ -726,7 +753,7 @@ export function copyRunKnowledge({ runDir, outcome = null, synthetic = false, ro
     const runNames = new Set(packages.map((pkg) => pkg.name));
     const changesets = changesetFiles.map((cf) => ({
         cf,
-        entries: parseChangesetEntries(readFileSync(cf.absPath, "utf8"), runNames),
+        rounds: cf.rounds.map((round) => readRound(round, runNames)),
     }));
     const hubs = [];
     const packageRows = [];
