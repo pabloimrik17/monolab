@@ -93,9 +93,6 @@
     },
     "no-eq-null": {
       "count": 2
-    },
-    "unicorn/custom-error-definition": {
-      "count": 1
     }
   },
   "src/data/server/datasource/quote-redis.datasource.ts": {

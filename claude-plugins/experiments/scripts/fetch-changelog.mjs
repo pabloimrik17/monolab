@@ -65,7 +65,9 @@ import { compare, isValid, maxVersion, stableInRange } from "./lib/semver.mjs";
 const CHANGELOG_FILENAMES = ["CHANGELOG.md", "CHANGELOG", "History.md", "CHANGES.md"];
 
 /** Usage/structural error → main() prints { ok:false, error } and exits 2. */
-export class UsageError extends Error {}
+export class UsageError extends Error {
+    name = "UsageError";
+}
 
 function usageError(message) {
     throw new UsageError(message);

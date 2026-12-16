@@ -60,6 +60,7 @@ export class HttpError extends Error {
      * @param request - The original request configuration
      */
     constructor(message: string, request: Readonly<HttpRequestConfig>) {
+        // eslint-disable-next-line unicorn/custom-error-definition -- `message` is redeclared above, so the field resets it to undefined after super(); the assignment below puts it back
         super(message);
         this.name = "HttpError";
         this.message = message;

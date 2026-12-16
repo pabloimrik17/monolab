@@ -7,7 +7,9 @@ declare const database: NodePgDatabase;
 
 describe("wrap", () => {
     it("types the result by the callback's resolved value and the factory's error", () => {
-        class DomainError extends Error {}
+        class DomainError extends Error {
+            override name = "DomainError";
+        }
         const client = wrap(database, { toError: () => new DomainError() });
 
         const result = client.select(() => Promise.resolve([{ id: 1 }]));

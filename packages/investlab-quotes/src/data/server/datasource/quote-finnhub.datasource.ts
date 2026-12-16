@@ -11,8 +11,8 @@ import type { Quote } from "#domain/value-object/quote.value-object.ts";
 
 class NoQuoteDataError extends Error {
     readonly code = "NO_QUOTE_DATA";
-    constructor(symbol: string) {
-        super(`No data for symbol: ${symbol}`);
+    constructor(symbol: string, options?: ErrorOptions) {
+        super(`No data for symbol: ${symbol}`, options);
         this.name = "NoQuoteDataError";
     }
 }

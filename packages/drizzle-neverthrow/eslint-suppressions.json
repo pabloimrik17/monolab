@@ -22,9 +22,6 @@
     },
     "id-length": {
       "count": 2
-    },
-    "unicorn/custom-error-definition": {
-      "count": 1
     }
   },
   "src/wrap.test.ts": {
