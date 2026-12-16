@@ -55,15 +55,16 @@
             "dependsOn": ["^build", "^lint:eslint"],
             "inputs": [
                 "default",
+                "^production",
                 "{workspaceRoot}/eslint.config.ts",
                 "{workspaceRoot}/tsconfig.eslint.json"
-            ],
-            "outputs": ["{projectRoot}/.eslintcache"]
+            ]
         },
         "lint:eslint:fix": {
             "dependsOn": ["^build", "^lint:eslint:fix"],
             "inputs": [
                 "default",
+                "^production",
                 "{workspaceRoot}/eslint.config.ts",
                 "{workspaceRoot}/tsconfig.eslint.json"
             ]
