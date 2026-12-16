@@ -7,6 +7,9 @@
         "sharedGlobals": [
             "{workspaceRoot}/package.json",
             "{workspaceRoot}/pnpm-lock.yaml",
+            "{workspaceRoot}/.gitignore",
+            "{workspaceRoot}/.nxignore",
+            "{workspaceRoot}/tsconfig.json",
             "{workspaceRoot}/tsconfig.base.json",
             "{workspaceRoot}/packages/ts-configs/tsconfig.base.json",
             "{workspaceRoot}/packages/ts-configs/tsconfig.test.json",
