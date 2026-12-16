@@ -35,9 +35,9 @@
     "scripts": {
         "build": "tsdown",
         "build:check-exports": "attw --pack . --ignore-rules=cjs-resolves-to-esm",
-        "lint:eslint": "eslint --cache --concurrency=auto --max-warnings 40 .",
-        "lint:eslint:fix": "eslint --cache --concurrency=auto --max-warnings 40 --fix .",
-        "lint:eslint:prune": "eslint --cache --concurrency=auto --max-warnings 40 --prune-suppressions .",
+        "lint:eslint": "eslint --cache --concurrency=auto --max-warnings 0 .",
+        "lint:eslint:fix": "eslint --cache --concurrency=auto --max-warnings 0 --fix .",
+        "lint:eslint:prune": "eslint --cache --concurrency=auto --max-warnings 0 --prune-suppressions .",
         "test": "vitest run",
         "test:changed": "vitest run --changed",
         "test:coverage": "vitest run --coverage",
