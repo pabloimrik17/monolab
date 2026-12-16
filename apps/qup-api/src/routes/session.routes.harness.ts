@@ -73,35 +73,35 @@ export class SessionRouteHarness extends ApiHarness {
         return this.fake<CloseSessionUseCase>(TOKENS.CloseSessionUseCase, errAsync(error));
     }
 
-    createSession(body: unknown) {
+    async createSession(body: unknown) {
         return this.reply<SessionDto>(this.adminJson("/sessions", "POST", body));
     }
 
     /** `query` is the raw search string, `?status=OPEN` or empty. */
-    listSessions(query: string) {
+    async listSessions(query: string) {
         return this.reply<SessionDto[]>(this.admin(`/sessions${query}`));
     }
 
-    sessionByCode(code: string) {
+    async sessionByCode(code: string) {
         return this.reply<SessionDto>(this.request(`/sessions/code/${code}`));
     }
 
-    sessionById(id: string) {
+    async sessionById(id: string) {
         return this.reply<SessionDto>(this.admin(`/sessions/${id}`));
     }
 
     /** `query` is the raw search string, such as `?guest=Ana`. */
-    guestOrders(code: string, query: string) {
+    async guestOrders(code: string, query: string) {
         return this.reply<PublicOrderSummaryDto[]>(
             this.request(`/sessions/code/${code}/orders${query}`),
         );
     }
 
-    sessionOrders(id: string) {
+    async sessionOrders(id: string) {
         return this.reply<OrderDto[]>(this.admin(`/sessions/${id}/orders`));
     }
 
-    closeSession(id: string) {
+    async closeSession(id: string) {
         return this.reply<{ ok: boolean }>(
             this.admin(`/sessions/${id}/close`, { method: "PATCH" }),
         );

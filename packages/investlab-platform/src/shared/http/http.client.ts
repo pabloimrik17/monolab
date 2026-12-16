@@ -42,7 +42,7 @@ export class HttpClient {
         timeoutMs = DEFAULT_TIMEOUT_MS,
     }: HttpRequest): ResultAsync<HttpResponse, NetworkError> {
         return ResultAsync.fromThrowable(
-            () =>
+            async () =>
                 fetch(url, {
                     method,
                     headers: {

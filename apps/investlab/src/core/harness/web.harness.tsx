@@ -72,7 +72,7 @@ function isAtRest({ initialized, navigation, revalidation, fetchers }: RouterSta
     );
 }
 
-function untilAtRest(router: DataRouter): Promise<void> {
+async function untilAtRest(router: DataRouter): Promise<void> {
     return new Promise((resolve) => {
         if (isAtRest(router.state)) {
             resolve();
@@ -209,7 +209,7 @@ export class WebHarness implements AsyncDisposable {
         this.container.restore();
     }
 
-    [Symbol.asyncDispose](): Promise<void> {
+    async [Symbol.asyncDispose](): Promise<void> {
         return this.close();
     }
 
@@ -234,7 +234,7 @@ export class WebHarness implements AsyncDisposable {
             throw new Error("the router never rendered");
         }
         // Reads the router, not `useNavigation`: `act` holds renders until it ends, so a hook would never report idle inside it.
-        await drainingReact(() => untilAtRest(router));
+        await drainingReact(async () => untilAtRest(router));
         const [breach] = this.breaches.splice(0);
         if (breach) {
             throw breach;
@@ -259,7 +259,7 @@ export class WebHarness implements AsyncDisposable {
         return locator.elements().filter((element) => element.checkVisibility());
     }
 
-    private mount(route: RouteModule, url: string): Promise<void> {
+    private async mount(route: RouteModule, url: string): Promise<void> {
         const router = createMemoryRouter(
             [
                 {

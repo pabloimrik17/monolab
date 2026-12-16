@@ -177,9 +177,6 @@
     }
   },
   "src/testing/server/vitest-integration-setup.ts": {
-    "@typescript-eslint/promise-function-async": {
-      "count": 1
-    },
     "id-length": {
       "count": 1
     },

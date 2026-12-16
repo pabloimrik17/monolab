@@ -44,9 +44,6 @@
     "@typescript-eslint/explicit-function-return-type": {
       "count": 6
     },
-    "@typescript-eslint/promise-function-async": {
-      "count": 6
-    },
     "unicorn/import-style": {
       "count": 1
     },
@@ -74,9 +71,6 @@
     },
     "@typescript-eslint/no-use-before-define": {
       "count": 1
-    },
-    "@typescript-eslint/promise-function-async": {
-      "count": 10
     },
     "@typescript-eslint/require-await": {
       "count": 1
@@ -134,9 +128,6 @@
   "src/routes/event.routes.harness.ts": {
     "@typescript-eslint/explicit-function-return-type": {
       "count": 5
-    },
-    "@typescript-eslint/promise-function-async": {
-      "count": 4
     }
   },
   "src/routes/event.routes.ts": {
@@ -159,9 +150,6 @@
   "src/routes/menu.routes.harness.ts": {
     "@typescript-eslint/explicit-function-return-type": {
       "count": 12
-    },
-    "@typescript-eslint/promise-function-async": {
-      "count": 4
     }
   },
   "src/routes/menu.routes.integration-platform.ts": {
@@ -198,9 +186,6 @@
   "src/routes/order.routes.harness.ts": {
     "@typescript-eslint/explicit-function-return-type": {
       "count": 11
-    },
-    "@typescript-eslint/promise-function-async": {
-      "count": 3
     }
   },
   "src/routes/order.routes.integration-platform.ts": {
@@ -240,9 +225,6 @@
   "src/routes/session.routes.harness.ts": {
     "@typescript-eslint/explicit-function-return-type": {
       "count": 20
-    },
-    "@typescript-eslint/promise-function-async": {
-      "count": 7
     }
   },
   "src/routes/session.routes.integration-platform.ts": {
