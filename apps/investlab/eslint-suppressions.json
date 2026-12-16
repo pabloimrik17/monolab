@@ -296,9 +296,6 @@
     }
   },
   "src/roger/form/entry.form.ts": {
-    "@typescript-eslint/dot-notation": {
-      "count": 4
-    },
     "@typescript-eslint/explicit-function-return-type": {
       "count": 7
     },

@@ -74,13 +74,13 @@ function createSchema(state: RogerState): FormSchema<EntryCreateInput> {
             ...valuesShape(state),
         })
         .superRefine((form, ctx) => {
-            if (form["instrumentId"] === undefined && form["symbol"] === undefined) {
+            if (form.instrumentId === undefined && form.symbol === undefined) {
                 ctx.addIssue({
                     code: "custom",
                     path: ["instrumentId"],
                     message: "Pick an instrument or add a new stock",
                 });
-            } else if (form["instrumentId"] === undefined && form["name"] === undefined) {
+            } else if (form.instrumentId === undefined && form.name === undefined) {
                 ctx.addIssue({ code: "custom", path: ["name"], message: "Name is required" });
             }
         })
