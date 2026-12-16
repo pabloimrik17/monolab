@@ -55,6 +55,7 @@ describe("BaseViewModel", () => {
             } catch (e) {
                 return e;
             }
+            return undefined;
         })();
 
         expect(thrown).toBeInstanceOf(AggregateError);
