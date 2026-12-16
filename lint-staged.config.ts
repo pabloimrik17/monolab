@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { defineConfig } from "lint-staged/config";
 
-const ESLINT_MAX_WARNINGS = 40;
+const ESLINT_MAX_WARNINGS = 0;
 
 const MARKDOWN_FILES = /\.(?:md|markdown)$/;
 const FALLOW_FILES = /\.(?:ts|tsx|js|jsx|mjs|cjs|json|jsonc)$/;
