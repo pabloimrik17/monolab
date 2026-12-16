@@ -111,15 +111,14 @@ function buildBumpSet(args) {
     if (args.scan) {
         const scan = readJson(args.scan);
         const byName = new Map();
-        if (scan.updates != null) {
-            for (const u of scan.updates) {
-                if (!byName.has(u.name)) {
-                    byName.set(u.name, {
-                        name: u.name,
-                        from: stripRangePrefix(u.currentVersion),
-                        to: stripRangePrefix(u.targetVersion),
-                    });
-                }
+        const updates = scan.updates ?? [];
+        for (const u of updates) {
+            if (!byName.has(u.name)) {
+                byName.set(u.name, {
+                    name: u.name,
+                    from: stripRangePrefix(u.currentVersion),
+                    to: stripRangePrefix(u.targetVersion),
+                });
             }
         }
         return [...byName.values()];
