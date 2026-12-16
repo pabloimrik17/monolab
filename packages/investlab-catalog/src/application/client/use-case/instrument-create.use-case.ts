@@ -18,10 +18,6 @@ export class InstrumentCreateUseCase {
     // fallow-ignore-next-line code-duplication -- client and server use cases stay separate by design (ADR 0001), even when identical
     execute(draft: InstrumentDraft): ResultAsync<Instrument, InstrumentCreateError> {
         const result = Instrument.create(draft);
-        if (result.isErr()) {
-            return errAsync(result.error);
-        }
-
-        return this.instrumentRepo.save(result.value);
+        return result.isErr() ? errAsync(result.error) : this.instrumentRepo.save(result.value);
     }
 }

@@ -14,8 +14,8 @@ export abstract class BaseViewModel {
         for (const cleanup of this.cleanups) {
             try {
                 cleanup();
-            } catch (e) {
-                errors.push(e);
+            } catch (error) {
+                errors.push(error);
             }
         }
         this.cleanups = [];

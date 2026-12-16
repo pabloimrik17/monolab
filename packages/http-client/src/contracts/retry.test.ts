@@ -30,7 +30,7 @@ describe("retry", () => {
         it("should grow unbounded without maxDelay", () => {
             const delay = exponentialBackoff(100);
 
-            expect(delay(10, {} as never)).toBe(100 * Math.pow(2, 9));
+            expect(delay(10, {} as never)).toBe(100 * 2 ** 9);
         });
     });
 

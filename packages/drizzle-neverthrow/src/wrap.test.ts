@@ -19,14 +19,14 @@ type FakeQueries = typeof fakeQueries;
 
 const asDatabase = (fake: Partial<FakeQueries>): DrizzlePgDatabase =>
     fake as unknown as DrizzlePgDatabase;
-const asFake = (db: unknown): FakeQueries => db as FakeQueries;
-const fakeDb = asDatabase(fakeQueries);
+const asFake = (database: unknown): FakeQueries => database as FakeQueries;
+const fakeDatabase = asDatabase(fakeQueries);
 
 describe("wrap", () => {
     it("resolves a select to Ok with the rows", async () => {
-        const client = wrap(fakeDb, { toError });
+        const client = wrap(fakeDatabase, { toError });
 
-        const result = await client.select((db) => asFake(db).select());
+        const result = await client.select((database) => asFake(database).select());
 
         expect(result._unsafeUnwrap()).toEqual([{ id: 1 }, { id: 2 }]);
     });
@@ -36,19 +36,19 @@ describe("wrap", () => {
         ["update", [{ id: 4 }]],
         ["delete", [{ id: 5 }]],
     ] as const)("resolves %s to Ok with the returned rows", async (operation, rows) => {
-        const client = wrap(fakeDb, { toError });
+        const client = wrap(fakeDatabase, { toError });
 
-        const result = await client[operation]((db) => asFake(db)[operation]());
+        const result = await client[operation]((database) => asFake(database)[operation]());
 
         expect(result._unsafeUnwrap()).toEqual(rows);
     });
 
     it("maps a rejected query through the error factory", async () => {
         const driverError = new Error("connection refused");
-        const failingDb = asDatabase({ select: () => Promise.reject(driverError) });
-        const client = wrap(failingDb, { toError });
+        const failingDatabase = asDatabase({ select: () => Promise.reject(driverError) });
+        const client = wrap(failingDatabase, { toError });
 
-        const result = await client.select((db) => asFake(db).select());
+        const result = await client.select((database) => asFake(database).select());
 
         const error = result._unsafeUnwrapErr();
         expect(error).toBeInstanceOf(FakeError);
@@ -56,7 +56,7 @@ describe("wrap", () => {
     });
 
     it("maps a callback that throws synchronously through the error factory", async () => {
-        const client = wrap(fakeDb, { toError });
+        const client = wrap(fakeDatabase, { toError });
         const buildError = new Error("bad builder");
 
         const result = await client.select(() => {
@@ -68,14 +68,14 @@ describe("wrap", () => {
 
     it("runs nothing until an operation is called", () => {
         let calls = 0;
-        const countingDb = asDatabase({
+        const countingDatabase = asDatabase({
             select: () => {
                 calls += 1;
                 return Promise.resolve([]);
             },
         });
 
-        wrap(countingDb, { toError });
+        wrap(countingDatabase, { toError });
 
         expect(calls).toBe(0);
     });

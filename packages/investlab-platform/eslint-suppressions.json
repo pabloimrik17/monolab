@@ -1,0 +1,87 @@
+{
+  "src/client/config/ssr-env.config.test.ts": {
+    "@typescript-eslint/no-misused-spread": {
+      "count": 1
+    }
+  },
+  "src/client/http/investlab-api.client.integration.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 9
+    },
+    "unicorn/custom-error-definition": {
+      "count": 1
+    },
+    "unicorn/no-unnecessary-parameters": {
+      "count": 1
+    }
+  },
+  "src/client/http/investlab-api.client.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 2
+    },
+    "@typescript-eslint/no-use-before-define": {
+      "count": 1
+    },
+    "@typescript-eslint/switch-exhaustiveness-check": {
+      "count": 1
+    }
+  },
+  "src/di/server.module.integration.ts": {
+    "id-length": {
+      "count": 1
+    },
+    "unicorn/no-unreadable-new-expression": {
+      "count": 1
+    }
+  },
+  "src/di/server.module.ts": {
+    "unicorn/prefer-await": {
+      "count": 1
+    }
+  },
+  "src/server/config/process-env.config.test.ts": {
+    "@typescript-eslint/no-misused-spread": {
+      "count": 1
+    }
+  },
+  "src/server/config/process-env.config.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 1
+    },
+    "unicorn/prefer-number-is-safe-integer": {
+      "count": 1
+    }
+  },
+  "src/server/db/pg.client.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 1
+    },
+    "@typescript-eslint/no-use-before-define": {
+      "count": 1
+    },
+    "@typescript-eslint/strict-void-return": {
+      "count": 2
+    },
+    "id-length": {
+      "count": 1
+    },
+    "unicorn/name-replacements": {
+      "count": 3
+    }
+  },
+  "src/shared/config/read-env.ts": {
+    "unicorn/no-computed-property-existence-check": {
+      "count": 1
+    }
+  },
+  "src/shared/http/http.client.integration.ts": {
+    "unicorn/no-unreadable-new-expression": {
+      "count": 8
+    }
+  },
+  "src/shared/http/http.client.ts": {
+    "@typescript-eslint/promise-function-async": {
+      "count": 1
+    }
+  }
+}

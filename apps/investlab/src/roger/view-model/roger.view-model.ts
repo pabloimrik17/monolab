@@ -299,27 +299,30 @@ export function existingEntryForm(target: ExistingEntryTarget): ExistingEntryFor
     });
 
     switch (target.kind) {
-        case "edit":
+        case "edit": {
             return {
                 title: `Edit ${symbol} entry`,
                 submitLabel: "Save changes",
                 hidden: { intent: "update", ...ref },
                 ...asking(entry.state),
             };
-        case "transition":
+        }
+        case "transition": {
             return {
                 title: `Move ${symbol} to ${STATE_LABELS[target.to]}`,
                 submitLabel: "Confirm",
                 hidden: { intent: "transition", ...ref, to: target.to },
                 ...asking(target.to),
             };
-        case "re-enter":
+        }
+        case "re-enter": {
             return {
                 title: `Re-enter ${symbol}`,
                 submitLabel: "Confirm",
                 hidden: { intent: "re-enter", ...known },
                 ...asking(RogerState.BuyOrder),
             };
+        }
     }
 }
 
@@ -393,22 +396,34 @@ export function useRogerViewModel({ view, entries, instruments }: RogerPageProps
         emptyMessage: emptyMessageOf(view, stateFilter),
         showStateFilter: !isHistory,
         stateFilter,
-        selectStateFilter: (value) =>
-            setStateFilter(ACTIVE_STATES.find((state) => state === value)),
-        toggleSort: (column) =>
+        selectStateFilter: (value) => {
+            setStateFilter(ACTIVE_STATES.find((state) => state === value));
+        },
+        toggleSort: (column) => {
             setSort((current) => ({
                 column,
                 direction:
                     current?.column === column && current.direction === "ascending"
                         ? "descending"
                         : "ascending",
-            })),
+            }));
+        },
         form,
         formKey: formKeyOf(form),
-        openCreate: () => setForm({ kind: "create" }),
-        openEdit: (entry) => setForm({ kind: "edit", entry }),
-        openTransition: (entry, to) => setForm({ kind: "transition", entry, to }),
-        openReEnter: (entry) => setForm({ kind: "re-enter", entry }),
-        closeForm: () => setForm(undefined),
+        openCreate: () => {
+            setForm({ kind: "create" });
+        },
+        openEdit: (entry) => {
+            setForm({ kind: "edit", entry });
+        },
+        openTransition: (entry, to) => {
+            setForm({ kind: "transition", entry, to });
+        },
+        openReEnter: (entry) => {
+            setForm({ kind: "re-enter", entry });
+        },
+        closeForm: () => {
+            setForm(undefined);
+        },
     };
 }

@@ -87,16 +87,16 @@ function createSchema(state: RogerState): FormSchema<EntryCreateInput> {
         .transform((form): EntryCreateInput => {
             const { instrumentId, symbol, name, sector, ...values } = form;
             const draft = { ...(values as EntryValues), state };
-            return instrumentId !== undefined
-                ? { ...draft, instrumentId }
-                : {
+            return instrumentId === undefined
+                ? {
                       ...draft,
                       newInstrument: {
                           symbol: symbol!,
                           name: name!,
                           ...(sector !== undefined && { sector: sector as Sector }),
                       },
-                  };
+                  }
+                : { ...draft, instrumentId };
         });
 }
 

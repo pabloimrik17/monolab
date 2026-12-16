@@ -57,16 +57,16 @@ export function entryRoutes(container: Container) {
         const draft = { ...valuesOf(body), state: body.state as RogerState };
         // The schema guarantees exactly one of the two.
         const props: EntryCreateProps =
-            body.newInstrument !== undefined
-                ? {
+            body.newInstrument === undefined
+                ? { ...draft, instrumentId: body.instrumentId! }
+                : {
                       ...draft,
                       newInstrument: {
                           symbol: body.newInstrument.symbol,
                           name: body.newInstrument.name,
                           sector: body.newInstrument.sector as Sector | undefined,
                       },
-                  }
-                : { ...draft, instrumentId: body.instrumentId! };
+                  };
 
         return replyJson(c, await uc.execute(props), toEntryDto, 201);
     });

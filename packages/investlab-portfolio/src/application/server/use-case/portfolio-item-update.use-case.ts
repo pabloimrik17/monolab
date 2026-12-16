@@ -41,11 +41,9 @@ export class PortfolioItemUpdateUseCase {
             }
 
             const updateResult = item.update(props);
-            if (updateResult.isErr()) {
-                return errAsync(updateResult.error);
-            }
-
-            return this.portfolioItemRepo.update(item, expectedUpdatedAt);
+            return updateResult.isErr()
+                ? errAsync(updateResult.error)
+                : this.portfolioItemRepo.update(item, expectedUpdatedAt);
         });
     }
 }

@@ -30,12 +30,12 @@ export class EntryReEnterUseCase {
         id: string,
         values: Pick<EntryValues, "entryPrice" | "quantity">,
     ): ResultAsync<Entry, EntryReEnterError> {
-        return this.entryRepo.findById(id).andThen((sold) => {
-            if (!sold) {
-                return errAsync(new EntryNotFoundError(id));
-            }
-
-            return sold.reEnter(values).asyncAndThen((entry) => this.entryRepo.save(entry));
-        });
+        return this.entryRepo
+            .findById(id)
+            .andThen((sold) =>
+                sold
+                    ? sold.reEnter(values).asyncAndThen((entry) => this.entryRepo.save(entry))
+                    : errAsync(new EntryNotFoundError(id)),
+            );
     }
 }

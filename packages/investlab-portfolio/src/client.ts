@@ -1,4 +1,3 @@
-export { portfolioClientModule } from "#di/client.module.ts";
 export { PORTFOLIO } from "#application/client/tokens.ts";
 export {
     PortfolioItemCreateUseCase,
@@ -17,3 +16,4 @@ export {
     PortfolioItemUpdateUseCase,
     type PortfolioItemUpdateError,
 } from "#application/client/use-case/portfolio-item-update.use-case.ts";
+export { portfolioClientModule } from "#di/client.module.ts";

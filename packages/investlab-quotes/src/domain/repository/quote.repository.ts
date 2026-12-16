@@ -4,6 +4,6 @@ import type { ResultAsync } from "neverthrow";
 
 // `E` defaults to the server-side failure; the HTTP implementation uses `QuotesRemoteError`.
 export interface QuoteRepository<E extends Error = QuotesServerError> {
-    getQuote(symbol: string): ResultAsync<Quote | undefined, E>;
-    getQuotes(symbols: string[]): ResultAsync<Map<string, Quote>, E>;
+    getQuote: (symbol: string) => ResultAsync<Quote | undefined, E>;
+    getQuotes: (symbols: string[]) => ResultAsync<Map<string, Quote>, E>;
 }

@@ -3,12 +3,12 @@ import { wrap } from "./wrap.ts";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { ResultAsync } from "neverthrow";
 
-declare const db: NodePgDatabase;
+declare const database: NodePgDatabase;
 
 describe("wrap", () => {
     it("types the result by the callback's resolved value and the factory's error", () => {
         class DomainError extends Error {}
-        const client = wrap(db, { toError: () => new DomainError() });
+        const client = wrap(database, { toError: () => new DomainError() });
 
         const result = client.select(() => Promise.resolve([{ id: 1 }]));
 
@@ -16,16 +16,16 @@ describe("wrap", () => {
     });
 
     it("hands each operation only its own slice of the database", () => {
-        const client = wrap(db, { toError: (cause) => cause });
+        const client = wrap(database, { toError: (cause) => cause });
 
         client.select((tx) => {
             // @ts-expect-error select must not expose insert
-            void tx.insert;
+            tx.insert;
             return Promise.resolve([]);
         });
         client.insert((tx) => {
             // @ts-expect-error insert must not expose select
-            void tx.select;
+            tx.select;
             return Promise.resolve([]);
         });
     });

@@ -7,8 +7,7 @@
 const SEMVER_RE = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9a-z-.]+))?(?:\+[0-9a-z-.]+)?$/i;
 
 export function stripRangePrefix(version) {
-    if (typeof version !== "string") return version;
-    return version.replace(/^[\^~=v]|^>=?/g, "").trim();
+    return typeof version === "string" ? version.replaceAll(/^[\^~=v]|^>=?/g, "").trim() : version;
 }
 
 export function parse(version) {
@@ -86,8 +85,7 @@ export function stableInHalfOpenSpan(versions, from, to) {
 
 export function maxVersion(versions) {
     const valid = versions.filter(isValid);
-    if (valid.length === 0) return null;
-    return valid.reduce((a, b) => (compare(a, b) >= 0 ? a : b));
+    return valid.length === 0 ? null : valid.reduce((a, b) => (compare(a, b) >= 0 ? a : b));
 }
 
 /** Most frequent value; semver-highest wins ties. */

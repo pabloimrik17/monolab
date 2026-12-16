@@ -361,7 +361,9 @@ export class RogerPageHarness extends WebHarness {
     }
 
     private rowOf(entry: Entry): Locator {
-        const name = new RegExp(`^(?:[A-Z]+ )?${STATE_LABELS[entry.state]} ${entry.entryPrice}\\b`);
+        const name = new RegExp(
+            String.raw`^(?:[A-Z]+ )?${STATE_LABELS[entry.state]} ${entry.entryPrice}\b`,
+        );
         return this.view.getByRole("row", { name });
     }
 

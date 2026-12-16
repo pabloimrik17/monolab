@@ -10,9 +10,9 @@ import {
     PortfolioItemConflictError,
     PortfolioItemNotFoundError,
 } from "#domain/error/portfolio-item.error.ts";
-import { type PortfolioRemoteError } from "#domain/error/portfolio-remote.error.ts";
 import { InstrumentNotFoundError } from "@m0n0lab/investlab-catalog";
 import { PLATFORM, type InvestlabApiClient } from "@m0n0lab/investlab-platform/client";
+import type { PortfolioRemoteError } from "#domain/error/portfolio-remote.error.ts";
 import type { PortfolioItem } from "#domain/model/portfolio-item.model.ts";
 import type { PortfolioItemRepository } from "#domain/repository/portfolio-item.repository.ts";
 import type { ResultAsync } from "neverthrow";

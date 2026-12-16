@@ -13,11 +13,10 @@ export class GetSessionByIdUseCase {
     ) {}
 
     execute(id: string): ResultAsync<Session, SessionNotFoundError | PersistenceError> {
-        return this.sessionRepo.findById(id).andThen((session) => {
-            if (!session) {
-                return errAsync(new SessionNotFoundErrorClass(id));
-            }
-            return okAsync(session);
-        });
+        return this.sessionRepo
+            .findById(id)
+            .andThen((session) =>
+                session ? okAsync(session) : errAsync(new SessionNotFoundErrorClass(id)),
+            );
     }
 }

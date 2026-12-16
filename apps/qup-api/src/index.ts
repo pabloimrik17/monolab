@@ -3,7 +3,7 @@ import { createApp } from "./app.ts";
 import { createContainer } from "./container.ts";
 
 const parsedPort = Number(process.env["PORT"] ?? 3001);
-if (!Number.isInteger(parsedPort) || parsedPort < 1 || parsedPort > 65535) {
+if (!Number.isInteger(parsedPort) || parsedPort < 1 || parsedPort > 65_535) {
     console.error(`Invalid PORT: ${process.env["PORT"]}`);
     process.exit(1);
 }

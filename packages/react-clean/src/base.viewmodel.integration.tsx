@@ -45,7 +45,13 @@ const TestComponent: FC<TestComponentProps> = ({ viewModel }) => {
     return (
         <div>
             <span data-testid="count">{count}</span>
-            <button onClick={() => viewModel.increment()}>Increment</button>
+            <button
+                onClick={() => {
+                    viewModel.increment();
+                }}
+            >
+                Increment
+            </button>
         </div>
     );
 };

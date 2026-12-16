@@ -1,4 +1,3 @@
-export { rogerServerModule } from "#di/server.module.ts";
 export { ROGER } from "#application/server/tokens.ts";
 export {
     EntryCreateUseCase,
@@ -26,3 +25,4 @@ export {
     EntryTransitionUseCase,
     type EntryTransitionError,
 } from "#application/server/use-case/entry-transition.use-case.ts";
+export { rogerServerModule } from "#di/server.module.ts";

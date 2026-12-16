@@ -1,5 +1,4 @@
 import {
-    DomainError,
     EmptyOrderError,
     InvalidCodeError,
     InvalidTransitionError,
@@ -13,6 +12,7 @@ import {
     SessionNotFoundError,
     ValidationError,
 } from "@m0n0lab/qup-domain";
+import type { DomainError } from "@m0n0lab/qup-domain";
 import type { ApiErrorDto } from "@m0n0lab/qup-shared";
 import type { Context } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";

@@ -40,7 +40,7 @@ function git(dir, args) {
     });
 }
 
-function isGitRepo(dir) {
+function isGitRepository(dir) {
     try {
         return git(dir, ["rev-parse", "--is-inside-work-tree"]).trim() === "true";
     } catch {
@@ -85,8 +85,8 @@ export function diffStates(baseline, current) {
         changed.push({ path: "(HEAD)", kind: "commit-moved" });
     }
     const basePaths = new Map(baseline.porcelain.map((e) => [e.path, e.status]));
-    const currPaths = new Map(current.porcelain.map((e) => [e.path, e.status]));
-    for (const [path, status] of currPaths) {
+    const currentPaths = new Map(current.porcelain.map((e) => [e.path, e.status]));
+    for (const [path, status] of currentPaths) {
         if (!basePaths.has(path)) {
             changed.push({ path, kind: `new (${status.trim() || "?"})` });
         } else if (basePaths.get(path) !== status) {
@@ -99,7 +99,7 @@ export function diffStates(baseline, current) {
         }
     }
     for (const path of basePaths.keys()) {
-        if (!currPaths.has(path)) {
+        if (!currentPaths.has(path)) {
             changed.push({ path, kind: "reverted-or-removed" });
         }
     }
@@ -117,14 +117,14 @@ function main() {
     }
     if (!args.dir) fail("--dir <project> is required");
     if (!existsSync(args.dir)) fail(`no such directory: ${args.dir}`);
-    if (!isGitRepo(args.dir)) {
+    if (!isGitRepository(args.dir)) {
         fail(`${args.dir} is not a git work tree (required for the pre-gate)`);
     }
 
     if (mode === "snapshot") {
         if (!args.out) fail("snapshot requires --out <baseline.json>");
         const state = captureState(args.dir);
-        writeFileSync(args.out, JSON.stringify(state, null, 2) + "\n");
+        writeFileSync(args.out, `${JSON.stringify(state, null, 2)}\n`);
         process.stderr.write(`check-source-untouched: baseline written to ${args.out}\n`);
         return;
     }
@@ -133,12 +133,12 @@ function main() {
         let baseline;
         try {
             baseline = JSON.parse(readFileSync(args.baseline, "utf8"));
-        } catch (err) {
-            fail(`cannot read baseline: ${err.message}`);
+        } catch (error) {
+            fail(`cannot read baseline: ${error.message}`);
         }
         const changed = diffStates(baseline, captureState(args.dir));
         const ok = changed.length === 0;
-        process.stdout.write(JSON.stringify({ ok, changed }, null, 2) + "\n");
+        process.stdout.write(`${JSON.stringify({ ok, changed }, null, 2)}\n`);
         process.exit(ok ? 0 : 1);
     }
     fail('mode must be "snapshot" or "check"');

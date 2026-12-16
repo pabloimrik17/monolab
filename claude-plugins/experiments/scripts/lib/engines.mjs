@@ -43,8 +43,7 @@ export const ENGINES = {
 const ALWAYS_ENGINE = new Set(["node", "deno", "bun"]);
 
 export function isEngineRequest(name, engineFlag) {
-    if (ALWAYS_ENGINE.has(name)) return true;
-    return engineFlag && Object.hasOwn(ENGINES, name);
+    return ALWAYS_ENGINE.has(name) ? true : engineFlag && Object.hasOwn(ENGINES, name);
 }
 
 /** Stable Node versions from the dist index (newest-first in source). */
