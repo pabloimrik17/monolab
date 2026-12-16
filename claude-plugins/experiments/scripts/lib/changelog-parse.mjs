@@ -45,11 +45,13 @@ export function extractSections(content, pattern = detectPattern(content)) {
     if (!pattern) return sections;
     const lines = content.split("\n");
     const headings = [];
-    for (let i = 0; i < lines.length; i++) {
-        if (pattern.regex.test(lines[i])) {
-            const version = versionFromHeading(lines[i]);
-            if (version) headings.push({ index: i, version });
+    for (const [i, line] of lines.entries()) {
+        if (!pattern.regex.test(line)) {
+            continue;
         }
+
+        const version = versionFromHeading(line);
+        if (version) headings.push({ index: i, version });
     }
     for (let h = 0; h < headings.length; h++) {
         let start = headings[h].index;

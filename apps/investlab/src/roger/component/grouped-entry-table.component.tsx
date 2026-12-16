@@ -21,29 +21,27 @@ interface ColumnHeaderProps {
     onSort: (column: SortColumn) => void;
 }
 
-const ColumnHeader: FC<ColumnHeaderProps> = ({ column, onSort }) => {
-    return (
-        <th
-            scope="col"
-            aria-sort={column.sort}
-            className={column.numeric ? "roger-numeric" : undefined}
-        >
-            {column.sortable ? (
-                <button
-                    type="button"
-                    onClick={() => onSort(column.column)}
-                >
-                    {column.label}
-                    {column.sort ? (
-                        <span aria-hidden="true"> {SORT_ARROWS[column.sort]}</span>
-                    ) : null}
-                </button>
-            ) : (
-                column.label
-            )}
-        </th>
-    );
-};
+const ColumnHeader: FC<ColumnHeaderProps> = ({ column, onSort }) => (
+    <th
+        scope="col"
+        aria-sort={column.sort}
+        className={column.numeric ? "roger-numeric" : undefined}
+    >
+        {column.sortable ? (
+            <button
+                type="button"
+                onClick={() => {
+                    onSort(column.column);
+                }}
+            >
+                {column.label}
+                {column.sort ? <span aria-hidden="true"> {SORT_ARROWS[column.sort]}</span> : null}
+            </button>
+        ) : (
+            column.label
+        )}
+    </th>
+);
 
 export const GroupedEntryTable: FC<GroupedEntryTableProps> = ({
     sections,

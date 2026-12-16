@@ -12,11 +12,11 @@ const MIGRATIONS = join(
 );
 
 async function migrateDatabase(url: string): Promise<void> {
-    const db = drizzle(url);
+    const database = drizzle(url);
     try {
-        await migrate(db, { migrationsFolder: MIGRATIONS });
+        await migrate(database, { migrationsFolder: MIGRATIONS });
     } finally {
-        await db.$client.end();
+        await database.$client.end();
     }
 }
 

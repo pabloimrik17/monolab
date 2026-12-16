@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { describe, test } from "vitest";
 import {
     ensurePackageMeta,
@@ -13,7 +12,7 @@ import {
     writeVerifiedVersion,
 } from "./lib/cache.mjs";
 
-const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "assemble-chronology.mjs");
+const SCRIPT = join(import.meta.dirname, "assemble-chronology.mjs");
 
 function seedCache(root) {
     const zod = packageCacheDir("zod", root);

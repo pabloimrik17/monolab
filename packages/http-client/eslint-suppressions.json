@@ -1,0 +1,198 @@
+{
+  "src/contracts/cache.test-d.ts": {
+    "@typescript-eslint/no-deprecated": {
+      "count": 13
+    },
+    "tsdoc/syntax": {
+      "count": 1
+    },
+    "unicorn/consistent-function-scoping": {
+      "count": 2
+    },
+    "unicorn/no-non-function-verb-prefix": {
+      "count": 3
+    }
+  },
+  "src/contracts/cache.ts": {
+    "tsdoc/syntax": {
+      "count": 1
+    }
+  },
+  "src/contracts/client.test-d.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 1
+    },
+    "@typescript-eslint/promise-function-async": {
+      "count": 1
+    },
+    "tsdoc/syntax": {
+      "count": 1
+    }
+  },
+  "src/contracts/client.ts": {
+    "@typescript-eslint/no-unnecessary-type-parameters": {
+      "count": 10
+    },
+    "tsdoc/syntax": {
+      "count": 15
+    },
+    "unicorn/prefer-options-parameter": {
+      "count": 3
+    }
+  },
+  "src/contracts/deduplication.test-d.ts": {
+    "@typescript-eslint/no-deprecated": {
+      "count": 3
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    },
+    "tsdoc/syntax": {
+      "count": 1
+    },
+    "unicorn/consistent-function-scoping": {
+      "count": 3
+    },
+    "unicorn/no-useless-template-literals": {
+      "count": 1
+    }
+  },
+  "src/contracts/deduplication.ts": {
+    "tsdoc/syntax": {
+      "count": 1
+    }
+  },
+  "src/contracts/errors.test-d.ts": {
+    "@typescript-eslint/no-deprecated": {
+      "count": 4
+    },
+    "tsdoc/syntax": {
+      "count": 1
+    }
+  },
+  "src/contracts/errors.test.ts": {
+    "tsdoc/syntax": {
+      "count": 1
+    }
+  },
+  "src/contracts/errors.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 18
+    },
+    "@typescript-eslint/no-useless-constructor": {
+      "count": 1
+    },
+    "max-classes-per-file": {
+      "count": 1
+    },
+    "tsdoc/syntax": {
+      "count": 1
+    },
+    "unicorn/custom-error-definition": {
+      "count": 1
+    },
+    "unicorn/no-unreadable-new-expression": {
+      "count": 1
+    }
+  },
+  "src/contracts/factory.test-d.ts": {
+    "@typescript-eslint/no-deprecated": {
+      "count": 2
+    },
+    "tsdoc/syntax": {
+      "count": 1
+    }
+  },
+  "src/contracts/factory.ts": {
+    "tsdoc/syntax": {
+      "count": 1
+    }
+  },
+  "src/contracts/interceptors.test-d.ts": {
+    "@typescript-eslint/no-deprecated": {
+      "count": 9
+    },
+    "@typescript-eslint/require-await": {
+      "count": 1
+    },
+    "tsdoc/syntax": {
+      "count": 1
+    },
+    "unicorn/consistent-function-scoping": {
+      "count": 1
+    }
+  },
+  "src/contracts/interceptors.ts": {
+    "tsdoc/syntax": {
+      "count": 1
+    }
+  },
+  "src/contracts/request.test-d.ts": {
+    "@typescript-eslint/no-deprecated": {
+      "count": 2
+    },
+    "tsdoc/syntax": {
+      "count": 1
+    }
+  },
+  "src/contracts/request.ts": {
+    "tsdoc/syntax": {
+      "count": 1
+    }
+  },
+  "src/contracts/response.test-d.ts": {
+    "@typescript-eslint/no-deprecated": {
+      "count": 1
+    },
+    "tsdoc/syntax": {
+      "count": 1
+    }
+  },
+  "src/contracts/response.ts": {
+    "tsdoc/syntax": {
+      "count": 1
+    }
+  },
+  "src/contracts/retry.test-d.ts": {
+    "@typescript-eslint/no-deprecated": {
+      "count": 1
+    },
+    "tsdoc/syntax": {
+      "count": 1
+    }
+  },
+  "src/contracts/retry.test.ts": {
+    "tsdoc/syntax": {
+      "count": 1
+    }
+  },
+  "src/contracts/retry.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 2
+    },
+    "tsdoc/syntax": {
+      "count": 1
+    }
+  },
+  "src/contracts/types.test-d.ts": {
+    "@typescript-eslint/no-deprecated": {
+      "count": 32
+    },
+    "tsdoc/syntax": {
+      "count": 1
+    },
+    "unicorn/no-non-function-verb-prefix": {
+      "count": 1
+    }
+  },
+  "src/contracts/types.ts": {
+    "tsdoc/syntax": {
+      "count": 1
+    }
+  },
+  "src/index.ts": {
+    "tsdoc/syntax": {
+      "count": 1
+    }
+  }
+}

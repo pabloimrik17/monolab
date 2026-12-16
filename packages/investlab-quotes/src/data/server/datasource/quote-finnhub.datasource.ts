@@ -27,11 +27,9 @@ function toQuote(
     { c, d, dp }: FinnhubQuoteResponse,
 ): Result<Quote, NoQuoteDataError> {
     // Finnhub answers unknown symbols with an empty quote (`c: 0`, `d`/`dp` null).
-    if (c === 0 || d == null || dp == null) {
-        return err(new NoQuoteDataError(symbol));
-    }
-
-    return ok({ symbol, price: c, change: d, changePercent: dp, updatedAt: new Date() });
+    return c === 0 || d == null || dp == null
+        ? err(new NoQuoteDataError(symbol))
+        : ok({ symbol, price: c, change: d, changePercent: dp, updatedAt: new Date() });
 }
 
 @injectable()

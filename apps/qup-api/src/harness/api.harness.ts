@@ -101,9 +101,11 @@ function boundaryGuard<T>(port: string, onBreach: (error: Error) => void): T {
 }
 
 /** Sets `vars` and returns what puts the previous values back. */
-function setEnv(vars: Readonly<Record<string, string>>): () => void {
-    const previous = Object.fromEntries(Object.keys(vars).map((key) => [key, process.env[key]]));
-    Object.assign(process.env, vars);
+function setEnv(variables: Readonly<Record<string, string>>): () => void {
+    const previous = Object.fromEntries(
+        Object.keys(variables).map((key) => [key, process.env[key]]),
+    );
+    Object.assign(process.env, variables);
     return () => {
         for (const [key, value] of Object.entries(previous)) {
             if (value === undefined) {
@@ -119,9 +121,9 @@ type Fetch = Parameters<typeof serve>[0]["fetch"];
 
 function listen(fetch: Fetch): Promise<{ server: ServerType; url: string }> {
     return new Promise((resolve) => {
-        const server = serve({ fetch, hostname: "127.0.0.1", port: 0 }, ({ port }) =>
-            resolve({ server, url: `http://127.0.0.1:${port}` }),
-        );
+        const server = serve({ fetch, hostname: "127.0.0.1", port: 0 }, ({ port }) => {
+            resolve({ server, url: `http://127.0.0.1:${port}` });
+        });
     });
 }
 
@@ -248,7 +250,9 @@ export class ApiHarness implements AsyncDisposable {
             this.server.closeAllConnections();
         }
         await new Promise<void>((resolve, reject) => {
-            this.server.close((error) => (error ? reject(error) : resolve()));
+            this.server.close((error) => {
+                error ? reject(error) : resolve();
+            });
         });
         await this.release();
         this.errorLog?.restore();
@@ -353,7 +357,9 @@ export class ApiHarness implements AsyncDisposable {
         if (res.status !== 200 || !res.body) {
             throw new Error(`event stream answered ${res.status}`);
         }
-        const events = new EventStream(res.body.getReader(), () => controller.abort());
+        const events = new EventStream(res.body.getReader(), () => {
+            controller.abort();
+        });
         await events.ready();
         return events;
     }

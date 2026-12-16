@@ -11,7 +11,10 @@ describe("undefinable", () => {
         });
 
         it("should work with complex types", () => {
-            type User = { id: string; name: string };
+            interface User {
+                id: string;
+                name: string;
+            }
             expectTypeOf<Undefinable<User>>().toEqualTypeOf<User | undefined>();
         });
     });

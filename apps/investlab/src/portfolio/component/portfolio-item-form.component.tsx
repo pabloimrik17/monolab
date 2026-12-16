@@ -28,8 +28,8 @@ function valuesFrom(item: PortfolioItemView): FormValues {
     return {
         instrumentId: item.instrumentId,
         broker: item.broker,
-        targetWeight: item.targetWeight.toString(),
-        currentValue: item.currentValue.toString(),
+        targetWeight: String(item.targetWeight),
+        currentValue: String(item.currentValue),
         notes: item.notes ?? "",
     };
 }
@@ -38,9 +38,8 @@ interface FieldErrorProps {
     message: string | undefined;
 }
 
-const FieldError: FC<FieldErrorProps> = ({ message }) => {
-    return message ? <span className="form-error">{message}</span> : null;
-};
+const FieldError: FC<FieldErrorProps> = ({ message }) =>
+    message ? <span className="form-error">{message}</span> : null;
 
 function submitLabel(isSubmitting: boolean, isEditing: boolean): string {
     if (isSubmitting) return "Saving…";
@@ -51,31 +50,29 @@ interface IntentFieldsProps {
     editing: PortfolioItemView | undefined;
 }
 
-const IntentFields: FC<IntentFieldsProps> = ({ editing }) => {
-    return (
-        <>
-            <input
-                type="hidden"
-                name="intent"
-                value={editing ? "update" : "create"}
-            />
-            {editing ? (
-                <>
-                    <input
-                        type="hidden"
-                        name="id"
-                        value={editing.id}
-                    />
-                    <input
-                        type="hidden"
-                        name="expectedUpdatedAt"
-                        value={editing.updatedAt}
-                    />
-                </>
-            ) : null}
-        </>
-    );
-};
+const IntentFields: FC<IntentFieldsProps> = ({ editing }) => (
+    <>
+        <input
+            type="hidden"
+            name="intent"
+            value={editing ? "update" : "create"}
+        />
+        {editing ? (
+            <>
+                <input
+                    type="hidden"
+                    name="id"
+                    value={editing.id}
+                />
+                <input
+                    type="hidden"
+                    name="expectedUpdatedAt"
+                    value={editing.updatedAt}
+                />
+            </>
+        ) : null}
+    </>
+);
 
 export const PortfolioItemForm: FC<PortfolioItemFormProps> = ({ instruments, editing, onDone }) => {
     const fetcher = useFetcher<PortfolioActionResult>();
@@ -89,8 +86,9 @@ export const PortfolioItemForm: FC<PortfolioItemFormProps> = ({ instruments, edi
         name: field,
         value: values[field],
         "aria-invalid": fieldErrors[field] ? true : undefined,
-        onChange: (e: { target: { value: string } }) =>
-            setValues((current) => ({ ...current, [field]: e.target.value })),
+        onChange: (e: { target: { value: string } }) => {
+            setValues((current) => ({ ...current, [field]: e.target.value }));
+        },
     });
 
     const isSubmitting = fetcher.state !== "idle";

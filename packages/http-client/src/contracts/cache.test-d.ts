@@ -20,7 +20,7 @@ describe("cache", () => {
                 data: { id: 1, name: "test" },
                 headers: { "content-type": "application/json" },
                 timestamp: Date.now(),
-                ttl: 60000,
+                ttl: 60_000,
             };
 
             expectTypeOf(entry.data).toEqualTypeOf<unknown>();
@@ -34,7 +34,7 @@ describe("cache", () => {
                 data: { id: 1 },
                 headers: {},
                 timestamp: Date.now(),
-                ttl: 60000,
+                ttl: 60_000,
                 etag: '"abc123"',
             };
 
@@ -128,9 +128,7 @@ describe("cache", () => {
         });
 
         test("HttpCacheConfig accepts dynamic invalidation patterns", () => {
-            const pattern: HttpCacheInvalidationPattern = () => {
-                return ["/users/*"];
-            };
+            const pattern: HttpCacheInvalidationPattern = () => ["/users/*"];
 
             const config: HttpCacheConfig = {
                 invalidatePatterns: pattern,
@@ -149,7 +147,7 @@ describe("cache", () => {
             const config: HttpCacheConfig = {
                 cache,
                 keyGenerator,
-                ttl: 60000,
+                ttl: 60_000,
                 respectCacheHeaders: true,
                 staleWhileRevalidate: true,
                 invalidatePatterns: ["/users/*"],

@@ -34,10 +34,12 @@ describe("PortfolioItem", () => {
                 notes: "DCA monthly",
             });
             expect(result.isOk()).toBe(true);
-            if (result.isOk()) {
-                expect(result.value.currentValue).toBe(1500.5);
-                expect(result.value.notes).toBe("DCA monthly");
+            if (!result.isOk()) {
+                return;
             }
+
+            expect(result.value.currentValue).toBe(1500.5);
+            expect(result.value.notes).toBe("DCA monthly");
         });
 
         it("returns ValidationError for targetWeight < 0", () => {
@@ -53,8 +55,8 @@ describe("PortfolioItem", () => {
         });
 
         it.each([
-            ["targetWeight", { targetWeight: Number.NaN }],
-            ["currentValue", { targetWeight: 10, currentValue: Number.NaN }],
+            ["targetWeight", { targetWeight: NaN }],
+            ["currentValue", { targetWeight: 10, currentValue: NaN }],
         ])("returns ValidationError for NaN %s", (_field, numbers) => {
             const result = PortfolioItem.create({
                 instrumentId: validInstrumentId,
@@ -162,12 +164,14 @@ describe("PortfolioItem", () => {
                 notes: "old",
             });
             expect(result.isOk()).toBe(true);
-            if (result.isOk()) {
-                expect(result.value.update({ notes: undefined }).isOk()).toBe(true);
-                expect(result.value.notes).toBeUndefined();
-                expect(result.value.update({ broker: "Binance" }).isOk()).toBe(true);
-                expect(result.value.notes).toBeUndefined();
+            if (!result.isOk()) {
+                return;
             }
+
+            expect(result.value.update({ notes: undefined }).isOk()).toBe(true);
+            expect(result.value.notes).toBeUndefined();
+            expect(result.value.update({ broker: "Binance" }).isOk()).toBe(true);
+            expect(result.value.notes).toBeUndefined();
         });
 
         it("rejects invalid targetWeight", () => {
@@ -197,8 +201,8 @@ describe("PortfolioItem", () => {
         });
 
         it.each([
-            ["targetWeight", { targetWeight: Number.NaN }],
-            ["currentValue", { currentValue: Number.NaN }],
+            ["targetWeight", { targetWeight: NaN }],
+            ["currentValue", { currentValue: NaN }],
         ])("rejects NaN %s", (_field, changes) => {
             const result = PortfolioItem.create({
                 instrumentId: validInstrumentId,
@@ -206,10 +210,12 @@ describe("PortfolioItem", () => {
                 targetWeight: 10,
             });
             expect(result.isOk()).toBe(true);
-            if (result.isOk()) {
-                expect(result.value.update(changes).isErr()).toBe(true);
-                expect(result.value.targetWeight).toBe(10);
+            if (!result.isOk()) {
+                return;
             }
+
+            expect(result.value.update(changes).isErr()).toBe(true);
+            expect(result.value.targetWeight).toBe(10);
         });
 
         it("rejects negative currentValue", () => {
@@ -234,11 +240,13 @@ describe("PortfolioItem", () => {
                 targetWeight: 10,
             });
             expect(result.isOk()).toBe(true);
-            if (result.isOk()) {
-                expect(result.value.update(changes).isErr()).toBe(true);
-                expect(result.value.broker).toBe("MyInvestor");
-                expect(result.value.currentValue).toBe(0);
+            if (!result.isOk()) {
+                return;
             }
+
+            expect(result.value.update(changes).isErr()).toBe(true);
+            expect(result.value.broker).toBe("MyInvestor");
+            expect(result.value.currentValue).toBe(0);
         });
     });
 

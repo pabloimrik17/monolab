@@ -46,8 +46,8 @@ export async function githubApi(path, { http = defaultHttp, useGh } = {}) {
                 timeout: 30_000,
             });
             return { status: 200, json: JSON.parse(out) };
-        } catch (err) {
-            const stderr = String(err.stderr ?? "");
+        } catch (error) {
+            const stderr = String(error.stderr ?? "");
             if (/HTTP 404|Not Found/i.test(stderr)) {
                 return { status: 404, json: null };
             }
@@ -68,16 +68,13 @@ export async function githubApi(path, { http = defaultHttp, useGh } = {}) {
     return { status: res.status, json };
 }
 
-export async function resolveDefaultBranch(owner, repo, opts) {
-    const res = await githubApi(`/repos/${owner}/${repo}`, opts);
-    if (res.status === 200 && res.json?.default_branch) {
-        return res.json.default_branch;
-    }
-    return null;
+export async function resolveDefaultBranch(owner, repository, options) {
+    const res = await githubApi(`/repos/${owner}/${repository}`, options);
+    return res.status === 200 && res.json?.default_branch ? res.json.default_branch : null;
 }
 
-export function rawFileUrl(owner, repo, branch, path) {
-    return `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path}`;
+export function rawFileUrl(owner, repository, branch, path) {
+    return `https://raw.githubusercontent.com/${owner}/${repository}/${branch}/${path}`;
 }
 
 /**
@@ -102,8 +99,7 @@ export function parseGithubRepository(repository) {
         .replace(/\.git$/, "")
         .split("/")
         .filter(Boolean);
-    if (segments.length < 2) return null;
-    return { owner: segments[0], repo: segments[1] };
+    return segments.length < 2 ? null : { owner: segments[0], repo: segments[1] };
 }
 
 /** Tag-format templates in npm-changelog probe order. */
@@ -116,14 +112,14 @@ export const TAG_TEMPLATES = [
     "{packageBasename}-v{version}",
 ];
 
-export function packageBasename(pkg) {
-    return pkg.startsWith("@") ? pkg.split("/")[1] : pkg;
+export function packageBasename(package_) {
+    return package_.startsWith("@") ? package_.split("/", 2)[1] : package_;
 }
 
-export function resolveTagTemplate(template, pkg, version) {
+export function resolveTagTemplate(template, package_, version) {
     return template
-        .replace("{package}", pkg)
-        .replace("{packageBasename}", packageBasename(pkg))
+        .replace("{package}", package_)
+        .replace("{packageBasename}", packageBasename(package_))
         .replace("{version}", version);
 }
 
@@ -132,18 +128,17 @@ export function resolveTagTemplate(template, pkg, version) {
  * standard chain. Scoped monorepo variants only when isMonorepo; the
  * scope-stripped variants are skipped for unscoped packages (duplicates).
  */
-export function probeTemplates(pkg, { isMonorepo, cachedFormat }) {
+export function probeTemplates(package_, { isMonorepo, cachedFormat }) {
     const chain = ["v{version}", "{version}"];
     if (isMonorepo) {
         chain.push("{package}@{version}");
-        if (pkg.startsWith("@")) chain.push("{packageBasename}@{version}");
+        if (package_.startsWith("@")) chain.push("{packageBasename}@{version}");
         chain.push("{package}-v{version}");
-        if (pkg.startsWith("@")) chain.push("{packageBasename}-v{version}");
+        if (package_.startsWith("@")) chain.push("{packageBasename}-v{version}");
     }
-    if (cachedFormat && TAG_TEMPLATES.includes(cachedFormat)) {
-        return [cachedFormat, ...chain.filter((t) => t !== cachedFormat)];
-    }
-    return chain;
+    return cachedFormat && TAG_TEMPLATES.includes(cachedFormat)
+        ? [cachedFormat, ...chain.filter((t) => t !== cachedFormat)]
+        : chain;
 }
 
 export function sleep(ms) {

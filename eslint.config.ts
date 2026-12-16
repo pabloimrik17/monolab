@@ -1,8 +1,13 @@
 // @ts-check
 import eslint from "@eslint/js";
 import vitest from "@vitest/eslint-plugin";
+import prettier from "eslint-config-prettier/flat";
 import { createConfig as boundariesConfig } from "eslint-plugin-boundaries/config";
+import perfectionist from "eslint-plugin-perfectionist";
+import reactHooks from "eslint-plugin-react-hooks";
 import regexpPlugin from "eslint-plugin-regexp";
+import tsdoc from "eslint-plugin-tsdoc";
+import unicorn from "eslint-plugin-unicorn";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
@@ -762,6 +767,32 @@ const outsideLayoutBans = (
     ];
 };
 
+const typeScriptFiles = ["**/*.{ts,tsx,mts,cts}"];
+const javaScriptFiles = ["**/*.{js,jsx,mjs,cjs}"];
+const reactFiles = ["apps/investlab/**", "packages/react-clean/**", "packages/react-hooks/**"];
+const newRuntimeFiles = ["claude-plugins/**", "**/*.mjs", "**/scripts/**"];
+const testFiles = [
+    "**/*.{test,spec,integration,integration-platform,browser,harness,mock,stories,test-d,spike}.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+    "**/{__tests__,__spikes__,mock,mocks,test,tests,e2e,testing,fixtures}/**",
+    "**/vitest-*setup*.{ts,mts,js,mjs}",
+];
+const toolingConfigs = {
+    "tsconfig.node.json": ["*.config.ts"],
+    "apps/investlab/tsconfig.node.json": ["apps/investlab/*.config.ts"],
+    "apps/green-beard/tsconfig.node.json": ["apps/green-beard/vitest.config.ts"],
+};
+const lintOnlyProjectFiles = [
+    "packages/{drizzle-neverthrow,http-client,qup-domain,react-clean,react-hooks,solid-clean,ts-types}/src/**/*.{test,test-d,spec,integration}.{ts,tsx}",
+];
+
+const atError = (rules: Partial<Record<string, unknown>> = {}) =>
+    Object.fromEntries(
+        Object.entries(rules).map(([name, value]) => {
+            const [level, ...options] = [value].flat();
+            return [name, level === "off" || level === 0 ? "off" : ["error", ...options]];
+        }),
+    ) as tseslint.ConfigWithExtends["rules"];
+
 export default tseslint.config(
     {
         ignores: [
@@ -792,8 +823,11 @@ export default tseslint.config(
         ],
     },
     eslint.configs.recommended,
-    tseslint.configs.recommended,
-    regexpPlugin.configs.recommended,
+    tseslint.configs.strictTypeChecked,
+    tseslint.configs.stylisticTypeChecked,
+    regexpPlugin.configs["flat/recommended"],
+    unicorn.configs.recommended,
+    { files: reactFiles, ...reactHooks.configs.flat["recommended-latest"] },
     {
         files: ["**/*.cjs", "**/*.mjs", "**/*.config.{js,ts,cjs,mjs}"],
         languageOptions: {
@@ -804,43 +838,173 @@ export default tseslint.config(
         },
     },
     {
-        files: ["**/*.cjs"],
-        rules: { "@typescript-eslint/no-require-imports": "off" },
-    },
-    {
-        files: ["**/*.{ts,tsx,mts,cts}"],
-        ignores: [
-            "**/*.config.{ts,mts,cts}",
-            "eslint.config.ts",
-            "**/*.test-d.ts",
-            "**/*.setup.{ts,mts,cts}",
-        ],
+        files: typeScriptFiles,
         languageOptions: {
             parserOptions: {
                 projectService: true,
                 tsconfigRootDir: import.meta.dirname,
             },
         },
-        rules: {
-            "@typescript-eslint/no-unnecessary-type-assertion": "warn",
+    },
+    ...Object.entries(toolingConfigs).map(([project, files]) => ({
+        files,
+        languageOptions: { parserOptions: { projectService: false, project } },
+    })),
+    {
+        files: lintOnlyProjectFiles,
+        languageOptions: {
+            parserOptions: { projectService: false, project: "tsconfig.eslint.json" },
         },
     },
-    // No build tsconfig covers these files, so the type-checked project service cannot parse them.
     {
-        files: [
-            "**/*.{js,cjs,mjs}",
-            "**/*.config.{ts,mts,cts}",
-            "eslint.config.ts",
-            "**/*.test.{ts,tsx,mts,cts}",
-            "**/*.spec.{ts,tsx,mts,cts}",
-            "**/*.integration.{ts,tsx}",
-            "**/*.test-d.ts",
-            "**/*.setup.{ts,mts,cts}",
-        ],
-        extends: [tseslint.configs.disableTypeChecked],
-    },
-    {
+        plugins: { perfectionist },
         rules: {
+            "array-callback-return": "error",
+            "arrow-body-style": "error",
+            "default-case": "error",
+            "default-case-last": "error",
+            eqeqeq: "error",
+            "func-names": ["error", "as-needed"],
+            "id-denylist": ["error", "e", "cb", "callback", "fn", "aux", "temp"],
+            "id-length": [
+                "error",
+                {
+                    exceptionPatterns: [],
+                    exceptions: [
+                        "i",
+                        "j",
+                        "k",
+                        "id",
+                        "Id",
+                        "it",
+                        "t",
+                        "z",
+                        "to",
+                        "_",
+                        "at",
+                        "ms",
+                        "vm",
+                        "ui",
+                        "io",
+                        "db",
+                        "qa",
+                        "on",
+                        "ok",
+                        "of",
+                        "in",
+                        "ID",
+                        "x",
+                        "y",
+                        "a",
+                        "b",
+                    ],
+                    min: 3,
+                    properties: "never",
+                    max: 40,
+                },
+            ],
+            "max-classes-per-file": ["error", { max: 8 }],
+            "max-depth": "error",
+            "max-lines": ["error", { max: 650 }],
+            "max-lines-per-function": ["error", { max: 700 }],
+            "max-nested-callbacks": ["error", { max: 4 }],
+            "max-params": ["error", { max: 10 }],
+            "no-alert": "error",
+            "no-array-constructor": "error",
+            "no-bitwise": "error",
+            "no-caller": "error",
+            "no-constant-binary-expression": ["error", { checkRelationalComparisons: true }],
+            "no-constructor-return": "error",
+            "no-else-return": "error",
+            "no-eq-null": "error",
+            "no-eval": "error",
+            "no-extra-bind": "error",
+            "no-implicit-coercion": [
+                "error",
+                {
+                    allow: [],
+                    boolean: false,
+                    disallowTemplateShorthand: false,
+                    number: true,
+                    string: true,
+                },
+            ],
+            "no-iterator": "error",
+            "no-lonely-if": "error",
+            "no-loop-func": "error",
+            "no-multi-assign": "error",
+            "no-multi-str": "error",
+            "no-negated-condition": "error",
+            "no-nested-ternary": "error",
+            "no-new-wrappers": "error",
+            "no-plusplus": ["error", { allowForLoopAfterthoughts: true }],
+            "no-return-assign": "error",
+            "no-script-url": "error",
+            "no-self-compare": "error",
+            "no-unassigned-vars": "error",
+            "no-unneeded-ternary": "error",
+            "no-unreachable-loop": "error",
+            "no-useless-assignment": "error",
+            "no-useless-call": "error",
+            "no-useless-concat": "error",
+            "no-useless-return": "error",
+            "no-var": "error",
+            "prefer-arrow-callback": "error",
+            "prefer-const": "error",
+            "prefer-exponentiation-operator": "error",
+            "prefer-object-has-own": "error",
+            "prefer-object-spread": "error",
+            "prefer-promise-reject-errors": "error",
+            "prefer-rest-params": "error",
+            "prefer-spread": "error",
+            "prefer-template": "error",
+            "preserve-caught-error": "error",
+            // Revisit when a slow loop shows up.
+            "no-await-in-loop": "off",
+            // Revisit when it understands callbacks.
+            "no-unmodified-loop-condition": "off",
+
+            "@typescript-eslint/consistent-type-exports": "error",
+            "@typescript-eslint/consistent-type-imports": "error",
+            "@typescript-eslint/default-param-last": "error",
+            "@typescript-eslint/explicit-function-return-type": "error",
+            "@typescript-eslint/method-signature-style": ["error", "property"],
+            "@typescript-eslint/no-import-type-side-effects": "error",
+            "@typescript-eslint/no-magic-numbers": [
+                "error",
+                {
+                    detectObjects: false,
+                    enforceConst: true,
+                    ignore: [-1, 0, 1],
+                    ignoreArrayIndexes: true,
+                    ignoreEnums: true,
+                    ignoreNumericLiteralTypes: true,
+                    ignoreReadonlyClassProperties: true,
+                    ignoreTypeIndexes: false,
+                    ignoreDefaultValues: false,
+                    ignoreClassFieldInitialValues: false,
+                },
+            ],
+            "@typescript-eslint/no-shadow": "error",
+            "@typescript-eslint/no-use-before-define": "error",
+            "@typescript-eslint/no-useless-empty-export": "error",
+            "@typescript-eslint/promise-function-async": "error",
+            "@typescript-eslint/require-array-sort-compare": "error",
+            "@typescript-eslint/strict-void-return": "error",
+            "@typescript-eslint/switch-exhaustiveness-check": "error",
+            "@typescript-eslint/ban-ts-comment": [
+                "error",
+                { "ts-expect-error": "allow-with-description" },
+            ],
+            "@typescript-eslint/dot-notation": [
+                "error",
+                { allowIndexSignaturePropertyAccess: true },
+            ],
+            "@typescript-eslint/no-invalid-void-type": ["error", { allowAsThisParameter: true }],
+            "@typescript-eslint/no-unused-expressions": [
+                "error",
+                { allowShortCircuit: false, allowTaggedTemplates: false, allowTernary: true },
+            ],
             "@typescript-eslint/no-unused-vars": [
                 "error",
                 {
@@ -850,15 +1014,225 @@ export default tseslint.config(
                     caughtErrorsIgnorePattern: "^_",
                 },
             ],
-            "no-constant-binary-expression": ["error", { checkRelationalComparisons: true }],
-            "preserve-caught-error": "warn",
+            "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }],
+            // Revisit when source files may use `!`.
+            "@typescript-eslint/non-nullable-type-assertion-style": "off",
+
+            "unicorn/comment-content": [
+                "error",
+                { checkUniformCase: false, ignore: [String.raw`\bapplications?\b`] },
+            ],
+            "unicorn/consistent-class-member-order": [
+                "error",
+                {
+                    order: [
+                        "static-field",
+                        "static-block",
+                        "static-method",
+                        "private-field",
+                        "public-field",
+                        "constructor",
+                        "public-method",
+                        "private-method",
+                    ],
+                },
+            ],
+            "unicorn/filename-case": "error",
+            "unicorn/consistent-destructuring": "error",
+            "unicorn/consistent-function-style": "error",
+            "unicorn/custom-error-definition": "error",
+            "unicorn/id-match": "error",
+            "unicorn/iteration-fallback-style": "error",
+            "unicorn/no-array-front-mutation": "error",
+            "unicorn/no-async-promise-finally": "error",
+            "unicorn/no-caught-error-message-rewrite": "error",
+            "unicorn/no-invalid-file-input-accept": "error",
+            "unicorn/no-missing-local-resource": "error",
+            "unicorn/no-repeated-call-wrappers": "error",
+            "unicorn/no-two-element-array-literal-loop": "error",
+            "unicorn/no-unnecessary-default-arguments": "error",
+            "unicorn/no-unreadable-new-expression": "error",
+            "unicorn/no-unsafe-dom-html": "error",
+            "unicorn/no-unused-properties": "error",
+            "unicorn/prefer-dispose": "error",
+            "unicorn/prefer-import-meta-properties": "error",
+            "unicorn/prefer-json-import": "error",
+            "unicorn/prefer-short-arrow-method": "error",
+            "unicorn/require-post-message-target-origin": "error",
+            "unicorn/string-content": "error",
+            "unicorn/try-complexity": "error",
+            "unicorn/name-replacements": [
+                "error",
+                {
+                    replacements: {
+                        acc: { accumulator: false },
+                        arg: { argument: false },
+                        args: { arguments: false },
+                        ctx: { context: false },
+                        doc: { document: false, documentation: false },
+                        docs: { documents: false },
+                        env: { environment: false },
+                        envs: { environments: false },
+                        err: { error: false },
+                        fn: { function: false },
+                        func: { function: false },
+                        i: { index: false },
+                        param: { parameter: false },
+                        params: { parameters: false },
+                        prod: { production: false },
+                        prop: { property: false },
+                        props: { properties: false },
+                        ref: { reference: false },
+                        src: { source: false },
+                    },
+                },
+            ],
+            "unicorn/no-keyword-prefix": [
+                "error",
+                { disallowedPrefixes: ["new"], checkProperties: false },
+            ],
+            "unicorn/no-useless-undefined": ["error", { checkArrowFunctionBody: false }],
+            "unicorn/prefer-export-from": ["error", { checkUsedVariables: false }],
+            "unicorn/single-line-block-comment-style": ["error", "single-line"],
+            // Revisit when agentic-task-94tg is done.
+            "unicorn/no-barrel-files": "off",
+            // Revisit when `arrow-body-style` is dropped.
+            "unicorn/consistent-arrow-return-style": "off",
+            // Revisit when we want `is` or `has` in every name.
+            "unicorn/consistent-boolean-name": "off",
+            // Revisit when we drop `eslint-config-prettier`.
+            "unicorn/empty-brace-spaces": "off",
+            // Revisit when oxfmt re-indents comments without asterisks.
+            "unicorn/no-asterisk-prefix-in-documentation-comments": "off",
+            // Revisit when its fix respects separate sentences.
+            "unicorn/no-manually-wrapped-comments": "off",
+            // Revisit when oxfmt keeps the parentheses.
+            "unicorn/no-nested-ternary": "off",
+            // Revisit when our APIs stop using `null`.
+            "unicorn/no-null": "off",
+            // Revisit when oxfmt lets us choose.
+            "unicorn/number-literal-case": "off",
+            // Revisit when TypeScript includes it.
+            "unicorn/prefer-iterator-concat": "off",
+            // Revisit when it reads types.
+            "unicorn/require-array-sort-compare": "off",
+            // Revisit when we drop `eslint-config-prettier`.
+            "unicorn/template-indent": "off",
+            // Revisit when every engine we target has `Temporal`.
+            "unicorn/prefer-temporal": "off",
+            // Revisit when every engine we target has `Error.isError`.
+            "unicorn/prefer-error-is-error": "off",
+            // Revisit when every engine we target has `RegExp.escape`.
+            "unicorn/prefer-regexp-escape": "off",
+            // Revisit when every engine we target has `toHex()`.
+            "unicorn/prefer-uint8array-hex": "off",
+            // Revisit when every engine we target has `toBase64()`.
+            "unicorn/prefer-uint8array-base64": "off",
+
+            ...atError(regexpPlugin.configs["flat/recommended"].rules),
+            "perfectionist/sort-exports": "error",
+            "perfectionist/sort-named-exports": [
+                "error",
+                { groups: ["value-export", "type-export"] },
+            ],
+            "perfectionist/sort-named-imports": [
+                "error",
+                { groups: ["value-import", "type-import"] },
+            ],
         },
     },
     {
-        files: ["**/*.test-d.ts"],
+        files: typeScriptFiles,
+        plugins: { tsdoc },
+        rules: { "tsdoc/syntax": "error" },
+    },
+    {
+        files: reactFiles,
         rules: {
-            "@typescript-eslint/no-unused-vars": "off",
-            "@typescript-eslint/no-empty-object-type": "off",
+            ...atError(reactHooks.configs.flat["recommended-latest"].rules),
+            "react-hooks/capitalized-calls": "error",
+            "react-hooks/exhaustive-effect-dependencies": "error",
+            "react-hooks/fbt": "error",
+            "react-hooks/hooks": "error",
+            "react-hooks/invariant": "error",
+            "react-hooks/memo-dependencies": "error",
+            "react-hooks/memoized-effect-dependencies": "error",
+            "react-hooks/no-deriving-state-in-effects": "error",
+            "react-hooks/rule-suppression": "error",
+            "react-hooks/syntax": "error",
+            // Revisit when the project uses React Compiler.
+            "react-hooks/todo": "off",
+        },
+    },
+    {
+        files: ["apps/investlab/**"],
+        rules: { "no-console": ["error", { allow: ["warn", "error", "debug"] }] },
+    },
+    {
+        files: newRuntimeFiles,
+        rules: {
+            "unicorn/prefer-temporal": "error",
+            "unicorn/prefer-error-is-error": "error",
+            "unicorn/prefer-regexp-escape": "error",
+            "unicorn/prefer-uint8array-hex": "error",
+            "unicorn/prefer-uint8array-base64": "error",
+        },
+    },
+    prettier,
+    {
+        files: ["**/*.cjs"],
+        rules: { "@typescript-eslint/no-require-imports": "off" },
+    },
+    {
+        files: testFiles,
+        rules: {
+            "@typescript-eslint/non-nullable-type-assertion-style": "error",
+            "@typescript-eslint/no-magic-numbers": "off",
+            "@typescript-eslint/no-non-null-assertion": "off",
+            "@typescript-eslint/unbound-method": "off",
+            "max-lines": "off",
+            "max-nested-callbacks": "off",
+            "unicorn/max-nested-calls": "off",
+            "unicorn/no-global-object-property-assignment": "off",
+            "unicorn/no-top-level-assignment-in-function": "off",
+            "unicorn/no-unnecessary-default-arguments": "off",
+            "unicorn/no-unused-properties": "off",
+            "unicorn/prefer-dom-node-html-methods": "off",
+            "unicorn/require-css-escape": "off",
+        },
+    },
+    {
+        files: ["**/scripts/**"],
+        rules: {
+            "no-console": "off",
+            "unicorn/no-process-exit": "off",
+            "unicorn/prefer-module": "off",
+        },
+    },
+    {
+        files: javaScriptFiles,
+        extends: [tseslint.configs.disableTypeChecked],
+        rules: {
+            "@typescript-eslint/explicit-function-return-type": "off",
+            "constructor-super": "error",
+            "dot-notation": "error",
+            "getter-return": "error",
+            "no-class-assign": "error",
+            "no-const-assign": "error",
+            "no-dupe-args": "error",
+            "no-dupe-class-members": "error",
+            "no-dupe-keys": "error",
+            "no-func-assign": "error",
+            "no-import-assign": "error",
+            "no-new-native-nonconstructor": "error",
+            "no-obj-calls": "error",
+            "no-redeclare": "error",
+            "no-setter-return": "error",
+            "no-this-before-super": "error",
+            "no-undef": "error",
+            "no-unreachable": "error",
+            "no-unsafe-negation": "error",
+            "no-with": "error",
         },
     },
     // Test structure (ADR 0008): every file a Vitest config includes, never a harness, given, builder or setup file.
@@ -876,8 +1250,8 @@ export default tseslint.config(
             "vitest/max-nested-describe": ["error", { max: 2 }],
             "vitest/valid-expect": "error",
             "vitest/valid-title": "error",
-            "vitest/no-focused-tests": ["warn", { fixable: true }],
-            "vitest/no-disabled-tests": "warn",
+            "vitest/no-focused-tests": ["error", { fixable: true }],
+            "vitest/no-disabled-tests": "error",
         },
     },
     ...cleanArchitectureLint(investlabLayout),

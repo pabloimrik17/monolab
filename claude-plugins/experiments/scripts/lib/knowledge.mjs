@@ -67,23 +67,23 @@ function parseYamlValue(raw) {
 
 function splitTopLevelCommas(s) {
     const parts = [];
-    let cur = "";
+    let current = "";
     let quote = null;
     for (const ch of s) {
         if (quote) {
-            cur += ch;
+            current += ch;
             if (ch === quote) quote = null;
         } else if (ch === '"' || ch === "'") {
             quote = ch;
-            cur += ch;
+            current += ch;
         } else if (ch === ",") {
-            parts.push(cur);
-            cur = "";
+            parts.push(current);
+            current = "";
         } else {
-            cur += ch;
+            current += ch;
         }
     }
-    if (cur.trim() !== "") parts.push(cur);
+    if (current.trim() !== "") parts.push(current);
     return parts.map((p) => p.trim());
 }
 
@@ -99,8 +99,9 @@ function parseScalar(raw) {
 }
 
 function serializeYamlValue(value) {
-    if (Array.isArray(value)) return `[${value.map(serializeScalar).join(", ")}]`;
-    return serializeScalar(value);
+    return Array.isArray(value)
+        ? `[${value.map(serializeScalar).join(", ")}]`
+        : serializeScalar(value);
 }
 
 function serializeScalar(value) {
@@ -114,12 +115,13 @@ const RESERVED_SCALARS = new Set(["true", "false", "null", "~"]);
 
 // This codec only needs to round-trip through `parseFrontmatter`.
 function needsQuoting(s) {
-    if (s === "") return true;
-    if (RESERVED_SCALARS.has(s)) return true;
-    if (/^-?\d+(?:\.\d+)?$/.test(s)) return true;
-    if (/^\s|\s$/.test(s)) return true;
-    if (s.includes("..")) return true;
-    return /: |[\n#[\]{}",&*|>'%!@]/.test(s);
+    return s === "" ||
+        RESERVED_SCALARS.has(s) ||
+        /^-?\d+(?:\.\d+)?$/.test(s) ||
+        /^\s|\s$/.test(s) ||
+        s.includes("..")
+        ? true
+        : /: |[\n#[\]{}",&*|>'%!@]/.test(s);
 }
 
 export function emptySlot(name) {
@@ -148,7 +150,7 @@ export function isSlotUnfilled(slotContent) {
 
 // Hash only script-owned content; slot bodies remain model-owned.
 function blankSlots(content) {
-    return content.replace(
+    return content.replaceAll(
         /<!-- slot:(\w+) -->\n?[\s\S]*?<!-- \/slot -->/g,
         (_all, name) => `<!-- slot:${name} -->\n<!-- /slot -->`,
     );
@@ -205,10 +207,10 @@ export function nextNonBlankIndex(lines, fromIndex) {
 }
 
 export function findSectionMarker(lines, headingIndex) {
-    const markerIdx = nextNonBlankIndex(lines, headingIndex + 1);
-    if (markerIdx === -1) return null;
-    const marker = parseRunMarker(lines[markerIdx]);
-    return marker ? { index: markerIdx, marker } : null;
+    const markerIndex = nextNonBlankIndex(lines, headingIndex + 1);
+    if (markerIndex === -1) return null;
+    const marker = parseRunMarker(lines[markerIndex]);
+    return marker ? { index: markerIndex, marker } : null;
 }
 
 export function withSupersededBy(markerLine, supersededBy) {
@@ -246,8 +248,8 @@ function splitArrow(range) {
     return m ? [m[1].trim(), m[2].trim()] : [range.trim(), range.trim()];
 }
 
-function finalizeResearchPackage(pkg) {
-    let lines = pkg.lines;
+function finalizeResearchPackage(package_) {
+    let lines = package_.lines;
     let i = 0;
     while (i < lines.length && lines[i].trim() === "") i++;
     const sourceMatch = i < lines.length ? SOURCE_LINE_RE.exec(lines[i].trim()) : null;
@@ -256,9 +258,9 @@ function finalizeResearchPackage(pkg) {
 
     const sections = {};
     let key = null;
-    let buf = [];
+    let buffer = [];
     const flush = () => {
-        if (key !== null) sections[key] = buf.join("\n").trim();
+        if (key !== null) sections[key] = buffer.join("\n").trim();
     };
     for (const line of lines) {
         const heading =
@@ -266,9 +268,9 @@ function finalizeResearchPackage(pkg) {
         if (heading) {
             flush();
             key = heading[1].trim();
-            buf = [];
+            buffer = [];
         } else if (key !== null) {
-            buf.push(line);
+            buffer.push(line);
         }
     }
     flush();
@@ -279,15 +281,23 @@ function finalizeResearchPackage(pkg) {
     const format =
         hasUniversal && hasThisProject ? "split" : hasUniversal ? "universal-only" : "legacy";
 
-    return { name: pkg.name, from: pkg.from, to: pkg.to, sourceRunId, format, sections };
+    return {
+        name: package_.name,
+        from: package_.from,
+        to: package_.to,
+        sourceRunId,
+        format,
+        sections,
+    };
 }
 
 /** Returns universal hub content, or `null` when legacy research needs distillation. */
-export function universalContent(pkgSection) {
-    if (pkgSection.format === "legacy") return null;
-    const workarounds = pkgSection.sections["Workarounds resolved (universal)"] ?? "_no findings_";
+export function universalContent(packageSection) {
+    if (packageSection.format === "legacy") return null;
+    const workarounds =
+        packageSection.sections["Workarounds resolved (universal)"] ?? "_no findings_";
     const improvements =
-        pkgSection.sections["Improvements applicable (universal)"] ?? "_no findings_";
+        packageSection.sections["Improvements applicable (universal)"] ?? "_no findings_";
     return [
         "**Workarounds resolved (universal)**",
         "",
@@ -319,8 +329,9 @@ export function computeDelta(prior, current) {
         const rightFrom = compare(prior.to, current.from) > 0 ? prior.to : current.from;
         segments.push([rightFrom, current.to]);
     }
-    if (segments.length === 0) return null;
-    return segments.map(([from, to]) => `(${from}, ${to}]`).join(", ");
+    return segments.length === 0
+        ? null
+        : segments.map(([from, to]) => `(${from}, ${to}]`).join(", ");
 }
 
 export function classifyRange(prior, current) {

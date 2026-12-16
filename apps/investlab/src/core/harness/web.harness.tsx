@@ -79,10 +79,12 @@ function untilAtRest(router: DataRouter): Promise<void> {
             return;
         }
         const unsubscribe = router.subscribe((state) => {
-            if (isAtRest(state)) {
-                unsubscribe();
-                resolve();
+            if (!isAtRest(state)) {
+                return;
             }
+
+            unsubscribe();
+            resolve();
         });
     });
 }
@@ -130,14 +132,12 @@ const RouteElement: FC<RouteElementProps> = ({ component }) => {
 };
 
 /** The root's `ErrorBoundary` takes the thrown value as a prop; the framework supplies it from `useRouteError`. */
-const RootErrorBoundary: FC = () => {
-    return (
-        <ErrorBoundary
-            error={useRouteError()}
-            params={useParams()}
-        />
-    );
-};
+const RootErrorBoundary: FC = () => (
+    <ErrorBoundary
+        error={useRouteError()}
+        params={useParams()}
+    />
+);
 
 export interface OpenOptions<H> {
     readonly url: string;
@@ -246,12 +246,12 @@ export class WebHarness implements AsyncDisposable {
         answer: boolean,
         action: () => Promise<unknown>,
     ): Promise<void> {
-        const original = window.confirm;
-        window.confirm = () => answer;
+        const original = globalThis.confirm;
+        globalThis.confirm = () => answer;
         try {
             await action();
         } finally {
-            window.confirm = original;
+            globalThis.confirm = original;
         }
     }
 

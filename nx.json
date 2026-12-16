@@ -53,12 +53,23 @@
         "lint:eslint": {
             "cache": true,
             "dependsOn": ["^build", "^lint:eslint"],
-            "inputs": ["default", "{workspaceRoot}/eslint.config.ts"],
+            "inputs": [
+                "default",
+                "{workspaceRoot}/eslint.config.ts",
+                "{workspaceRoot}/tsconfig.eslint.json"
+            ],
             "outputs": ["{projectRoot}/.eslintcache"]
         },
         "lint:eslint:fix": {
             "dependsOn": ["^build", "^lint:eslint:fix"],
-            "inputs": ["default", "{workspaceRoot}/eslint.config.ts"]
+            "inputs": [
+                "default",
+                "{workspaceRoot}/eslint.config.ts",
+                "{workspaceRoot}/tsconfig.eslint.json"
+            ]
+        },
+        "lint:eslint:prune": {
+            "dependsOn": ["^build"]
         },
         "lint:fallow": {
             "cache": false

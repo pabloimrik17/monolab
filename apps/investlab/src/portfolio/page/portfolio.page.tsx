@@ -19,14 +19,14 @@ export const PortfolioPage: FC<PortfolioPageProps> = ({ items, instruments }) =>
         <div className="portfolio">
             <header className="portfolio-header">
                 <h1>Portfolio</h1>
-                {!vm.isFormOpen ? (
+                {vm.isFormOpen ? null : (
                     <button
                         type="button"
                         onClick={vm.openCreate}
                     >
                         Add item
                     </button>
-                ) : null}
+                )}
             </header>
 
             {vm.isFormOpen ? (

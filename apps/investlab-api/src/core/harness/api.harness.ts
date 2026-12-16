@@ -70,9 +70,9 @@ type Fetch = Parameters<typeof serve>[0]["fetch"];
 
 function listen(fetch: Fetch): Promise<{ server: ServerType; url: string }> {
     return new Promise((resolve) => {
-        const server = serve({ fetch, hostname: "127.0.0.1", port: 0 }, ({ port }) =>
-            resolve({ server, url: `http://127.0.0.1:${port}` }),
-        );
+        const server = serve({ fetch, hostname: "127.0.0.1", port: 0 }, ({ port }) => {
+            resolve({ server, url: `http://127.0.0.1:${port}` });
+        });
     });
 }
 
@@ -156,7 +156,9 @@ export class ApiHarness implements AsyncDisposable {
             this.server.closeAllConnections();
         }
         await new Promise<void>((resolve, reject) => {
-            this.server.close((error) => (error ? reject(error) : resolve()));
+            this.server.close((error) => {
+                error ? reject(error) : resolve();
+            });
         });
     }
 

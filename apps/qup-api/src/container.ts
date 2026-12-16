@@ -15,8 +15,8 @@ export function createContainer(): Container {
         throw new Error("DATABASE_URL is required");
     }
     const pool = new pg.Pool({ connectionString });
-    const db = drizzle(pool);
-    container.bind(DATA_TOKENS.DrizzleDb).toConstantValue(db);
+    const database = drizzle(pool);
+    container.bind(DATA_TOKENS.DrizzleDb).toConstantValue(database);
 
     container.load(domainModule);
     container.load(dataModule);

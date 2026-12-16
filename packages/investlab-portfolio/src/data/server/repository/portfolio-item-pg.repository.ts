@@ -8,7 +8,6 @@ import {
 } from "#data/server/mapper/portfolio-item-pg.mapper.ts";
 import { PortfolioItemConflictError } from "#domain/error/portfolio-item.error.ts";
 import { InstrumentNotFoundError } from "@m0n0lab/investlab-catalog";
-import { type PersistenceError } from "@m0n0lab/investlab-core";
 import {
     FOREIGN_KEY_VIOLATION,
     PLATFORM,
@@ -17,6 +16,7 @@ import {
 } from "@m0n0lab/investlab-platform/server";
 import type { PortfolioItem } from "#domain/model/portfolio-item.model.ts";
 import type { PortfolioItemRepository } from "#domain/repository/portfolio-item.repository.ts";
+import type { PersistenceError } from "@m0n0lab/investlab-core";
 
 @injectable()
 export class PortfolioItemPgRepository implements PortfolioItemRepository {

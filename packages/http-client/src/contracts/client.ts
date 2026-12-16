@@ -83,10 +83,10 @@ export interface HttpClient {
      * ```
      */
 
-    get<TResponse, _TError = unknown>(
+    get: <TResponse, _TError = unknown>(
         url: string,
         config?: HttpRequestConfig,
-    ): Promise<HttpResponse<TResponse>>;
+    ) => Promise<HttpResponse<TResponse>>;
 
     /**
      * Perform a POST request with a request body.
@@ -120,11 +120,11 @@ export interface HttpClient {
      * ```
      */
 
-    post<TResponse, TBody = unknown, _TError = unknown>(
+    post: <TResponse, TBody = unknown, _TError = unknown>(
         url: string,
         body?: TBody,
         config?: HttpRequestConfig,
-    ): Promise<HttpResponse<TResponse>>;
+    ) => Promise<HttpResponse<TResponse>>;
 
     /**
      * Perform a PUT request to fully replace a resource.
@@ -157,11 +157,11 @@ export interface HttpClient {
      * ```
      */
 
-    put<TResponse, TBody = unknown, _TError = unknown>(
+    put: <TResponse, TBody = unknown, _TError = unknown>(
         url: string,
         body?: TBody,
         config?: HttpRequestConfig,
-    ): Promise<HttpResponse<TResponse>>;
+    ) => Promise<HttpResponse<TResponse>>;
 
     /**
      * Perform a PATCH request to partially update a resource.
@@ -188,11 +188,11 @@ export interface HttpClient {
      * ```
      */
 
-    patch<TResponse, TBody = unknown, _TError = unknown>(
+    patch: <TResponse, TBody = unknown, _TError = unknown>(
         url: string,
         body?: TBody,
         config?: HttpRequestConfig,
-    ): Promise<HttpResponse<TResponse>>;
+    ) => Promise<HttpResponse<TResponse>>;
 
     /**
      * Perform a DELETE request to remove a resource.
@@ -218,10 +218,10 @@ export interface HttpClient {
      * ```
      */
 
-    delete<TResponse = void, _TError = unknown>(
+    delete: <TResponse = void, _TError = unknown>(
         url: string,
         config?: HttpRequestConfig,
-    ): Promise<HttpResponse<TResponse>>;
+    ) => Promise<HttpResponse<TResponse>>;
 
     /**
      * Perform a HEAD request to retrieve metadata only.
@@ -241,7 +241,10 @@ export interface HttpClient {
      * ```
      */
 
-    head<_TError = unknown>(url: string, config?: HttpRequestConfig): Promise<HttpResponse<void>>;
+    head: <_TError = unknown>(
+        url: string,
+        config?: HttpRequestConfig,
+    ) => Promise<HttpResponse<void>>;
 
     /**
      * Perform an OPTIONS request to discover allowed methods.
@@ -261,10 +264,10 @@ export interface HttpClient {
      * ```
      */
 
-    options<_TError = unknown>(
+    options: <_TError = unknown>(
         url: string,
         config?: HttpRequestConfig,
-    ): Promise<HttpResponse<void>>;
+    ) => Promise<HttpResponse<void>>;
 
     /**
      * Add a request interceptor using the onFulfilled/onRejected pattern.
@@ -294,10 +297,10 @@ export interface HttpClient {
      * client.removeInterceptor(handle);
      * ```
      */
-    addRequestInterceptor(
+    addRequestInterceptor: (
         onFulfilled: RequestOnFulfilled,
         onRejected?: RequestOnRejected,
-    ): InterceptorHandle;
+    ) => InterceptorHandle;
 
     /**
      * Add a response interceptor using the onFulfilled/onRejected pattern.
@@ -328,10 +331,10 @@ export interface HttpClient {
      * client.removeInterceptor(handle);
      * ```
      */
-    addResponseInterceptor(
+    addResponseInterceptor: (
         onFulfilled: ResponseOnFulfilled,
         onRejected?: ResponseOnRejected,
-    ): InterceptorHandle;
+    ) => InterceptorHandle;
 
     /**
      * Remove an interceptor by its handle.
@@ -345,5 +348,5 @@ export interface HttpClient {
      * client.removeInterceptor(handle); // Safe to call again
      * ```
      */
-    removeInterceptor(handle: InterceptorHandle): void;
+    removeInterceptor: (handle: InterceptorHandle) => void;
 }

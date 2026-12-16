@@ -1,0 +1,257 @@
+{
+  "src/application/client/use-case/entry-create.use-case.integration.ts": {
+    "unicorn/no-await-expression-member": {
+      "count": 7
+    }
+  },
+  "src/application/client/use-case/entry-create.use-case.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/application/client/use-case/entry-delete.use-case.integration.ts": {
+    "unicorn/no-await-expression-member": {
+      "count": 1
+    }
+  },
+  "src/application/client/use-case/entry-delete.use-case.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/application/client/use-case/entry-edit.use-case.integration.ts": {
+    "unicorn/no-await-expression-member": {
+      "count": 4
+    }
+  },
+  "src/application/client/use-case/entry-edit.use-case.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/application/client/use-case/entry-list.use-case.integration.ts": {
+    "unicorn/no-await-expression-member": {
+      "count": 3
+    }
+  },
+  "src/application/client/use-case/entry-re-enter.use-case.integration.ts": {
+    "unicorn/no-await-expression-member": {
+      "count": 2
+    }
+  },
+  "src/application/client/use-case/entry-re-enter.use-case.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/application/client/use-case/entry-transition.use-case.integration.ts": {
+    "unicorn/no-await-expression-member": {
+      "count": 5
+    }
+  },
+  "src/application/client/use-case/entry-transition.use-case.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/application/server/use-case/entry-create.use-case.integration.ts": {
+    "unicorn/no-array-sort": {
+      "count": 2
+    },
+    "unicorn/no-await-expression-member": {
+      "count": 10
+    }
+  },
+  "src/application/server/use-case/entry-create.use-case.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    },
+    "unicorn/no-keyword-prefix": {
+      "count": 2
+    }
+  },
+  "src/application/server/use-case/entry-delete.use-case.integration.ts": {
+    "unicorn/no-await-expression-member": {
+      "count": 5
+    },
+    "unicorn/no-non-function-verb-prefix": {
+      "count": 1
+    }
+  },
+  "src/application/server/use-case/entry-delete.use-case.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/application/server/use-case/entry-edit.use-case.integration.ts": {
+    "unicorn/no-await-expression-member": {
+      "count": 4
+    }
+  },
+  "src/application/server/use-case/entry-edit.use-case.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/application/server/use-case/entry-list.use-case.integration.ts": {
+    "unicorn/no-await-expression-member": {
+      "count": 3
+    }
+  },
+  "src/application/server/use-case/entry-re-enter.use-case.integration.ts": {
+    "unicorn/no-await-expression-member": {
+      "count": 3
+    }
+  },
+  "src/application/server/use-case/entry-re-enter.use-case.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/application/server/use-case/entry-transition.use-case.integration.ts": {
+    "unicorn/no-await-expression-member": {
+      "count": 6
+    }
+  },
+  "src/application/server/use-case/entry-transition.use-case.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/data/client/mapper/entry-dto.mapper.ts": {
+    "@typescript-eslint/no-unsafe-enum-assignment": {
+      "count": 2
+    }
+  },
+  "src/data/client/query/entry-list-api.query.ts": {
+    "unicorn/no-array-callback-reference": {
+      "count": 1
+    }
+  },
+  "src/data/server/mapper/entry-pg.mapper.ts": {
+    "@typescript-eslint/no-unsafe-enum-assignment": {
+      "count": 1
+    }
+  },
+  "src/data/server/query/entry-pg.query.ts": {
+    "@typescript-eslint/no-unsafe-enum-assignment": {
+      "count": 1
+    },
+    "id-length": {
+      "count": 1
+    },
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/data/server/repository/entry-pg.repository.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 3
+    },
+    "id-length": {
+      "count": 4
+    },
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/data/shared/dto/entry.dto.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 1
+    },
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 5
+    },
+    "unicorn/no-keyword-prefix": {
+      "count": 1
+    },
+    "unicorn/no-non-function-verb-prefix": {
+      "count": 2
+    }
+  },
+  "src/domain/model/entry.model.test.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 3
+    }
+  },
+  "src/domain/model/entry.model.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 8
+    },
+    "array-callback-return": {
+      "count": 2
+    },
+    "unicorn/consistent-class-member-order": {
+      "count": 1
+    },
+    "unicorn/prefer-number-is-safe-integer": {
+      "count": 1
+    }
+  },
+  "src/domain/repository/entry-remote.repository.ts": {
+    "unicorn/no-keyword-prefix": {
+      "count": 1
+    }
+  },
+  "src/index.ts": {
+    "unicorn/no-keyword-prefix": {
+      "count": 1
+    }
+  },
+  "src/testing/client/given.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 3
+    },
+    "@typescript-eslint/no-unsafe-enum-assignment": {
+      "count": 3
+    },
+    "@typescript-eslint/no-unsafe-enum-comparison": {
+      "count": 1
+    },
+    "unicorn/consistent-function-scoping": {
+      "count": 2
+    },
+    "unicorn/no-keyword-prefix": {
+      "count": 1
+    },
+    "unicorn/no-non-function-verb-prefix": {
+      "count": 1
+    },
+    "unicorn/no-unreadable-new-expression": {
+      "count": 1
+    },
+    "unicorn/prefer-iterator-to-array": {
+      "count": 1
+    }
+  },
+  "src/testing/server/given.ts": {
+    "id-length": {
+      "count": 1
+    },
+    "unicorn/no-await-expression-member": {
+      "count": 4
+    }
+  },
+  "src/testing/server/vitest-integration-global-setup.ts": {
+    "id-length": {
+      "count": 1
+    },
+    "unicorn/no-unreadable-new-expression": {
+      "count": 1
+    },
+    "unicorn/prefer-url-href": {
+      "count": 1
+    }
+  },
+  "src/testing/server/vitest-integration-setup.ts": {
+    "@typescript-eslint/promise-function-async": {
+      "count": 1
+    },
+    "id-length": {
+      "count": 1
+    },
+    "unicorn/prefer-url-href": {
+      "count": 1
+    }
+  }
+}

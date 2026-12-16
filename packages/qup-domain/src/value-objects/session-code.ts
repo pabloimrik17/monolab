@@ -23,9 +23,8 @@ export class SessionCode {
 
     static from(raw: string): Result<SessionCode, InvalidCodeError> {
         const normalized = raw.toUpperCase();
-        if (!CODE_PATTERN.test(normalized)) {
-            return err(new InvalidCodeError(raw));
-        }
-        return ok(new SessionCode(normalized));
+        return CODE_PATTERN.test(normalized)
+            ? ok(new SessionCode(normalized))
+            : err(new InvalidCodeError(raw));
     }
 }

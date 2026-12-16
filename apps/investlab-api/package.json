@@ -10,6 +10,7 @@
         "dev": "tsx watch src/index.ts",
         "lint:eslint": "eslint --cache --concurrency=auto --max-warnings 40 .",
         "lint:eslint:fix": "eslint --cache --concurrency=auto --max-warnings 40 --fix .",
+        "lint:eslint:prune": "eslint --cache --concurrency=auto --max-warnings 40 --prune-suppressions .",
         "start": "node dist/index.mjs",
         "test": "vitest run",
         "test:changed": "vitest run --changed",

@@ -24,10 +24,6 @@ export class PortfolioItemCreateUseCase {
         notes?: string;
     }): ResultAsync<PortfolioItem, PortfolioItemCreateError> {
         const result = PortfolioItem.create(props);
-        if (result.isErr()) {
-            return errAsync(result.error);
-        }
-
-        return this.portfolioItemRepo.save(result.value);
+        return result.isErr() ? errAsync(result.error) : this.portfolioItemRepo.save(result.value);
     }
 }

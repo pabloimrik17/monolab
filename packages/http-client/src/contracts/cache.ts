@@ -93,7 +93,7 @@ export interface HttpCache {
      * @param key - The cache key
      * @returns The cached entry or null if not found or expired
      */
-    get(key: string): Promise<CacheEntry | null>;
+    get: (key: string) => Promise<CacheEntry | null>;
 
     /**
      * Store a cache entry with optional TTL override.
@@ -102,19 +102,19 @@ export interface HttpCache {
      * @param value - The cache entry to store
      * @param ttl - Optional TTL override in milliseconds
      */
-    set(key: string, value: CacheEntry, ttl?: number): Promise<void>;
+    set: (key: string, value: CacheEntry, ttl?: number) => Promise<void>;
 
     /**
      * Delete a specific cache entry.
      *
      * @param key - The cache key to delete
      */
-    delete(key: string): Promise<void>;
+    delete: (key: string) => Promise<void>;
 
     /**
      * Clear all cache entries.
      */
-    clear(): Promise<void>;
+    clear: () => Promise<void>;
 }
 
 /**

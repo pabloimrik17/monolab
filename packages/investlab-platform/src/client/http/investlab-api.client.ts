@@ -23,7 +23,7 @@ export type ModuleErrorCode = Exclude<
 >;
 
 /** The caller's code → error factories. A key outside `ModuleErrorCode` is a type error; unmapped codes become `NetworkError`. */
-export type ApiErrorMap<E> = { readonly [Code in ModuleErrorCode]?: (error: ApiErrorDto) => E };
+export type ApiErrorMap<E> = Readonly<Partial<Record<ModuleErrorCode, (error: ApiErrorDto) => E>>>;
 
 export interface ApiCallOptions<E> {
     readonly body?: unknown;
@@ -105,13 +105,16 @@ export class InvestlabApiClient {
 
 function toError<E>(dto: ApiErrorDto, errors: ApiErrorMap<E>): E | RemotePortError {
     switch (dto.code) {
-        case "PERSISTENCE_ERROR":
+        case "PERSISTENCE_ERROR": {
             return new PersistenceError(dto);
-        case "VALIDATION_ERROR":
+        }
+        case "VALIDATION_ERROR": {
             return new ValidationError(dto.message);
+        }
         case "UNAUTHORIZED":
-        case "INTERNAL_ERROR":
+        case "INTERNAL_ERROR": {
             return new NetworkError(dto);
+        }
         default: {
             const factory = errors[dto.code];
             return factory ? factory(dto) : new NetworkError(dto);

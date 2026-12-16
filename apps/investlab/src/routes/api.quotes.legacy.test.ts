@@ -50,7 +50,14 @@ describe("loader", () => {
         process.env["INVESTLAB_API_TOKEN"] = TOKEN;
     });
 
-    afterAll(() => new Promise<void>((resolve) => api.close(() => resolve())));
+    afterAll(
+        () =>
+            new Promise<void>((resolve) =>
+                api.close(() => {
+                    resolve();
+                }),
+            ),
+    );
 
     it("answers the quotes the API has for the requested symbols", async () => {
         const { loader } = await import("./api.quotes");

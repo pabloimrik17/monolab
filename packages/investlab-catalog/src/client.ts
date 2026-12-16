@@ -1,4 +1,3 @@
-export { catalogClientModule } from "#di/client.module.ts";
 export { CATALOG } from "#application/client/tokens.ts";
 export {
     InstrumentCreateUseCase,
@@ -17,3 +16,4 @@ export {
     type InstrumentUpdateError,
 } from "#application/client/use-case/instrument-update.use-case.ts";
 export { instrumentToDomain } from "#data/client/mapper/instrument-dto.mapper.ts";
+export { catalogClientModule } from "#di/client.module.ts";
