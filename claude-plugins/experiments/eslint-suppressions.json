@@ -76,9 +76,6 @@
     "unicorn/prefer-options-parameter": {
       "count": 1
     },
-    "unicorn/prefer-temporal": {
-      "count": 4
-    },
     "unicorn/try-complexity": {
       "count": 1
     }
@@ -136,9 +133,6 @@
     },
     "unicorn/prefer-iterator-to-array": {
       "count": 1
-    },
-    "unicorn/prefer-regexp-escape": {
-      "count": 2
     },
     "unicorn/prefer-string-raw": {
       "count": 4
@@ -314,9 +308,6 @@
     "unicorn/prefer-string-starts-ends-with": {
       "count": 3
     },
-    "unicorn/prefer-temporal": {
-      "count": 1
-    },
     "unicorn/try-complexity": {
       "count": 1
     }
@@ -417,9 +408,6 @@
     },
     "unicorn/prefer-simple-condition-first": {
       "count": 1
-    },
-    "unicorn/prefer-temporal": {
-      "count": 4
     }
   },
   "scripts/lib/cache.test.mjs": {
@@ -565,9 +553,6 @@
       "count": 1
     },
     "unicorn/no-exports-in-scripts": {
-      "count": 2
-    },
-    "unicorn/prefer-temporal": {
       "count": 2
     }
   },

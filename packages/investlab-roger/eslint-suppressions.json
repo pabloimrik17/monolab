@@ -55,9 +55,6 @@
     }
   },
   "src/application/server/use-case/entry-create.use-case.integration.ts": {
-    "unicorn/no-array-sort": {
-      "count": 2
-    },
     "unicorn/no-await-expression-member": {
       "count": 10
     }
@@ -218,9 +215,6 @@
       "count": 1
     },
     "unicorn/no-unreadable-new-expression": {
-      "count": 1
-    },
-    "unicorn/prefer-iterator-to-array": {
       "count": 1
     }
   },

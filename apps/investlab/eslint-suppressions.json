@@ -23,12 +23,6 @@
     },
     "unicorn/no-unreadable-new-expression": {
       "count": 2
-    },
-    "unicorn/prefer-iterator-helpers": {
-      "count": 1
-    },
-    "unicorn/prefer-iterator-to-array": {
-      "count": 1
     }
   },
   "src/core/mapper/remote-error.mapper.ts": {
@@ -172,11 +166,6 @@
       "count": 2
     }
   },
-  "src/quotes/component/ticker-list.component.tsx": {
-    "unicorn/no-array-sort": {
-      "count": 1
-    }
-  },
   "src/quotes/component/ticker-row.component.tsx": {
     "@typescript-eslint/no-magic-numbers": {
       "count": 2
@@ -225,9 +214,6 @@
     },
     "unicorn/no-unreadable-new-expression": {
       "count": 1
-    },
-    "unicorn/prefer-iterator-to-array": {
-      "count": 2
     }
   },
   "src/quotes/hook/use-quote-polling.hook.ts": {
@@ -409,9 +395,6 @@
     },
     "@typescript-eslint/explicit-function-return-type": {
       "count": 4
-    },
-    "unicorn/prefer-iterator-to-array": {
-      "count": 1
     }
   },
   "src/root.tsx": {

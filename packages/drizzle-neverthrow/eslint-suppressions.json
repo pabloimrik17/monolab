@@ -37,10 +37,5 @@
     "unicorn/custom-error-definition": {
       "count": 1
     }
-  },
-  "src/wrap.ts": {
-    "unicorn/prefer-promise-try": {
-      "count": 1
-    }
   }
 }
