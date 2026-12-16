@@ -1,8 +1,5 @@
 {
   "src/app.integration-platform.ts": {
-    "unicorn/custom-error-definition": {
-      "count": 1
-    },
     "unicorn/name-replacements": {
       "count": 4
     },

@@ -88,9 +88,6 @@
     "tsdoc/syntax": {
       "count": 1
     },
-    "unicorn/custom-error-definition": {
-      "count": 1
-    },
     "unicorn/no-unreadable-new-expression": {
       "count": 1
     }

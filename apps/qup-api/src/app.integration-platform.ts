@@ -129,6 +129,7 @@ describe("createApp", () => {
         });
 
         it("answers a hidden 500 with its code for a domain error the API does not map", async () => {
+            // eslint-disable-next-line unicorn/custom-error-definition -- the API maps errors by `name`, and this one has to stay unmapped
             class UnmappedError extends DomainError {
                 readonly code = "UNMAPPED";
             }

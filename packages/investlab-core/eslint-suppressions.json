@@ -3,20 +3,5 @@
     "@typescript-eslint/no-unnecessary-type-parameters": {
       "count": 1
     }
-  },
-  "src/domain/error/network.error.ts": {
-    "unicorn/custom-error-definition": {
-      "count": 1
-    }
-  },
-  "src/domain/error/remote-port.error.test-d.ts": {
-    "unicorn/custom-error-definition": {
-      "count": 1
-    }
-  },
-  "src/domain/error/unauthorized.error.ts": {
-    "unicorn/custom-error-definition": {
-      "count": 1
-    }
   }
 }
