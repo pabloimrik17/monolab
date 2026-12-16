@@ -1235,6 +1235,105 @@ export default tseslint.config(
             "no-with": "error",
         },
     },
+    {
+        rules: {
+            // Revisit when Node has `Iterator.zip()`.
+            "unicorn/prefer-iterator-zip": "off",
+        },
+    },
+    {
+        files: ["packages/**"],
+        rules: {
+            // Revisit when Node has `Promise.try()`.
+            "unicorn/prefer-promise-try": "off",
+            // Revisit when Node has `Iterator.zip()`.
+            "unicorn/prefer-iterator-zip": "off",
+            // Revisit when Node has `Map#getOrInsertComputed()`.
+            "unicorn/prefer-get-or-insert-computed": "off",
+            // Revisit when Node has `Temporal`.
+            "unicorn/prefer-temporal": "off",
+            // Revisit when Node has `Error.isError()`.
+            "unicorn/prefer-error-is-error": "off",
+            // Revisit when Node has `RegExp.escape()`.
+            "unicorn/prefer-regexp-escape": "off",
+            // Revisit when Node has `Uint8Array#toHex()`.
+            "unicorn/prefer-uint8array-hex": "off",
+            // Revisit when Node has `Uint8Array#toBase64()`.
+            "unicorn/prefer-uint8array-base64": "off",
+        },
+    },
+    {
+        files: ["apps/investlab/**", "apps/green-beard/**", "apps/qup-web/**", "packages/**"],
+        rules: {
+            // Revisit when the browsers we target have `Array#toSorted()`.
+            "unicorn/no-array-sort": "off",
+            // Revisit when the browsers we target have `Array#toReversed()`.
+            "unicorn/no-array-reverse": "off",
+            // Revisit when the browsers we target have `Array#toSpliced()`.
+            "unicorn/no-array-splice": "off",
+            // Revisit when the browsers we target have `Object.groupBy()`.
+            "unicorn/prefer-group-by": "off",
+            // Revisit when the browsers we target have `Promise.try()`.
+            "unicorn/prefer-promise-try": "off",
+            // Revisit when the browsers we target have `Promise.withResolvers()`.
+            "unicorn/prefer-promise-with-resolvers": "off",
+            // Revisit when the browsers we target have iterator helpers.
+            "unicorn/prefer-iterator-helpers": "off",
+            // Revisit when the browsers we target have `Iterator#toArray()`.
+            "unicorn/prefer-iterator-to-array": "off",
+            // Revisit when the browsers we target have iterator helpers.
+            "unicorn/prefer-iterator-to-array-at-end": "off",
+            // Revisit when the browsers we target have `Iterator.zip()`.
+            "unicorn/prefer-iterator-zip": "off",
+            // Revisit when the browsers we target have `Array.fromAsync()`.
+            "unicorn/prefer-array-from-async": "off",
+            // Revisit when the browsers we target have the Set methods.
+            "unicorn/prefer-set-methods": "off",
+            // Revisit when the browsers we target have `Map#getOrInsertComputed()`.
+            "unicorn/prefer-get-or-insert-computed": "off",
+            // Revisit when the browsers we target have `Symbol.dispose`.
+            "unicorn/prefer-dispose": "off",
+            // Revisit when the browsers we target have `AbortSignal.any()`.
+            "unicorn/prefer-abort-signal-any": "off",
+            // Revisit when the browsers we target have `URL.canParse()`.
+            "unicorn/prefer-url-can-parse": "off",
+            // Revisit when the browsers we target have `Response.json()`.
+            "unicorn/prefer-response-static-json": "off",
+            // Revisit when the browsers we target have `Element#setHTML()`.
+            "unicorn/prefer-dom-node-html-methods": "off",
+            // Revisit when the browsers we target have `Temporal`.
+            "unicorn/prefer-temporal": "off",
+            // Revisit when the browsers we target have `Error.isError()`.
+            "unicorn/prefer-error-is-error": "off",
+            // Revisit when the browsers we target have `RegExp.escape()`.
+            "unicorn/prefer-regexp-escape": "off",
+            // Revisit when the browsers we target have `Uint8Array#toHex()`.
+            "unicorn/prefer-uint8array-hex": "off",
+            // Revisit when the browsers we target have `Uint8Array#toBase64()`.
+            "unicorn/prefer-uint8array-base64": "off",
+        },
+    },
+    {
+        files: ["claude-plugins/**"],
+        rules: {
+            // Revisit when Node has `Promise.try()`.
+            "unicorn/prefer-promise-try": "off",
+            // Revisit when Node has `Iterator.zip()`.
+            "unicorn/prefer-iterator-zip": "off",
+            // Revisit when Node has `Map#getOrInsertComputed()`.
+            "unicorn/prefer-get-or-insert-computed": "off",
+            // Revisit when Node has `Temporal`.
+            "unicorn/prefer-temporal": "off",
+            // Revisit when Node has `Error.isError()`.
+            "unicorn/prefer-error-is-error": "off",
+            // Revisit when Node has `RegExp.escape()`.
+            "unicorn/prefer-regexp-escape": "off",
+            // Revisit when Node has `Uint8Array#toHex()`.
+            "unicorn/prefer-uint8array-hex": "off",
+            // Revisit when Node has `Uint8Array#toBase64()`.
+            "unicorn/prefer-uint8array-base64": "off",
+        },
+    },
     // Test structure (ADR 0008): every file a Vitest config includes, never a harness, given, builder or setup file.
     // The other four rules carry the fleet's values.
     {

@@ -220,9 +220,6 @@
     "unicorn/name-replacements": {
       "count": 1
     },
-    "unicorn/no-array-sort": {
-      "count": 1
-    },
     "unicorn/no-non-function-verb-prefix": {
       "count": 1
     }

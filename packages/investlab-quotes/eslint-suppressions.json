@@ -17,9 +17,6 @@
   "src/application/client/use-case/quote-list.use-case.ts": {
     "unicorn/name-replacements": {
       "count": 1
-    },
-    "unicorn/prefer-iterator-to-array": {
-      "count": 1
     }
   },
   "src/application/client/use-case/ticker-add.use-case.integration.ts": {
@@ -34,9 +31,6 @@
   },
   "src/application/client/use-case/ticker-list.use-case.ts": {
     "unicorn/name-replacements": {
-      "count": 1
-    },
-    "unicorn/no-array-sort": {
       "count": 1
     }
   },
@@ -76,9 +70,6 @@
     "@typescript-eslint/no-unsafe-return": {
       "count": 1
     },
-    "unicorn/no-array-sort": {
-      "count": 2
-    },
     "unicorn/no-await-expression-member": {
       "count": 16
     }
@@ -86,18 +77,10 @@
   "src/application/server/use-case/quote-list.use-case.ts": {
     "unicorn/name-replacements": {
       "count": 1
-    },
-    "unicorn/prefer-iterator-to-array": {
-      "count": 1
     }
   },
   "src/data/client/repository/quote-api.repository.ts": {
     "@typescript-eslint/no-unsafe-return": {
-      "count": 1
-    }
-  },
-  "src/data/client/repository/ticker-storage.repository.ts": {
-    "unicorn/prefer-iterator-to-array": {
       "count": 1
     }
   },
