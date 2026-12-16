@@ -93,7 +93,8 @@ export interface HttpCache {
      * @param key - The cache key
      * @returns The cached entry or null if not found or expired
      */
-    get: (key: string) => Promise<CacheEntry | null>;
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
+    get(key: string): Promise<CacheEntry | null>;
 
     /**
      * Store a cache entry with optional TTL override.
@@ -102,19 +103,22 @@ export interface HttpCache {
      * @param value - The cache entry to store
      * @param ttl - Optional TTL override in milliseconds
      */
-    set: (key: string, value: CacheEntry, ttl?: number) => Promise<void>;
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
+    set(key: string, value: CacheEntry, ttl?: number): Promise<void>;
 
     /**
      * Delete a specific cache entry.
      *
      * @param key - The cache key to delete
      */
-    delete: (key: string) => Promise<void>;
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
+    delete(key: string): Promise<void>;
 
     /**
      * Clear all cache entries.
      */
-    clear: () => Promise<void>;
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
+    clear(): Promise<void>;
 }
 
 /**

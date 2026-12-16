@@ -83,10 +83,11 @@ export interface HttpClient {
      * ```
      */
 
-    get: <TResponse, _TError = unknown>(
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
+    get<TResponse, _TError = unknown>(
         url: string,
         config?: HttpRequestConfig,
-    ) => Promise<HttpResponse<TResponse>>;
+    ): Promise<HttpResponse<TResponse>>;
 
     /**
      * Perform a POST request with a request body.
@@ -120,11 +121,12 @@ export interface HttpClient {
      * ```
      */
 
-    post: <TResponse, TBody = unknown, _TError = unknown>(
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
+    post<TResponse, TBody = unknown, _TError = unknown>(
         url: string,
         body?: TBody,
         config?: HttpRequestConfig,
-    ) => Promise<HttpResponse<TResponse>>;
+    ): Promise<HttpResponse<TResponse>>;
 
     /**
      * Perform a PUT request to fully replace a resource.
@@ -157,11 +159,12 @@ export interface HttpClient {
      * ```
      */
 
-    put: <TResponse, TBody = unknown, _TError = unknown>(
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
+    put<TResponse, TBody = unknown, _TError = unknown>(
         url: string,
         body?: TBody,
         config?: HttpRequestConfig,
-    ) => Promise<HttpResponse<TResponse>>;
+    ): Promise<HttpResponse<TResponse>>;
 
     /**
      * Perform a PATCH request to partially update a resource.
@@ -188,11 +191,12 @@ export interface HttpClient {
      * ```
      */
 
-    patch: <TResponse, TBody = unknown, _TError = unknown>(
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
+    patch<TResponse, TBody = unknown, _TError = unknown>(
         url: string,
         body?: TBody,
         config?: HttpRequestConfig,
-    ) => Promise<HttpResponse<TResponse>>;
+    ): Promise<HttpResponse<TResponse>>;
 
     /**
      * Perform a DELETE request to remove a resource.
@@ -218,10 +222,11 @@ export interface HttpClient {
      * ```
      */
 
-    delete: <TResponse = void, _TError = unknown>(
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
+    delete<TResponse = void, _TError = unknown>(
         url: string,
         config?: HttpRequestConfig,
-    ) => Promise<HttpResponse<TResponse>>;
+    ): Promise<HttpResponse<TResponse>>;
 
     /**
      * Perform a HEAD request to retrieve metadata only.
@@ -241,10 +246,8 @@ export interface HttpClient {
      * ```
      */
 
-    head: <_TError = unknown>(
-        url: string,
-        config?: HttpRequestConfig,
-    ) => Promise<HttpResponse<void>>;
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
+    head<_TError = unknown>(url: string, config?: HttpRequestConfig): Promise<HttpResponse<void>>;
 
     /**
      * Perform an OPTIONS request to discover allowed methods.
@@ -264,10 +267,11 @@ export interface HttpClient {
      * ```
      */
 
-    options: <_TError = unknown>(
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
+    options<_TError = unknown>(
         url: string,
         config?: HttpRequestConfig,
-    ) => Promise<HttpResponse<void>>;
+    ): Promise<HttpResponse<void>>;
 
     /**
      * Add a request interceptor using the onFulfilled/onRejected pattern.
@@ -297,10 +301,11 @@ export interface HttpClient {
      * client.removeInterceptor(handle);
      * ```
      */
-    addRequestInterceptor: (
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
+    addRequestInterceptor(
         onFulfilled: RequestOnFulfilled,
         onRejected?: RequestOnRejected,
-    ) => InterceptorHandle;
+    ): InterceptorHandle;
 
     /**
      * Add a response interceptor using the onFulfilled/onRejected pattern.
@@ -331,10 +336,11 @@ export interface HttpClient {
      * client.removeInterceptor(handle);
      * ```
      */
-    addResponseInterceptor: (
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
+    addResponseInterceptor(
         onFulfilled: ResponseOnFulfilled,
         onRejected?: ResponseOnRejected,
-    ) => InterceptorHandle;
+    ): InterceptorHandle;
 
     /**
      * Remove an interceptor by its handle.
@@ -348,5 +354,6 @@ export interface HttpClient {
      * client.removeInterceptor(handle); // Safe to call again
      * ```
      */
-    removeInterceptor: (handle: InterceptorHandle) => void;
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
+    removeInterceptor(handle: InterceptorHandle): void;
 }
