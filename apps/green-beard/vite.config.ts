@@ -1,4 +1,3 @@
-import { relative, sep } from "node:path";
 import { codecovSvelteKitPlugin } from "@codecov/sveltekit-plugin";
 import adapter from "@sveltejs/adapter-auto";
 import { sveltekit } from "@sveltejs/kit/vite";
@@ -19,13 +18,9 @@ export default defineConfig({
     plugins: [
         sveltekit({
             compilerOptions: {
-                runes: ({ filename }) => {
-                    const relativePath = relative(import.meta.dirname, filename);
-                    const pathSegments = relativePath.toLowerCase().split(sep);
-                    const isExternalLibrary = pathSegments.includes("node_modules");
-
-                    return isExternalLibrary ? undefined : true;
-                },
+                // Force runes mode for the project, except for libraries. Can be removed in svelte 6.
+                runes: ({ filename }) =>
+                    filename.split(/[/\\]/).includes("node_modules") ? undefined : true,
             },
             adapter: adapter(),
         }),
