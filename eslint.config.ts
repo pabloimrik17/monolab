@@ -1042,7 +1042,6 @@ export default tseslint.config(
             "unicorn/consistent-function-style": "error",
             "unicorn/custom-error-definition": "error",
             "unicorn/id-match": "error",
-            "unicorn/iteration-fallback-style": "error",
             "unicorn/no-array-front-mutation": "error",
             "unicorn/no-async-promise-finally": "error",
             "unicorn/no-caught-error-message-rewrite": "error",
@@ -1116,6 +1115,8 @@ export default tseslint.config(
             "unicorn/prefer-iterator-concat": "off",
             // Revisit when it reads types.
             "unicorn/require-array-sort-compare": "off",
+            // Revisit when we want one style for optional loop sources.
+            "unicorn/iteration-fallback-style": "off",
             // Revisit when we drop `eslint-config-prettier`.
             "unicorn/template-indent": "off",
             // Revisit when every engine we target has `Temporal`.

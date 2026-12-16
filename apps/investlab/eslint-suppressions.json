@@ -129,9 +129,6 @@
     "@typescript-eslint/promise-function-async": {
       "count": 6
     },
-    "unicorn/iteration-fallback-style": {
-      "count": 1
-    },
     "unicorn/no-unreadable-for-of-expression": {
       "count": 1
     }
@@ -330,9 +327,6 @@
     },
     "@typescript-eslint/require-await": {
       "count": 2
-    },
-    "unicorn/iteration-fallback-style": {
-      "count": 1
     },
     "unicorn/no-array-callback-reference": {
       "count": 4

@@ -571,9 +571,6 @@
     "no-plusplus": {
       "count": 1
     },
-    "unicorn/iteration-fallback-style": {
-      "count": 1
-    },
     "unicorn/no-array-sort": {
       "count": 1
     },
