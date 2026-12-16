@@ -3,14 +3,8 @@
     "@typescript-eslint/no-magic-numbers": {
       "count": 2
     },
-    "eqeqeq": {
-      "count": 1
-    },
     "id-length": {
       "count": 7
-    },
-    "no-eq-null": {
-      "count": 1
     },
     "no-plusplus": {
       "count": 5
@@ -98,14 +92,8 @@
     "@typescript-eslint/no-magic-numbers": {
       "count": 3
     },
-    "eqeqeq": {
-      "count": 1
-    },
     "id-length": {
       "count": 10
-    },
-    "no-eq-null": {
-      "count": 1
     },
     "no-plusplus": {
       "count": 6

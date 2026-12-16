@@ -112,11 +112,10 @@ function buildBumpSet(args) {
         .map((p) => {
             const currents = [];
             for (const scan of Object.values(scans)) {
-                if (scan.updates != null) {
-                    for (const u of scan.updates) {
-                        if (u.name === p.name) {
-                            currents.push(stripRangePrefix(u.currentVersion));
-                        }
+                const updates = scan.updates ?? [];
+                for (const u of updates) {
+                    if (u.name === p.name) {
+                        currents.push(stripRangePrefix(u.currentVersion));
                     }
                 }
             }
