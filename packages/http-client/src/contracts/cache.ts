@@ -117,7 +117,7 @@ export interface HttpCache {
     /**
      * Clear all cache entries.
      */
-    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: kept in the method syntax of the other members of HttpCache
     clear(): Promise<void>;
 }
 
