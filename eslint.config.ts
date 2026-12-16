@@ -775,6 +775,7 @@ const testFiles = [
     "**/*.{test,spec,integration,integration-platform,browser,harness,mock,stories,test-d,spike}.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
     "**/{__tests__,__spikes__,mock,mocks,test,tests,e2e,testing,fixtures}/**",
     "**/vitest-*setup*.{ts,mts,js,mjs}",
+    "**/*-fixtures.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
 ];
 const toolingConfigs = {
     "tsconfig.node.json": ["*.config.ts"],
