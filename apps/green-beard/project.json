@@ -7,7 +7,7 @@
         "typecheck": {
             "cache": true,
             "dependsOn": ["^typecheck"],
-            "inputs": ["default"],
+            "inputs": ["default", "^production"],
             "outputs": ["{projectRoot}/out-tsc/tooling"]
         }
     }
