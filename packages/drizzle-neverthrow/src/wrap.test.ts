@@ -10,10 +10,14 @@ class FakeError extends Error {
 const toError = (cause: unknown) => new FakeError(cause);
 
 const fakeQueries = {
-    select: () => Promise.resolve([{ id: 1 }, { id: 2 }]),
-    insert: () => Promise.resolve([{ id: 3 }]),
-    update: () => Promise.resolve([{ id: 4 }]),
-    delete: () => Promise.resolve([{ id: 5 }]),
+    // eslint-disable-next-line @typescript-eslint/require-await -- stands in for an async Drizzle query; it has nothing to await
+    select: async () => [{ id: 1 }, { id: 2 }],
+    // eslint-disable-next-line @typescript-eslint/require-await -- stands in for an async Drizzle query; it has nothing to await
+    insert: async () => [{ id: 3 }],
+    // eslint-disable-next-line @typescript-eslint/require-await -- stands in for an async Drizzle query; it has nothing to await
+    update: async () => [{ id: 4 }],
+    // eslint-disable-next-line @typescript-eslint/require-await -- stands in for an async Drizzle query; it has nothing to await
+    delete: async () => [{ id: 5 }],
 };
 type FakeQueries = typeof fakeQueries;
 
@@ -26,7 +30,7 @@ describe("wrap", () => {
     it("resolves a select to Ok with the rows", async () => {
         const client = wrap(fakeDatabase, { toError });
 
-        const result = await client.select((database) => asFake(database).select());
+        const result = await client.select(async (database) => asFake(database).select());
 
         expect(result._unsafeUnwrap()).toEqual([{ id: 1 }, { id: 2 }]);
     });
@@ -38,17 +42,22 @@ describe("wrap", () => {
     ] as const)("resolves %s to Ok with the returned rows", async (operation, rows) => {
         const client = wrap(fakeDatabase, { toError });
 
-        const result = await client[operation]((database) => asFake(database)[operation]());
+        const result = await client[operation](async (database) => asFake(database)[operation]());
 
         expect(result._unsafeUnwrap()).toEqual(rows);
     });
 
     it("maps a rejected query through the error factory", async () => {
         const driverError = new Error("connection refused");
-        const failingDatabase = asDatabase({ select: () => Promise.reject(driverError) });
+        const failingDatabase = asDatabase({
+            // eslint-disable-next-line @typescript-eslint/require-await -- stands in for an async Drizzle query; it has nothing to await
+            select: async () => {
+                throw driverError;
+            },
+        });
         const client = wrap(failingDatabase, { toError });
 
-        const result = await client.select((database) => asFake(database).select());
+        const result = await client.select(async (database) => asFake(database).select());
 
         const error = result._unsafeUnwrapErr();
         expect(error).toBeInstanceOf(FakeError);
@@ -69,9 +78,10 @@ describe("wrap", () => {
     it("runs nothing until an operation is called", () => {
         let calls = 0;
         const countingDatabase = asDatabase({
-            select: () => {
+            // eslint-disable-next-line @typescript-eslint/require-await -- stands in for an async Drizzle query; it has nothing to await
+            select: async () => {
                 calls += 1;
-                return Promise.resolve([]);
+                return [];
             },
         });
 

@@ -49,16 +49,16 @@ export class PortfolioItemRouteHarness extends ApiHarness {
         return this.fake(PORTFOLIO.ItemDelete, errAsync(error));
     }
 
-    listItems() {
+    async listItems() {
         return this.reply(this.request("/portfolio-items"), portfolioItemListDtoSchema);
     }
 
-    createItem(body: unknown) {
+    async createItem(body: unknown) {
         return this.reply(this.json("/portfolio-items", "POST", body), portfolioItemDtoSchema);
     }
 
     /** POST with `body` sent as is, for payloads that are not JSON. */
-    createItemFromRaw(body: string) {
+    async createItemFromRaw(body: string) {
         const response = this.request("/portfolio-items", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -68,7 +68,7 @@ export class PortfolioItemRouteHarness extends ApiHarness {
     }
 
     /** Sent as `text/plain`, which Hono's JSON validator does not parse. */
-    createItemAsText(body: unknown) {
+    async createItemAsText(body: unknown) {
         const response = this.request("/portfolio-items", {
             method: "POST",
             body: JSON.stringify(body),
@@ -76,11 +76,11 @@ export class PortfolioItemRouteHarness extends ApiHarness {
         return this.reply(response, portfolioItemDtoSchema);
     }
 
-    updateItem(id: string, body: unknown) {
+    async updateItem(id: string, body: unknown) {
         return this.reply(this.json(`/portfolio-items/${id}`, "PUT", body), portfolioItemDtoSchema);
     }
 
-    deleteItem(id: string) {
+    async deleteItem(id: string) {
         return this.reply(
             this.request(`/portfolio-items/${id}`, { method: "DELETE" }),
             z.undefined(),

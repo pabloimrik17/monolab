@@ -26,9 +26,6 @@
   "src/catalog/route/instrument.route.harness.ts": {
     "@typescript-eslint/explicit-function-return-type": {
       "count": 12
-    },
-    "@typescript-eslint/promise-function-async": {
-      "count": 5
     }
   },
   "src/catalog/route/instrument.route.integration-platform.ts": {
@@ -67,9 +64,6 @@
     },
     "@typescript-eslint/no-unnecessary-type-parameters": {
       "count": 1
-    },
-    "@typescript-eslint/promise-function-async": {
-      "count": 8
     },
     "@typescript-eslint/strict-void-return": {
       "count": 3
@@ -156,9 +150,6 @@
   "src/portfolio/route/portfolio-item.route.harness.ts": {
     "@typescript-eslint/explicit-function-return-type": {
       "count": 15
-    },
-    "@typescript-eslint/promise-function-async": {
-      "count": 6
     }
   },
   "src/portfolio/route/portfolio-item.route.integration-platform.ts": {
@@ -199,9 +190,6 @@
     "@typescript-eslint/explicit-function-return-type": {
       "count": 3
     },
-    "@typescript-eslint/promise-function-async": {
-      "count": 1
-    },
     "unicorn/no-array-callback-reference": {
       "count": 1
     }
@@ -228,9 +216,6 @@
   "src/roger/route/entry.route.harness.ts": {
     "@typescript-eslint/explicit-function-return-type": {
       "count": 17
-    },
-    "@typescript-eslint/promise-function-async": {
-      "count": 6
     }
   },
   "src/roger/route/entry.route.integration-platform.ts": {

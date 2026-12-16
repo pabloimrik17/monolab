@@ -9,9 +9,6 @@
     "@typescript-eslint/no-unnecessary-type-parameters": {
       "count": 1
     },
-    "@typescript-eslint/promise-function-async": {
-      "count": 4
-    },
     "@typescript-eslint/strict-void-return": {
       "count": 2
     },
@@ -57,9 +54,6 @@
       "count": 1
     },
     "@typescript-eslint/prefer-promise-reject-errors": {
-      "count": 1
-    },
-    "@typescript-eslint/promise-function-async": {
       "count": 1
     }
   },
@@ -124,9 +118,6 @@
       "count": 12
     },
     "@typescript-eslint/no-unnecessary-condition": {
-      "count": 6
-    },
-    "@typescript-eslint/promise-function-async": {
       "count": 6
     },
     "unicorn/no-unreadable-for-of-expression": {
@@ -319,9 +310,6 @@
     "@typescript-eslint/no-use-before-define": {
       "count": 1
     },
-    "@typescript-eslint/promise-function-async": {
-      "count": 16
-    },
     "@typescript-eslint/require-await": {
       "count": 2
     },
@@ -394,9 +382,6 @@
     }
   },
   "src/routes/api.quotes.legacy.test.ts": {
-    "@typescript-eslint/promise-function-async": {
-      "count": 1
-    },
     "@typescript-eslint/strict-void-return": {
       "count": 2
     },

@@ -51,7 +51,7 @@ describe("loader", () => {
     });
 
     afterAll(
-        () =>
+        async () =>
             new Promise<void>((resolve) =>
                 api.close(() => {
                     resolve();

@@ -68,7 +68,7 @@ function boundaryGuard<T>(port: string, onBreach: (error: Error) => void): T {
 
 type Fetch = Parameters<typeof serve>[0]["fetch"];
 
-function listen(fetch: Fetch): Promise<{ server: ServerType; url: string }> {
+async function listen(fetch: Fetch): Promise<{ server: ServerType; url: string }> {
     return new Promise((resolve) => {
         const server = serve({ fetch, hostname: "127.0.0.1", port: 0 }, ({ port }) => {
             resolve({ server, url: `http://127.0.0.1:${port}` });
@@ -162,7 +162,7 @@ export class ApiHarness implements AsyncDisposable {
         });
     }
 
-    [Symbol.asyncDispose](): Promise<void> {
+    async [Symbol.asyncDispose](): Promise<void> {
         return this.close();
     }
 
@@ -170,19 +170,19 @@ export class ApiHarness implements AsyncDisposable {
         return this.listRoutes();
     }
 
-    health(): Promise<Response> {
+    async health(): Promise<Response> {
         return this.send("/health", {});
     }
 
-    get(path: string): Promise<Response> {
+    async get(path: string): Promise<Response> {
         return this.request(path);
     }
 
-    anonymous(path: string, options: RequestOptions = {}): Promise<Response> {
+    async anonymous(path: string, options: RequestOptions = {}): Promise<Response> {
         return this.send(path, options);
     }
 
-    withAuthorization(path: string, authorization: string): Promise<Response> {
+    async withAuthorization(path: string, authorization: string): Promise<Response> {
         return this.send(path, { headers: { Authorization: authorization } });
     }
 
@@ -217,14 +217,14 @@ export class ApiHarness implements AsyncDisposable {
         });
     }
 
-    protected request(path: string, options: RequestOptions = {}): Promise<Response> {
+    protected async request(path: string, options: RequestOptions = {}): Promise<Response> {
         return this.send(path, {
             ...options,
             headers: { Authorization: `Bearer ${this.token}`, ...options.headers },
         });
     }
 
-    protected json(path: string, method: string, body: unknown): Promise<Response> {
+    protected async json(path: string, method: string, body: unknown): Promise<Response> {
         return this.request(path, {
             method,
             headers: { "Content-Type": "application/json" },

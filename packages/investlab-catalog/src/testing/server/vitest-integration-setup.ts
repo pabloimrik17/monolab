@@ -71,5 +71,7 @@ beforeEach(async () => {
 afterEach(async () => {
     // Async deactivation (pool `end`) needs the async unbind.
     await Promise.all([container.unbindAllAsync(), containerWithDatabaseDown.unbindAllAsync()]);
-    await onServer((client) => client.query(`DROP DATABASE IF EXISTS ${database} WITH (FORCE)`));
+    await onServer(async (client) =>
+        client.query(`DROP DATABASE IF EXISTS ${database} WITH (FORCE)`),
+    );
 });

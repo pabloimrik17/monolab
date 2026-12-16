@@ -67,5 +67,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
     await Promise.all([container.unbindAllAsync(), containerWithDatabaseDown.unbindAllAsync()]);
-    await onServer((client) => client.query(`DROP DATABASE IF EXISTS ${database} WITH (FORCE)`));
+    await onServer(async (client) =>
+        client.query(`DROP DATABASE IF EXISTS ${database} WITH (FORCE)`),
+    );
 });

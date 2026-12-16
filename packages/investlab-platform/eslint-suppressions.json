@@ -78,10 +78,5 @@
     "unicorn/no-unreadable-new-expression": {
       "count": 8
     }
-  },
-  "src/shared/http/http.client.ts": {
-    "@typescript-eslint/promise-function-async": {
-      "count": 1
-    }
   }
 }

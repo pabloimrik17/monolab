@@ -88,7 +88,7 @@ const isMenuItem = (element: Element) => element.closest(".roger-menu") !== null
 const text = (element: Element | undefined) => element?.textContent?.trim() ?? "";
 
 export class RogerPageHarness extends WebHarness {
-    static launch({
+    static async launch({
         view = "active",
         entries = [],
         instruments = [],
@@ -140,42 +140,44 @@ export class RogerPageHarness extends WebHarness {
 
     async showView(view: EntryListView): Promise<void> {
         const name = view === "history" ? "History" : "Active";
-        await this.interact(() => this.view.getByRole("link", { name, exact: true }).click());
+        await this.interact(async () => this.view.getByRole("link", { name, exact: true }).click());
     }
 
     async filterByState(state: RogerState | ""): Promise<void> {
-        await this.interact(() =>
+        await this.interact(async () =>
             this.view.getByRole("combobox", { name: "Filter by state" }).selectOptions(state),
         );
     }
 
     async sortBy(column: string): Promise<void> {
-        await this.interact(() =>
+        await this.interact(async () =>
             this.view.getByRole("button", { name: column, exact: true }).click(),
         );
     }
 
     async openCreateForm(): Promise<void> {
-        await this.interact(() => this.view.getByRole("button", { name: "Add entry" }).click());
+        await this.interact(async () =>
+            this.view.getByRole("button", { name: "Add entry" }).click(),
+        );
     }
 
     async openEditForm(entry: Entry): Promise<void> {
-        await this.interact(() => this.actionOf(entry, "Edit").click());
+        await this.interact(async () => this.actionOf(entry, "Edit").click());
     }
 
     async openTransitionForm(entry: Entry, to: RogerState): Promise<void> {
         await this.openMoveMenu(entry);
-        await this.interact(() =>
+        await this.interact(async () =>
             this.rowOf(entry).getByRole("button", { name: STATE_LABELS[to], exact: true }).click(),
         );
     }
 
     async openMoveMenu(entry: Entry): Promise<void> {
-        await this.interact(() => this.actionOf(entry, "Move to").click());
+        await this.interact(async () => this.actionOf(entry, "Move to").click());
     }
 
     async pressEscape(): Promise<void> {
-        await this.interact(() => userEvent.keyboard("{Escape}"));
+        await this.interact(async () => userEvent.keyboard("{Escape}"));
     }
 
     /** Scroll does not bubble, so only a capturing listener hears it from the table's own scroller. */
@@ -187,12 +189,12 @@ export class RogerPageHarness extends WebHarness {
 
     async tab(times = 1): Promise<void> {
         for (let i = 0; i < times; i++) {
-            await this.interact(() => userEvent.tab());
+            await this.interact(async () => userEvent.tab());
         }
     }
 
     async pressEnter(): Promise<void> {
-        await this.interact(() => userEvent.keyboard("{Enter}"));
+        await this.interact(async () => userEvent.keyboard("{Enter}"));
     }
 
     async visibleMenuItems(): Promise<string[]> {
@@ -211,7 +213,7 @@ export class RogerPageHarness extends WebHarness {
     }
 
     async openReEntryForm(entry: Entry): Promise<void> {
-        await this.interact(() => this.actionOf(entry, "Re-enter").click());
+        await this.interact(async () => this.actionOf(entry, "Re-enter").click());
     }
 
     async fillForm(entry: FormEntry): Promise<void> {
@@ -229,18 +231,20 @@ export class RogerPageHarness extends WebHarness {
     }
 
     async submitForm(): Promise<void> {
-        await this.interact(() =>
+        await this.interact(async () =>
             this.view.getByRole("button", { name: /^(Add entry|Save changes|Confirm)$/ }).click(),
         );
     }
 
     async cancelForm(): Promise<void> {
-        await this.interact(() => this.view.getByRole("button", { name: "Cancel" }).click());
+        await this.interact(async () => this.view.getByRole("button", { name: "Cancel" }).click());
     }
 
     async deleteEntry(entry: Entry, { confirmed = true } = {}): Promise<void> {
         const button = this.actionOf(entry, "Delete");
-        await this.interact(() => this.answeringConfirm(confirmed, () => button.click()));
+        await this.interact(async () =>
+            this.answeringConfirm(confirmed, async () => button.click()),
+        );
     }
 
     currentView(): string | undefined {
