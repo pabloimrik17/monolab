@@ -12,8 +12,7 @@ describe("wrap", () => {
         }
         const client = wrap(database, { toError: () => new DomainError() });
 
-        // eslint-disable-next-line @typescript-eslint/require-await -- stands in for an async Drizzle query; it has nothing to await
-        const result = client.select(async () => [{ id: 1 }]);
+        const result = client.select(async () => Promise.resolve([{ id: 1 }]));
 
         expectTypeOf(result).toEqualTypeOf<ResultAsync<{ id: number }[], DomainError>>();
     });
@@ -21,17 +20,15 @@ describe("wrap", () => {
     it("hands each operation only its own slice of the database", () => {
         const client = wrap(database, { toError: (cause) => cause });
 
-        // eslint-disable-next-line @typescript-eslint/require-await -- stands in for an async Drizzle query; it has nothing to await
         client.select(async (tx) => {
             // @ts-expect-error select must not expose insert
             tx.insert;
-            return [];
+            return Promise.resolve([]);
         });
-        // eslint-disable-next-line @typescript-eslint/require-await -- stands in for an async Drizzle query; it has nothing to await
         client.insert(async (tx) => {
             // @ts-expect-error insert must not expose select
             tx.select;
-            return [];
+            return Promise.resolve([]);
         });
     });
 });

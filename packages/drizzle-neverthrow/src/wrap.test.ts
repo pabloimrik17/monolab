@@ -10,14 +10,10 @@ class FakeError extends Error {
 const toError = (cause: unknown) => new FakeError(cause);
 
 const fakeQueries = {
-    // eslint-disable-next-line @typescript-eslint/require-await -- stands in for an async Drizzle query; it has nothing to await
-    select: async () => [{ id: 1 }, { id: 2 }],
-    // eslint-disable-next-line @typescript-eslint/require-await -- stands in for an async Drizzle query; it has nothing to await
-    insert: async () => [{ id: 3 }],
-    // eslint-disable-next-line @typescript-eslint/require-await -- stands in for an async Drizzle query; it has nothing to await
-    update: async () => [{ id: 4 }],
-    // eslint-disable-next-line @typescript-eslint/require-await -- stands in for an async Drizzle query; it has nothing to await
-    delete: async () => [{ id: 5 }],
+    select: async () => Promise.resolve([{ id: 1 }, { id: 2 }]),
+    insert: async () => Promise.resolve([{ id: 3 }]),
+    update: async () => Promise.resolve([{ id: 4 }]),
+    delete: async () => Promise.resolve([{ id: 5 }]),
 };
 type FakeQueries = typeof fakeQueries;
 
@@ -50,10 +46,7 @@ describe("wrap", () => {
     it("maps a rejected query through the error factory", async () => {
         const driverError = new Error("connection refused");
         const failingDatabase = asDatabase({
-            // eslint-disable-next-line @typescript-eslint/require-await -- stands in for an async Drizzle query; it has nothing to await
-            select: async () => {
-                throw driverError;
-            },
+            select: async () => Promise.reject(driverError),
         });
         const client = wrap(failingDatabase, { toError });
 
@@ -78,10 +71,9 @@ describe("wrap", () => {
     it("runs nothing until an operation is called", () => {
         let calls = 0;
         const countingDatabase = asDatabase({
-            // eslint-disable-next-line @typescript-eslint/require-await -- stands in for an async Drizzle query; it has nothing to await
             select: async () => {
                 calls += 1;
-                return [];
+                return Promise.resolve([]);
             },
         });
 
