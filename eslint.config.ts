@@ -1195,6 +1195,8 @@ export default tseslint.config(
             "max-nested-callbacks": "off",
             "unicorn/max-nested-calls": "off",
             "unicorn/no-global-object-property-assignment": "off",
+            // Revisit when it lets an async function return a promise.
+            "unicorn/no-useless-promise-resolve-reject": "off",
             "unicorn/no-top-level-assignment-in-function": "off",
             "unicorn/no-unnecessary-default-arguments": "off",
             "unicorn/no-unused-properties": "off",
