@@ -8,6 +8,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import regexpPlugin from "eslint-plugin-regexp";
 import tsdoc from "eslint-plugin-tsdoc";
 import unicorn from "eslint-plugin-unicorn";
+import { type Config, defineConfig } from "eslint/config";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
@@ -34,11 +35,7 @@ const withTypescriptResolver = (
 // group carries its whole list.
 type Ban = { regex: string; message: string };
 const ban = (regex: string, message: string): Ban => ({ regex, message });
-const importBans = (
-    files: string[],
-    bans: Ban[],
-    ignores: string[] = [],
-): tseslint.ConfigWithExtends => ({
+const importBans = (files: string[], bans: Ban[], ignores: string[] = []): Config => ({
     files,
     ignores,
     rules: { "no-restricted-imports": ["error", { patterns: bans }] },
@@ -539,10 +536,7 @@ const productBans = (product: string) => {
     };
 };
 
-type LayoutBans = (
-    project: LayoutProject,
-    options: CleanArchitectureOptions,
-) => tseslint.ConfigWithExtends[];
+type LayoutBans = (project: LayoutProject, options: CleanArchitectureOptions) => Config[];
 
 const coreBans: LayoutBans = ({ root }, { product }) => [
     layoutGroup(
@@ -790,9 +784,9 @@ const atError = (rules: Partial<Record<string, unknown>> = {}) =>
             const [level, ...options] = [value].flat();
             return [name, level === "off" || level === 0 ? "off" : ["error", ...options]];
         }),
-    ) as tseslint.ConfigWithExtends["rules"];
+    ) as Config["rules"];
 
-export default tseslint.config(
+export default defineConfig(
     {
         ignores: [
             "**/dist/**",
