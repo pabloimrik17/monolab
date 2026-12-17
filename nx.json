@@ -52,6 +52,7 @@
         },
         "lint:eslint": {
             "cache": true,
+            "outputs": ["{projectRoot}/eslint-suppressions.json"],
             "dependsOn": ["^build", "^lint:eslint"],
             "inputs": [
                 "default",
@@ -61,16 +62,17 @@
             ]
         },
         "lint:eslint:fix": {
-            "dependsOn": ["^build", "^lint:eslint:fix"],
+            "cache": false,
+            "dependsOn": [
+                "^build",
+                { "dependencies": true, "target": "lint:eslint:fix", "params": "forward" }
+            ],
             "inputs": [
                 "default",
                 "^production",
                 "{workspaceRoot}/eslint.config.ts",
                 "{workspaceRoot}/tsconfig.eslint.json"
             ]
-        },
-        "lint:eslint:prune": {
-            "dependsOn": ["^build"]
         },
         "lint:fallow": {
             "cache": false
