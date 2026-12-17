@@ -36,13 +36,13 @@ describe("platformServerModule", () => {
             const container = new Container();
             container.bind(PLATFORM.Config).toConstantValue(config);
             container.load(platformServerModule);
-            const db = container.get(PLATFORM.Db);
+            const database = container.get(PLATFORM.Db);
             const before = openSockets();
 
             // Concurrent queries make the pool open one connection each.
             const results = await Promise.all(
                 [1, 2, 3].map(() =>
-                    db.select((pg) => pg.select({ slept: sql`1` }).from(sql`pg_sleep(0.05)`)),
+                    database.select((pg) => pg.select({ slept: sql`1` }).from(sql`pg_sleep(0.05)`)),
                 ),
             );
             expect(results.every((result) => result.isOk())).toBe(true);

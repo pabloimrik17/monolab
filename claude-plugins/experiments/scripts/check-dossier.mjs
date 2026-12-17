@@ -56,13 +56,35 @@ function parseArgs(argv) {
     };
     for (let i = 0; i < argv.length; i++) {
         const a = argv[i];
-        if (a === "--dossier") args.dossier = argv[++i];
-        else if (a === "--scan") args.scan = argv[++i];
-        else if (a === "--cross-project-plan") args.crossPlan = argv[++i];
-        else if (a === "--level") args.level = argv[++i];
-        else if (a === "--mode") args.mode = argv[++i];
-        else if (a === "--cache-dir") args.cacheRoot = argv[++i];
-        else fail(`unknown argument "${a}"`);
+        switch (a) {
+            case "--dossier": {
+                args.dossier = argv[++i];
+                break;
+            }
+            case "--scan": {
+                args.scan = argv[++i];
+                break;
+            }
+            case "--cross-project-plan": {
+                args.crossPlan = argv[++i];
+                break;
+            }
+            case "--level": {
+                args.level = argv[++i];
+                break;
+            }
+            case "--mode": {
+                args.mode = argv[++i];
+                break;
+            }
+            case "--cache-dir": {
+                args.cacheRoot = argv[++i];
+                break;
+            }
+            default: {
+                fail(`unknown argument "${a}"`);
+            }
+        }
     }
     if (!args.dossier) fail("--dossier <dossier.md> is required");
     if (!args.scan && !args.crossPlan) {
@@ -80,8 +102,8 @@ function parseArgs(argv) {
 function readJson(path) {
     try {
         return JSON.parse(readFileSync(path, "utf8"));
-    } catch (err) {
-        fail(`cannot read ${path}: ${err.message}`);
+    } catch (error) {
+        fail(`cannot read ${path}: ${error.message}`);
     }
 }
 
@@ -89,7 +111,8 @@ function buildBumpSet(args) {
     if (args.scan) {
         const scan = readJson(args.scan);
         const byName = new Map();
-        for (const u of scan.updates ?? []) {
+        const updates = scan.updates ?? [];
+        for (const u of updates) {
             if (!byName.has(u.name)) {
                 byName.set(u.name, {
                     name: u.name,
@@ -168,27 +191,27 @@ export function checkDossier({ content, bumpSet, level, mode, cacheRoot }) {
 
     let lastIndex = -1;
     for (const heading of expected) {
-        const idx = titles.indexOf(heading);
-        if (idx === -1) {
+        const index = titles.indexOf(heading);
+        if (index === -1) {
             violations.push({
                 rule: "missing-heading",
                 message: `required H2 "## ${heading}" is missing`,
             });
-        } else if (idx < lastIndex) {
+        } else if (index < lastIndex) {
             violations.push({
                 rule: "heading-order",
                 message: `"## ${heading}" appears out of order`,
             });
         } else {
-            lastIndex = idx;
+            lastIndex = index;
         }
     }
 
-    const priorRunsIdx = titles.indexOf("Prior runs");
-    if (priorRunsIdx !== -1) {
+    const priorRunsIndex = titles.indexOf("Prior runs");
+    if (priorRunsIndex !== -1) {
         const bumpSetHeading = expected.find((h) => h.endsWith("bump set"));
-        const before = titles[priorRunsIdx - 1];
-        const after = titles[priorRunsIdx + 1];
+        const before = titles[priorRunsIndex - 1];
+        const after = titles[priorRunsIndex + 1];
         if (before !== "Skipped or unavailable" || after !== bumpSetHeading) {
             violations.push({
                 rule: "prior-runs-position",
@@ -204,27 +227,27 @@ export function checkDossier({ content, bumpSet, level, mode, cacheRoot }) {
     }
     const changelogs = byTitle.get("Changelogs");
 
-    for (const pkg of bumpSet) {
+    for (const package_ of bumpSet) {
         const blockRe = new RegExp(
-            `^### ${pkg.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\(`,
+            `^### ${package_.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\(`,
             "m",
         );
         if (!changelogs || !blockRe.test(changelogs.body)) {
             violations.push({
                 rule: "missing-chronology-block",
-                package: pkg.name,
-                message: `no "### ${pkg.name} (…)" block under ## Changelogs`,
+                package: package_.name,
+                message: `no "### ${package_.name} (…)" block under ## Changelogs`,
             });
         }
     }
 
-    for (const pkg of bumpSet) {
-        const cacheDir = packageCacheDir(pkg.name, cacheRoot);
+    for (const package_ of bumpSet) {
+        const cacheDir = packageCacheDir(package_.name, cacheRoot);
         const cached = listCachedVersions(cacheDir);
         let span = [];
-        if (pkg.from && pkg.to && pkg.from !== pkg.to) {
+        if (package_.from && package_.to && package_.from !== package_.to) {
             try {
-                span = stableInHalfOpenSpan(cached, pkg.from, pkg.to);
+                span = stableInHalfOpenSpan(cached, package_.from, package_.to);
             } catch {
                 span = [];
             }
@@ -236,14 +259,14 @@ export function checkDossier({ content, bumpSet, level, mode, cacheRoot }) {
             const block =
                 changelogs &&
                 new RegExp(
-                    `### ${pkg.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\([^)]*\\)\\n([\\s\\S]*?)(?=\\n### |$)`,
+                    `### ${package_.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\([^)]*\\)\\n([\\s\\S]*?)(?=\\n### |$)`,
                 ).exec(changelogs.body);
             const hasSentinel = block && block[1].includes(SENTINELS.changelogPkg);
             if (!hasSentinel) {
                 violations.push({
                     rule: "cache-coverage",
-                    package: pkg.name,
-                    message: `changelog cache has neither a verified entry nor a recorded error for ${pkg.name} (${pkg.from} → ${pkg.to}), and the dossier block carries no "${SENTINELS.changelogPkg}" sentinel`,
+                    package: package_.name,
+                    message: `changelog cache has neither a verified entry nor a recorded error for ${package_.name} (${package_.from} → ${package_.to}), and the dossier block carries no "${SENTINELS.changelogPkg}" sentinel`,
                 });
             }
         }
@@ -277,8 +300,8 @@ function main() {
     let content;
     try {
         content = readFileSync(args.dossier, "utf8");
-    } catch (err) {
-        fail(`cannot read ${args.dossier}: ${err.message}`);
+    } catch (error) {
+        fail(`cannot read ${args.dossier}: ${error.message}`);
     }
     const result = checkDossier({
         content,
@@ -287,7 +310,7 @@ function main() {
         mode: args.mode,
         cacheRoot: args.cacheRoot,
     });
-    process.stdout.write(JSON.stringify(result, null, 2) + "\n");
+    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
     process.exit(result.ok ? 0 : 1);
 }
 

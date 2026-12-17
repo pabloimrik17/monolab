@@ -80,7 +80,7 @@ const PRICE_RULE = `must be greater than 0 and at most ${PRICE_MAX}, with at mos
 const COMMISSION_RULE = `must be 0 or more and at most ${COMMISSION_MAX}, with at most ${COMMISSION_DECIMALS} decimals`;
 const DATE_RULE = "must be a calendar date (YYYY-MM-DD)";
 
-const VALUE_RULES: ReadonlyArray<readonly [(values: EntryValues) => boolean, string]> = [
+const VALUE_RULES: readonly (readonly [(values: EntryValues) => boolean, string])[] = [
     [({ entryPrice }) => breaks(entryPrice, isPrice), `Entry price ${PRICE_RULE}`],
     [({ exitPrice }) => breaks(exitPrice, isPrice), `Exit price ${PRICE_RULE}`],
     [

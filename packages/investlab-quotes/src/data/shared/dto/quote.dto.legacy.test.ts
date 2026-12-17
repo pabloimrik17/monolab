@@ -78,7 +78,7 @@ describe("quote.dto", () => {
             expect(result.success).toBe(true);
         });
 
-        it.each(["AAPL;DROP", "BAD SYMBOL", "../etc", "A".repeat(16), "caf\u00e9"])(
+        it.each(["AAPL;DROP", "BAD SYMBOL", "../etc", "A".repeat(16), "caf\u{E9}"])(
             "rejects the malformed symbol %j",
             (symbol) => {
                 const result = quoteListQueryDtoSchema.safeParse({ symbols: `AAPL,${symbol}` });

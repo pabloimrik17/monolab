@@ -6,7 +6,9 @@ describe("useDidMount", () => {
     it("should call callback on mount", async () => {
         const callback = vi.fn();
 
-        await renderHook(() => useDidMount(callback));
+        await renderHook(() => {
+            useDidMount(callback);
+        });
 
         // Wait for async execution
         await vi.waitFor(
@@ -20,7 +22,9 @@ describe("useDidMount", () => {
     it("should not call callback on re-render", async () => {
         const callback = vi.fn();
 
-        const { rerender } = await renderHook(() => useDidMount(callback));
+        const { rerender } = await renderHook(() => {
+            useDidMount(callback);
+        });
 
         await vi.waitFor(
             () => {
@@ -40,7 +44,9 @@ describe("useDidMount", () => {
     it("should handle async callback", async () => {
         const callback = vi.fn().mockResolvedValue(undefined);
 
-        await renderHook(() => useDidMount(callback));
+        await renderHook(() => {
+            useDidMount(callback);
+        });
 
         await vi.waitFor(
             () => {
@@ -55,7 +61,9 @@ describe("useDidMount", () => {
         const error = new Error("Test error");
         const callback = vi.fn().mockRejectedValue(error);
 
-        await renderHook(() => useDidMount(callback));
+        await renderHook(() => {
+            useDidMount(callback);
+        });
 
         await vi.waitFor(
             () => {

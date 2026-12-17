@@ -51,18 +51,24 @@ export const EntryRow: FC<EntryRowProps> = ({
                 <div className="roger-actions">
                     <button
                         type="button"
-                        onClick={() => onEdit(entry)}
+                        onClick={() => {
+                            onEdit(entry);
+                        }}
                     >
                         Edit
                     </button>
                     <TransitionMenu
                         transitions={row.transitions}
-                        onChoose={(to) => onTransition(entry, to)}
+                        onChoose={(to) => {
+                            onTransition(entry, to);
+                        }}
                     />
                     {row.canReEnter ? (
                         <button
                             type="button"
-                            onClick={() => onReEnter(entry)}
+                            onClick={() => {
+                                onReEnter(entry);
+                            }}
                         >
                             Re-enter
                         </button>

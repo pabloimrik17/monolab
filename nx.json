@@ -52,13 +52,27 @@
         },
         "lint:eslint": {
             "cache": true,
+            "outputs": ["{projectRoot}/eslint-suppressions.json"],
             "dependsOn": ["^build", "^lint:eslint"],
-            "inputs": ["default", "{workspaceRoot}/eslint.config.ts"],
-            "outputs": ["{projectRoot}/.eslintcache"]
+            "inputs": [
+                "default",
+                "^production",
+                "{workspaceRoot}/eslint.config.ts",
+                "{workspaceRoot}/tsconfig.eslint.json"
+            ]
         },
         "lint:eslint:fix": {
-            "dependsOn": ["^build", "^lint:eslint:fix"],
-            "inputs": ["default", "{workspaceRoot}/eslint.config.ts"]
+            "cache": false,
+            "dependsOn": [
+                "^build",
+                { "dependencies": true, "target": "lint:eslint:fix", "params": "forward" }
+            ],
+            "inputs": [
+                "default",
+                "^production",
+                "{workspaceRoot}/eslint.config.ts",
+                "{workspaceRoot}/tsconfig.eslint.json"
+            ]
         },
         "lint:fallow": {
             "cache": false

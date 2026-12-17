@@ -44,10 +44,10 @@ export interface HttpInterceptors {
      * ]
      * ```
      */
-    readonly request?: Array<{
+    readonly request?: {
         readonly onFulfilled: RequestOnFulfilled;
         readonly onRejected?: RequestOnRejected;
-    }>;
+    }[];
 
     /**
      * Response interceptors to register on client creation.
@@ -72,10 +72,10 @@ export interface HttpInterceptors {
      * ]
      * ```
      */
-    readonly response?: Array<{
+    readonly response?: {
         readonly onFulfilled: ResponseOnFulfilled;
         readonly onRejected?: ResponseOnRejected;
-    }>;
+    }[];
 }
 
 /**

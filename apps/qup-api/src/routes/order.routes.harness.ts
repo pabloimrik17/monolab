@@ -51,15 +51,15 @@ export class OrderRouteHarness extends ApiHarness {
         return this.fake<CancelOrderUseCase>(TOKENS.CancelOrderUseCase, errAsync(error));
     }
 
-    createOrder(body: unknown) {
+    async createOrder(body: unknown) {
         return this.reply<OrderDto>(this.json("/orders", "POST", body));
     }
 
-    updateStatus(id: string, body: unknown) {
+    async updateStatus(id: string, body: unknown) {
         return this.reply<{ ok: boolean }>(this.adminJson(`/orders/${id}/status`, "PATCH", body));
     }
 
-    cancelOrder(id: string) {
+    async cancelOrder(id: string) {
         return this.reply<{ ok: boolean }>(this.admin(`/orders/${id}`, { method: "DELETE" }));
     }
 }

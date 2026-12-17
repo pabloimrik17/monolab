@@ -101,9 +101,11 @@ function boundaryGuard<T>(port: string, onBreach: (error: Error) => void): T {
 }
 
 /** Sets `vars` and returns what puts the previous values back. */
-function setEnv(vars: Readonly<Record<string, string>>): () => void {
-    const previous = Object.fromEntries(Object.keys(vars).map((key) => [key, process.env[key]]));
-    Object.assign(process.env, vars);
+function setEnv(variables: Readonly<Record<string, string>>): () => void {
+    const previous = Object.fromEntries(
+        Object.keys(variables).map((key) => [key, process.env[key]]),
+    );
+    Object.assign(process.env, variables);
     return () => {
         for (const [key, value] of Object.entries(previous)) {
             if (value === undefined) {
@@ -117,11 +119,11 @@ function setEnv(vars: Readonly<Record<string, string>>): () => void {
 
 type Fetch = Parameters<typeof serve>[0]["fetch"];
 
-function listen(fetch: Fetch): Promise<{ server: ServerType; url: string }> {
+async function listen(fetch: Fetch): Promise<{ server: ServerType; url: string }> {
     return new Promise((resolve) => {
-        const server = serve({ fetch, hostname: "127.0.0.1", port: 0 }, ({ port }) =>
-            resolve({ server, url: `http://127.0.0.1:${port}` }),
-        );
+        const server = serve({ fetch, hostname: "127.0.0.1", port: 0 }, ({ port }) => {
+            resolve({ server, url: `http://127.0.0.1:${port}` });
+        });
     });
 }
 
@@ -231,7 +233,7 @@ export class ApiHarness implements AsyncDisposable {
         this.release = release;
     }
 
-    static launch<H extends ApiHarness>(this: new (started: Started) => H): Promise<H> {
+    static async launch<H extends ApiHarness>(this: new (started: Started) => H): Promise<H> {
         return start(this, { databaseUrl: GUARDED_DATABASE_URL, guarded: true });
     }
 
@@ -248,13 +250,15 @@ export class ApiHarness implements AsyncDisposable {
             this.server.closeAllConnections();
         }
         await new Promise<void>((resolve, reject) => {
-            this.server.close((error) => (error ? reject(error) : resolve()));
+            this.server.close((error) => {
+                error ? reject(error) : resolve();
+            });
         });
         await this.release();
         this.errorLog?.restore();
     }
 
-    [Symbol.asyncDispose](): Promise<void> {
+    async [Symbol.asyncDispose](): Promise<void> {
         return this.close();
     }
 
@@ -262,15 +266,15 @@ export class ApiHarness implements AsyncDisposable {
         return this.listRoutes();
     }
 
-    get(path: string): Promise<Response> {
+    async get(path: string): Promise<Response> {
         return this.send(path, {});
     }
 
-    anonymous(path: string, options: RequestOptions = {}): Promise<Response> {
+    async anonymous(path: string, options: RequestOptions = {}): Promise<Response> {
         return this.send(path, options);
     }
 
-    withAdminPin(path: string, pin: string, options: RequestOptions = {}): Promise<Response> {
+    async withAdminPin(path: string, pin: string, options: RequestOptions = {}): Promise<Response> {
         return this.send(path, { ...options, headers: { "X-Admin-Pin": pin, ...options.headers } });
     }
 
@@ -315,15 +319,15 @@ export class ApiHarness implements AsyncDisposable {
         this.bus.emit(event, payload);
     }
 
-    protected request(path: string, options: RequestOptions = {}): Promise<Response> {
+    protected async request(path: string, options: RequestOptions = {}): Promise<Response> {
         return this.send(path, options);
     }
 
-    protected admin(path: string, options: RequestOptions = {}): Promise<Response> {
+    protected async admin(path: string, options: RequestOptions = {}): Promise<Response> {
         return this.withAdminPin(path, ADMIN_PIN, options);
     }
 
-    protected json(path: string, method: string, body: unknown): Promise<Response> {
+    protected async json(path: string, method: string, body: unknown): Promise<Response> {
         return this.request(path, {
             method,
             headers: { "Content-Type": "application/json" },
@@ -331,7 +335,7 @@ export class ApiHarness implements AsyncDisposable {
         });
     }
 
-    protected adminJson(path: string, method: string, body: unknown): Promise<Response> {
+    protected async adminJson(path: string, method: string, body: unknown): Promise<Response> {
         return this.admin(path, {
             method,
             headers: { "Content-Type": "application/json" },
@@ -353,7 +357,9 @@ export class ApiHarness implements AsyncDisposable {
         if (res.status !== 200 || !res.body) {
             throw new Error(`event stream answered ${res.status}`);
         }
-        const events = new EventStream(res.body.getReader(), () => controller.abort());
+        const events = new EventStream(res.body.getReader(), () => {
+            controller.abort();
+        });
         await events.ready();
         return events;
     }

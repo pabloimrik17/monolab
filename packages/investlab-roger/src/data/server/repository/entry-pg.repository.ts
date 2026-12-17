@@ -5,7 +5,6 @@ import { rogerEntries } from "#data/server/infra/db/entry.table.ts";
 import { entryToDomain, entryToRow } from "#data/server/mapper/entry-pg.mapper.ts";
 import { EntryConflictError } from "#domain/error/entry.error.ts";
 import { InstrumentNotFoundError } from "@m0n0lab/investlab-catalog";
-import { type PersistenceError } from "@m0n0lab/investlab-core";
 import {
     FOREIGN_KEY_VIOLATION,
     PLATFORM,
@@ -14,6 +13,7 @@ import {
 } from "@m0n0lab/investlab-platform/server";
 import type { Entry } from "#domain/model/entry.model.ts";
 import type { EntryRepository } from "#domain/repository/entry.repository.ts";
+import type { PersistenceError } from "@m0n0lab/investlab-core";
 
 @injectable()
 export class EntryPgRepository implements EntryRepository {

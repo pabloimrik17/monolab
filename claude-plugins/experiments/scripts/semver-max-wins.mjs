@@ -38,8 +38,8 @@ function main() {
     let scans;
     try {
         scans = JSON.parse(readFileSync(inputPath, "utf8"));
-    } catch (err) {
-        fail(`cannot read ${inputPath}: ${err.message}`);
+    } catch (error) {
+        fail(`cannot read ${inputPath}: ${error.message}`);
     }
 
     const byName = new Map();
@@ -56,14 +56,14 @@ function main() {
         }
     }
 
-    const packages = [...byName.entries()]
+    const packages = [...byName]
         .map(([name, occurrences]) => {
             const { effectiveTarget, mostCommonCurrent } = maxWins(occurrences);
             return { name, effectiveTarget, mostCommonCurrent, occurrences };
         })
         .sort((a, b) => a.name.localeCompare(b.name));
 
-    process.stdout.write(JSON.stringify({ packages }, null, 2) + "\n");
+    process.stdout.write(`${JSON.stringify({ packages }, null, 2)}\n`);
 }
 
 main();

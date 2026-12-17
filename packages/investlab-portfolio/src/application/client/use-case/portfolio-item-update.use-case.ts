@@ -5,7 +5,7 @@ import {
     PortfolioItemConflictError,
     PortfolioItemNotFoundError,
 } from "#domain/error/portfolio-item.error.ts";
-import { type PortfolioRemoteError } from "#domain/error/portfolio-remote.error.ts";
+import type { PortfolioRemoteError } from "#domain/error/portfolio-remote.error.ts";
 import type { PortfolioItem } from "#domain/model/portfolio-item.model.ts";
 import type { PortfolioItemRepository } from "#domain/repository/portfolio-item.repository.ts";
 
@@ -38,11 +38,9 @@ export class PortfolioItemUpdateUseCase {
             }
 
             const updateResult = item.update(props);
-            if (updateResult.isErr()) {
-                return errAsync(updateResult.error);
-            }
-
-            return this.portfolioItemRepo.update(item, expectedUpdatedAt);
+            return updateResult.isErr()
+                ? errAsync(updateResult.error)
+                : this.portfolioItemRepo.update(item, expectedUpdatedAt);
         });
     }
 }

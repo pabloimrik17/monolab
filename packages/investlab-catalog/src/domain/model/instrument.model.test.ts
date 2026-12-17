@@ -40,12 +40,14 @@ describe("Instrument", () => {
                 quotable: false,
             });
             expect(result.isOk()).toBe(true);
-            if (result.isOk()) {
-                expect(result.value.exchange).toBe("NASDAQ");
-                expect(result.value.sector).toBe(Sector.Technology);
-                expect(result.value.replicates).toBe("S&P 500");
-                expect(result.value.quotable).toBe(false);
+            if (!result.isOk()) {
+                return;
             }
+
+            expect(result.value.exchange).toBe("NASDAQ");
+            expect(result.value.sector).toBe(Sector.Technology);
+            expect(result.value.replicates).toBe("S&P 500");
+            expect(result.value.quotable).toBe(false);
         });
 
         it("normalizes symbol to trimmed uppercase", () => {
@@ -109,11 +111,13 @@ describe("Instrument", () => {
                 replicates: "S&P 500",
             });
             expect(result.isOk()).toBe(true);
-            if (result.isOk()) {
-                expect(result.value.exchange).toBeUndefined();
-                expect(result.value.sector).toBeUndefined();
-                expect(result.value.replicates).toBe("S&P 500");
+            if (!result.isOk()) {
+                return;
             }
+
+            expect(result.value.exchange).toBeUndefined();
+            expect(result.value.sector).toBeUndefined();
+            expect(result.value.replicates).toBe("S&P 500");
         });
     });
 
@@ -141,14 +145,16 @@ describe("Instrument", () => {
                 assetClass: AssetClass.Crypto,
             });
             expect(result.isOk()).toBe(true);
-            if (result.isOk()) {
-                result.value.update({
-                    type: InstrumentType.Stock,
-                    assetClass: AssetClass.Equity,
-                });
-                expect(result.value.type).toBe(InstrumentType.Stock);
-                expect(result.value.assetClass).toBe(AssetClass.Equity);
+            if (!result.isOk()) {
+                return;
             }
+
+            result.value.update({
+                type: InstrumentType.Stock,
+                assetClass: AssetClass.Equity,
+            });
+            expect(result.value.type).toBe(InstrumentType.Stock);
+            expect(result.value.assetClass).toBe(AssetClass.Equity);
         });
 
         it("updates optional fields", () => {
@@ -159,16 +165,18 @@ describe("Instrument", () => {
                 assetClass: AssetClass.Equity,
             });
             expect(result.isOk()).toBe(true);
-            if (result.isOk()) {
-                result.value.update({
-                    exchange: "NASDAQ",
-                    sector: Sector.Technology,
-                    quotable: false,
-                });
-                expect(result.value.exchange).toBe("NASDAQ");
-                expect(result.value.sector).toBe(Sector.Technology);
-                expect(result.value.quotable).toBe(false);
+            if (!result.isOk()) {
+                return;
             }
+
+            result.value.update({
+                exchange: "NASDAQ",
+                sector: Sector.Technology,
+                quotable: false,
+            });
+            expect(result.value.exchange).toBe("NASDAQ");
+            expect(result.value.sector).toBe(Sector.Technology);
+            expect(result.value.quotable).toBe(false);
         });
 
         it("returns ValidationError for empty name update", () => {
@@ -242,12 +250,14 @@ describe("Instrument", () => {
                 quotable: true,
             });
             expect(result.isOk()).toBe(true);
-            if (result.isOk()) {
-                result.value.update({ quotable: false });
-                expect(result.value.name).toBe("Apple");
-                expect(result.value.type).toBe(InstrumentType.Stock);
-                expect(result.value.quotable).toBe(false);
+            if (!result.isOk()) {
+                return;
             }
+
+            result.value.update({ quotable: false });
+            expect(result.value.name).toBe("Apple");
+            expect(result.value.type).toBe(InstrumentType.Stock);
+            expect(result.value.quotable).toBe(false);
         });
     });
 

@@ -2,24 +2,23 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { describe, test } from "vitest";
 import { buildKnowledgeIndex, parseRangeHeading } from "./build-knowledge-index.mjs";
 import { copyRunKnowledge } from "./copy-run-knowledge.mjs";
 import { verifyPreimage } from "./lib/knowledge.mjs";
 
-const HERE = dirname(fileURLToPath(import.meta.url));
+const HERE = import.meta.dirname;
 const FIXTURES = join(HERE, "fixtures", "knowledge");
 const SCRIPT = join(HERE, "build-knowledge-index.mjs");
 
 function cloneFixture(name) {
-    const dest = join(mkdtempSync(join(tmpdir(), "index-run-")), name);
-    cpSync(join(FIXTURES, name), dest, { recursive: true });
-    return dest;
+    const destination = join(mkdtempSync(join(tmpdir(), "index-run-")), name);
+    cpSync(join(FIXTURES, name), destination, { recursive: true });
+    return destination;
 }
 
-function tempRoot() {
+function temporaryRoot() {
     return join(mkdtempSync(join(tmpdir(), "index-vault-")), "vault");
 }
 
@@ -116,7 +115,7 @@ function seedBothFixtures(root) {
 
 describe("build-knowledge-index", () => {
     test("buildKnowledgeIndex matches the golden index built from both fixtures", () => {
-        const root = tempRoot();
+        const root = temporaryRoot();
         seedBothFixtures(root);
         const index = buildKnowledgeIndex(root);
         const golden = JSON.parse(readFileSync(join(FIXTURES, "golden-index.json"), "utf8"));
@@ -130,21 +129,21 @@ describe("build-knowledge-index", () => {
     });
 
     test("buildKnowledgeIndex resolves the root itself via resolveKnowledgeRoot when called with none", () => {
-        const root = tempRoot();
+        const root = temporaryRoot();
         seedBothFixtures(root);
-        const prevEnv = process.env.KNOWLEDGE_ROOT;
+        const previousEnv = process.env.KNOWLEDGE_ROOT;
         process.env.KNOWLEDGE_ROOT = root;
         try {
             const index = buildKnowledgeIndex();
             assert.equal(index.root, root);
         } finally {
-            if (prevEnv === undefined) delete process.env.KNOWLEDGE_ROOT;
-            else process.env.KNOWLEDGE_ROOT = prevEnv;
+            if (previousEnv === undefined) delete process.env.KNOWLEDGE_ROOT;
+            else process.env.KNOWLEDGE_ROOT = previousEnv;
         }
     });
 
     test("the index survives deletion: a rebuild restores it from notes and hubs alone", () => {
-        const root = tempRoot();
+        const root = temporaryRoot();
         seedBothFixtures(root);
         const before = buildKnowledgeIndex(root);
         rmSync(join(root, "index.json"));
@@ -186,7 +185,7 @@ describe("build-knowledge-index", () => {
         ["earlier", "2026-07-01T00:00:00Z", false],
         ["equally dated", "2026-07-18T15:11:03Z", false],
     ])("supersededBy: %s covering run respects chronology", (_timing, createdAt, supersedes) => {
-        const root = tempRoot();
+        const root = temporaryRoot();
         seedBothFixtures(root);
 
         const runDir = cloneFixture("commander-deep-minor-minor-1784387463");
@@ -230,7 +229,7 @@ describe("build-knowledge-index", () => {
     });
 
     test("a draft-status run note is recorded as draft in the index", () => {
-        const root = tempRoot();
+        const root = temporaryRoot();
         seedBothFixtures(root);
         const notePath = join(root, "runs", "dryrun-alpha-minor-1783854242.md");
         writeFileSync(

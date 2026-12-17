@@ -2,12 +2,11 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { parseArgs, resolveRange, runFetch, UsageError } from "./fetch-changelog.mjs";
 
-const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "fetch-changelog.mjs");
+const SCRIPT = join(import.meta.dirname, "fetch-changelog.mjs");
 
 const sha = (s) => createHash("sha256").update(s).digest("hex");
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
@@ -85,10 +84,10 @@ describe("fetch-changelog", () => {
         expect(readFileSync(join(dir, "_source", "CHANGELOG.md.sha256"), "utf8").trim()).toBe(
             sha(changelog),
         );
-        const pkgMeta = readJson(join(dir, "_meta.json"));
-        expect(pkgMeta.repository).toBe("o/r");
-        expect(pkgMeta.changelogSource).toBe("raw_changelog");
-        expect(pkgMeta.changelogFiles).toContain("CHANGELOG.md");
+        const packageMeta = readJson(join(dir, "_meta.json"));
+        expect(packageMeta.repository).toBe("o/r");
+        expect(packageMeta.changelogSource).toBe("raw_changelog");
+        expect(packageMeta.changelogFiles).toContain("CHANGELOG.md");
 
         const second = makeHttp(routes);
         const rerun = await runFetch(["demo", "1.0.0..1.1.0", "--cache-dir", root], {
@@ -131,9 +130,9 @@ describe("fetch-changelog", () => {
                 source: "github_releases",
             }),
         ]);
-        const rawIdx = calls.indexOf("https://raw.githubusercontent.com/o/r/main/CHANGELOG.md");
-        expect(rawIdx).toBeGreaterThanOrEqual(0);
-        expect(rawIdx).toBeLessThan(calls.indexOf(releaseUrl));
+        const rawIndex = calls.indexOf("https://raw.githubusercontent.com/o/r/main/CHANGELOG.md");
+        expect(rawIndex).toBeGreaterThanOrEqual(0);
+        expect(rawIndex).toBeLessThan(calls.indexOf(releaseUrl));
 
         const dir = join(root, "demo");
         expect(readFileSync(join(dir, "2.0.0.md"), "utf8")).toBe("release notes for 2.0.0");
@@ -253,8 +252,8 @@ describe("fetch-changelog", () => {
     test("engine pnpm (--engine): npm-registry enumeration, pnpm/pnpm repo, missing release → no_changelog_source", async () => {
         const root = mkdtempSync(join(tmpdir(), "fetchlog-pnpm-"));
         const npmViewCalls = [];
-        const npmViewFake = (pkg, fields) => {
-            npmViewCalls.push([pkg, fields]);
+        const npmViewFake = (package_, fields) => {
+            npmViewCalls.push([package_, fields]);
             return ["9.4.0", "9.5.0"];
         };
         const { http, calls } = makeHttp([]);
@@ -286,8 +285,8 @@ describe("fetch-changelog", () => {
             execFileSync(process.execPath, [SCRIPT, "only-one-arg"], {
                 encoding: "utf8",
             });
-        } catch (err) {
-            spawnErr = err;
+        } catch (error) {
+            spawnErr = error;
         }
         expect(spawnErr).not.toBeNull();
         expect(spawnErr.status).toBe(2);
@@ -297,20 +296,20 @@ describe("fetch-changelog", () => {
 
         const root = mkdtempSync(join(tmpdir(), "fetchlog-usage-"));
         const { http } = makeHttp([]);
-        const deps = { http, npmView: demoNpmView, useGh: false };
-        await expect(runFetch(["demo", "2.0.0..1.0.0", "--cache-dir", root], deps)).rejects.toThrow(
-            UsageError,
-        );
-        await expect(runFetch(["demo", "3.3.3", "--cache-dir", root], deps)).rejects.toThrow(
-            /version 3\.3\.3 not found/,
-        );
+        const dependencies = { http, npmView: demoNpmView, useGh: false };
+        await expect(
+            runFetch(["demo", "2.0.0..1.0.0", "--cache-dir", root], dependencies),
+        ).rejects.toThrow(UsageError);
+        await expect(
+            runFetch(["demo", "3.3.3", "--cache-dir", root], dependencies),
+        ).rejects.toThrow(/version 3\.3\.3 not found/);
 
         // a regular file in the path makes the cache root unwritable
         writeFileSync(join(root, "blocker"), "");
         const err = await runFetch(
             ["demo", "2.0.0", "--cache-dir", join(root, "blocker", "nested")],
-            deps,
-        ).catch((e) => e);
+            dependencies,
+        ).catch((error) => error);
         expect(err).toBeInstanceOf(Error);
         expect(err).not.toBeInstanceOf(UsageError);
     });

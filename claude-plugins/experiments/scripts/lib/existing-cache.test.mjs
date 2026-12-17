@@ -38,11 +38,13 @@ describe("existing-cache", () => {
                 for (const version of listCachedVersions(dir).slice(0, 5)) {
                     const vMeta = readVersionMeta(dir, version);
                     assert.ok(vMeta.status === "verified" || vMeta.status === "failed");
-                    if (vMeta.status === "verified") {
-                        assert.ok(readVersionBody(dir, version) !== null);
-                        assert.ok(versionCovered(dir, version));
-                        verifiedSeen++;
+                    if (vMeta.status !== "verified") {
+                        continue;
                     }
+
+                    assert.ok(readVersionBody(dir, version) !== null);
+                    assert.ok(versionCovered(dir, version));
+                    verifiedSeen++;
                 }
             }
             assert.ok(verifiedSeen > 0, "expected at least one verified entry");

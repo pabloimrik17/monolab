@@ -22,6 +22,7 @@ export default {
         ".markdownlint.jsonc",
         "reports",
         "tsconfig.json",
+        "eslint-suppressions.json",
     ],
     sortImports: {
         internalPattern: ["@m0n0lab/"],

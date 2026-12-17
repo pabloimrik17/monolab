@@ -6,8 +6,6 @@ interface StateBadgeProps {
     state: RogerState;
 }
 
-export const StateBadge: FC<StateBadgeProps> = ({ state }) => {
-    return (
-        <span className={`badge roger-badge-${STATE_FAMILIES[state]}`}>{STATE_LABELS[state]}</span>
-    );
-};
+export const StateBadge: FC<StateBadgeProps> = ({ state }) => (
+    <span className={`badge roger-badge-${STATE_FAMILIES[state]}`}>{STATE_LABELS[state]}</span>
+);

@@ -82,9 +82,7 @@ export function parseRangeHeading(line) {
     const separatorWidth = useAscii ? 2 : 1;
     const from = heading.slice(0, separatorIndex).trim();
     const to = heading.slice(separatorIndex + separatorWidth).trim();
-    if (!from || !to) return null;
-
-    return { from, to };
+    return from && to ? { from, to } : null;
 }
 
 function extractSections(body) {
@@ -166,10 +164,12 @@ function computeSupersededBy(hub) {
                 !(new Date(newer.createdAt) > new Date(older.createdAt))
             )
                 continue;
-            if (bestRunId === null || new Date(newer.createdAt) > new Date(bestCreatedAt)) {
-                bestRunId = newer.runId;
-                bestCreatedAt = newer.createdAt;
+            if (!(bestRunId === null || new Date(newer.createdAt) > new Date(bestCreatedAt))) {
+                continue;
             }
+
+            bestRunId = newer.runId;
+            bestCreatedAt = newer.createdAt;
         }
         older.supersededBy = bestRunId;
     }
@@ -236,9 +236,9 @@ const invokedDirectly =
 if (invokedDirectly) {
     try {
         main();
-    } catch (err) {
+    } catch (error) {
         // Configuration errors return one line, never a stack trace.
-        process.stderr.write(`Error: ${err?.message ?? err}\n`);
+        process.stderr.write(`Error: ${error?.message ?? error}\n`);
         process.exit(2);
     }
 }

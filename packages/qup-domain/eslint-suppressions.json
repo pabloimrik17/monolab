@@ -1,0 +1,326 @@
+{
+  "src/entities/menu-item.test.ts": {
+    "unicorn/prefer-early-return": {
+      "count": 3
+    },
+    "unicorn/prefer-string-repeat": {
+      "count": 2
+    }
+  },
+  "src/entities/menu-item.ts": {
+    "eqeqeq": {
+      "count": 2
+    },
+    "no-eq-null": {
+      "count": 2
+    },
+    "unicorn/consistent-class-member-order": {
+      "count": 1
+    }
+  },
+  "src/entities/order.test.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 1
+    },
+    "unicorn/no-unnecessary-parameters": {
+      "count": 1
+    },
+    "unicorn/prefer-early-return": {
+      "count": 4
+    },
+    "unicorn/prefer-string-repeat": {
+      "count": 1
+    }
+  },
+  "src/entities/order.ts": {
+    "eqeqeq": {
+      "count": 2
+    },
+    "no-eq-null": {
+      "count": 2
+    },
+    "unicorn/consistent-class-member-order": {
+      "count": 1
+    }
+  },
+  "src/entities/session.test.ts": {
+    "unicorn/prefer-early-return": {
+      "count": 3
+    },
+    "unicorn/prefer-string-repeat": {
+      "count": 1
+    }
+  },
+  "src/entities/session.ts": {
+    "eqeqeq": {
+      "count": 1
+    },
+    "no-eq-null": {
+      "count": 1
+    },
+    "unicorn/consistent-class-member-order": {
+      "count": 1
+    }
+  },
+  "src/errors.ts": {
+    "max-classes-per-file": {
+      "count": 1
+    }
+  },
+  "src/ports/event-bus.ts": {
+    "@typescript-eslint/no-unnecessary-type-parameters": {
+      "count": 2
+    }
+  },
+  "src/use-cases/cancel-order.use-case.legacy.test.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 3
+    },
+    "@typescript-eslint/strict-void-return": {
+      "count": 1
+    },
+    "unicorn/no-await-expression-member": {
+      "count": 2
+    },
+    "unicorn/no-return-array-push": {
+      "count": 1
+    }
+  },
+  "src/use-cases/cancel-order.use-case.ts": {
+    "array-callback-return": {
+      "count": 1
+    },
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/use-cases/close-session.use-case.legacy.test.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 3
+    },
+    "@typescript-eslint/strict-void-return": {
+      "count": 1
+    },
+    "unicorn/no-await-expression-member": {
+      "count": 2
+    },
+    "unicorn/no-return-array-push": {
+      "count": 1
+    }
+  },
+  "src/use-cases/close-session.use-case.ts": {
+    "array-callback-return": {
+      "count": 1
+    },
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/use-cases/create-menu-item.use-case.legacy.test.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 1
+    },
+    "unicorn/no-await-expression-member": {
+      "count": 2
+    }
+  },
+  "src/use-cases/create-menu-item.use-case.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/use-cases/create-order.use-case.legacy.test.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 4
+    },
+    "@typescript-eslint/strict-void-return": {
+      "count": 1
+    },
+    "unicorn/no-await-expression-member": {
+      "count": 6
+    },
+    "unicorn/no-return-array-push": {
+      "count": 1
+    }
+  },
+  "src/use-cases/create-order.use-case.ts": {
+    "eqeqeq": {
+      "count": 2
+    },
+    "id-length": {
+      "count": 1
+    },
+    "no-eq-null": {
+      "count": 2
+    },
+    "unicorn/name-replacements": {
+      "count": 3
+    }
+  },
+  "src/use-cases/create-session.use-case.legacy.test.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 2
+    },
+    "@typescript-eslint/strict-void-return": {
+      "count": 1
+    },
+    "unicorn/no-await-expression-member": {
+      "count": 2
+    },
+    "unicorn/no-return-array-push": {
+      "count": 1
+    }
+  },
+  "src/use-cases/create-session.use-case.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/use-cases/delete-menu-item.use-case.legacy.test.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 2
+    },
+    "unicorn/no-await-expression-member": {
+      "count": 1
+    }
+  },
+  "src/use-cases/delete-menu-item.use-case.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/use-cases/get-active-sessions.use-case.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/use-cases/get-menu.use-case.legacy.test.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 2
+    },
+    "unicorn/no-await-expression-member": {
+      "count": 2
+    },
+    "unicorn/no-non-function-verb-prefix": {
+      "count": 1
+    }
+  },
+  "src/use-cases/get-menu.use-case.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/use-cases/get-public-order-board.use-case.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 2
+    },
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 6
+    },
+    "unicorn/name-replacements": {
+      "count": 1
+    },
+    "unicorn/no-non-function-verb-prefix": {
+      "count": 1
+    }
+  },
+  "src/use-cases/get-session-by-code.use-case.legacy.test.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 1
+    },
+    "unicorn/no-await-expression-member": {
+      "count": 4
+    },
+    "unicorn/no-non-function-verb-prefix": {
+      "count": 1
+    }
+  },
+  "src/use-cases/get-session-by-code.use-case.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/use-cases/get-session-by-id.use-case.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/use-cases/get-session-orders.use-case.legacy.test.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 1
+    },
+    "unicorn/no-await-expression-member": {
+      "count": 1
+    },
+    "unicorn/no-non-function-verb-prefix": {
+      "count": 1
+    }
+  },
+  "src/use-cases/get-session-orders.use-case.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/use-cases/update-menu-item.use-case.legacy.test.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 2
+    },
+    "unicorn/no-await-expression-member": {
+      "count": 2
+    }
+  },
+  "src/use-cases/update-menu-item.use-case.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/use-cases/update-order-status.use-case.legacy.test.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 3
+    },
+    "@typescript-eslint/strict-void-return": {
+      "count": 1
+    },
+    "unicorn/no-await-expression-member": {
+      "count": 2
+    },
+    "unicorn/no-return-array-push": {
+      "count": 1
+    }
+  },
+  "src/use-cases/update-order-status.use-case.ts": {
+    "array-callback-return": {
+      "count": 1
+    },
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/value-objects/order-item.ts": {
+    "eqeqeq": {
+      "count": 1
+    },
+    "no-eq-null": {
+      "count": 1
+    },
+    "unicorn/consistent-class-member-order": {
+      "count": 1
+    }
+  },
+  "src/value-objects/order-status.ts": {
+    "unicorn/class-reference-in-static-methods": {
+      "count": 4
+    },
+    "unicorn/consistent-class-member-order": {
+      "count": 1
+    }
+  },
+  "src/value-objects/session-code.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "unicorn/consistent-class-member-order": {
+      "count": 1
+    }
+  }
+}

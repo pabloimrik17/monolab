@@ -118,7 +118,7 @@ describe("client", () => {
 
             const client = {} as HttpClient;
 
-            const getUserById = (id: number) => client.get<User>(`/users/${id}`);
+            const getUserById = async (id: number) => client.get<User>(`/users/${id}`);
 
             const result = getUserById(1);
             expectTypeOf(result).toEqualTypeOf<Promise<HttpResponse<User>>>();

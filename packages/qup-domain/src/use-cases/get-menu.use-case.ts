@@ -12,9 +12,8 @@ export class GetMenuUseCase {
     ) {}
 
     execute(options?: { availableOnly?: boolean }): ResultAsync<MenuItem[], PersistenceError> {
-        if (options?.availableOnly) {
-            return this.menuItemRepo.findAllAvailable();
-        }
-        return this.menuItemRepo.findAll();
+        return options?.availableOnly
+            ? this.menuItemRepo.findAllAvailable()
+            : this.menuItemRepo.findAll();
     }
 }

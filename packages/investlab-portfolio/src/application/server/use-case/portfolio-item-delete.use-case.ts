@@ -15,12 +15,12 @@ export class PortfolioItemDeleteUseCase {
     ) {}
 
     execute(id: string): ResultAsync<void, PortfolioItemDeleteError> {
-        return this.portfolioItemRepo.findById(id).andThen((item) => {
-            if (!item) {
-                return errAsync(new PortfolioItemNotFoundError(id));
-            }
-
-            return this.portfolioItemRepo.delete(id);
-        });
+        return this.portfolioItemRepo
+            .findById(id)
+            .andThen((item) =>
+                item
+                    ? this.portfolioItemRepo.delete(id)
+                    : errAsync(new PortfolioItemNotFoundError(id)),
+            );
     }
 }

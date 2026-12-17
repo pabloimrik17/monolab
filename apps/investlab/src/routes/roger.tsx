@@ -74,14 +74,18 @@ function failed(error: RogerRemoteError): RogerActionResult {
     const message = remoteErrorMessage(error);
     switch (error.code) {
         case "MISSING_REQUIRED_FIELD":
-        case "FIELD_NOT_IN_STATE":
+        case "FIELD_NOT_IN_STATE": {
             return { error: message, fieldErrors: { [error.field]: message } };
-        case "INSTRUMENT_NOT_FOUND":
+        }
+        case "INSTRUMENT_NOT_FOUND": {
             return { error: message, fieldErrors: { instrumentId: message } };
-        case "INSTRUMENT_ALREADY_EXISTS":
+        }
+        case "INSTRUMENT_ALREADY_EXISTS": {
             return { error: message, fieldErrors: { symbol: message } };
-        default:
+        }
+        default: {
             return { error: message };
+        }
     }
 }
 
@@ -146,14 +150,12 @@ export async function action({ request }: Route.ActionArgs): Promise<RogerAction
     return handler ? handler(formData) : { error: `Unknown intent: ${intent}` };
 }
 
-const RogerRoute: FC<Route.ComponentProps> = ({ loaderData }) => {
-    return (
-        <RogerPage
-            view={loaderData.view}
-            entries={loaderData.entries}
-            instruments={loaderData.instruments}
-        />
-    );
-};
+const RogerRoute: FC<Route.ComponentProps> = ({ loaderData }) => (
+    <RogerPage
+        view={loaderData.view}
+        entries={loaderData.entries}
+        instruments={loaderData.instruments}
+    />
+);
 
 export default RogerRoute;

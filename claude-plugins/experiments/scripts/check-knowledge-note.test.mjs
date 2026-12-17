@@ -2,13 +2,12 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { describe, test } from "vitest";
 import { checkKnowledgeNote, checkKnowledgeNotes } from "./check-knowledge-note.mjs";
 import { appendPreimageMarker, parseFrontmatter, serializeFrontmatter } from "./lib/knowledge.mjs";
 
-const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "check-knowledge-note.mjs");
+const SCRIPT = join(import.meta.dirname, "check-knowledge-note.mjs");
 
 function runNoteData(overrides = {}) {
     return {
@@ -218,7 +217,7 @@ describe("check-knowledge-note", () => {
                 "<!-- slot:summary -->\nAdopt it.\n<!-- /slot -->",
             );
         const violations = checkKnowledgeNote("hub.md", filled);
-        assert.ok(!violations.some((v) => v.rule === "edited-outside-slot"));
+        assert.ok(violations.every((v) => v.rule !== "edited-outside-slot"));
     });
 
     test("--root: a relative path resolves against it; an absolute path passes through", () => {
@@ -325,9 +324,9 @@ describe("check-knowledge-note", () => {
                 [SCRIPT, "--root", dir, "--mark-draft", "runs/run-a.md"],
                 { encoding: "utf8" },
             );
-        } catch (err) {
-            threw = err;
-            out = err.stdout;
+        } catch (error) {
+            threw = error;
+            out = error.stdout;
         }
         assert.ok(threw);
         const result = JSON.parse(out);
@@ -351,8 +350,8 @@ describe("check-knowledge-note", () => {
         let threw = null;
         try {
             execFileSync(process.execPath, [SCRIPT, badPath], { encoding: "utf8" });
-        } catch (err) {
-            threw = err;
+        } catch (error) {
+            threw = error;
         }
         assert.ok(threw);
         assert.equal(threw.status, 1);

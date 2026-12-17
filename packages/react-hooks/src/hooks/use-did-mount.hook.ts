@@ -16,8 +16,8 @@ export const useDidMount = (didMountFn: () => Promise<void> | void): void => {
         async function execute(): Promise<void> {
             try {
                 await didMountFn();
-            } catch (err) {
-                console.error("[useDidMount] error", err);
+            } catch (error) {
+                console.error("[useDidMount] error", error);
             }
         }
         void execute();

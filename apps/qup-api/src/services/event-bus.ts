@@ -18,8 +18,8 @@ export class InMemoryEventBus implements EventBus {
         const safeHandler = (payload: T) => {
             try {
                 handler(payload);
-            } catch (e) {
-                console.error(`EventBus handler error for "${event}":`, e);
+            } catch (error) {
+                console.error(`EventBus handler error for "${event}":`, error);
             }
         };
         this.emitter.on(event, safeHandler);

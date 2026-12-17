@@ -20,16 +20,16 @@ export type EntryCreateInput = EntryDraft &
     ({ instrumentId: string } | { newInstrument: NewInstrument });
 
 export interface EntryRemoteRepository {
-    create(input: EntryCreateInput): ResultAsync<Entry, RogerRemoteError>;
-    edit(current: EntryRef, values: EntryValues): ResultAsync<Entry, RogerRemoteError>;
-    transition(
+    create: (input: EntryCreateInput) => ResultAsync<Entry, RogerRemoteError>;
+    edit: (current: EntryRef, values: EntryValues) => ResultAsync<Entry, RogerRemoteError>;
+    transition: (
         current: EntryRef,
         to: RogerState,
         values: EntryValues,
-    ): ResultAsync<Entry, RogerRemoteError>;
-    reEnter(
+    ) => ResultAsync<Entry, RogerRemoteError>;
+    reEnter: (
         current: Pick<EntryRef, "id" | "state">,
         values: Pick<EntryValues, "entryPrice" | "quantity">,
-    ): ResultAsync<Entry, RogerRemoteError>;
-    delete(id: string): ResultAsync<void, RogerRemoteError>;
+    ) => ResultAsync<Entry, RogerRemoteError>;
+    delete: (id: string) => ResultAsync<void, RogerRemoteError>;
 }

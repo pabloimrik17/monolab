@@ -28,12 +28,12 @@ export function defaultCacheRoot() {
 }
 
 /** `@scope/name` → `@scope__name`; unscoped names pass through. */
-export function normalizePackageName(pkg) {
-    return pkg.replace(/\//g, "__");
+export function normalizePackageName(package_) {
+    return package_.replaceAll("/", "__");
 }
 
-export function packageCacheDir(pkg, cacheRoot = defaultCacheRoot()) {
-    return join(cacheRoot, normalizePackageName(pkg));
+export function packageCacheDir(package_, cacheRoot = defaultCacheRoot()) {
+    return join(cacheRoot, normalizePackageName(package_));
 }
 
 export function sha256(content) {
@@ -59,17 +59,17 @@ export function readVersionMeta(cacheDir, version) {
 
 export function readVersionBody(cacheDir, version) {
     const path = join(cacheDir, `${version}.md`);
-    if (!existsSync(path)) return null;
-    return readFileSync(path, "utf8");
+    return existsSync(path) ? readFileSync(path, "utf8") : null;
 }
 
 /** All versions that have a `<ver>.meta.json` in the cache dir. */
 export function listCachedVersions(cacheDir) {
-    if (!existsSync(cacheDir)) return [];
-    return readdirSync(cacheDir)
-        .filter((f) => f.endsWith(".meta.json") && !f.startsWith("_"))
-        .map((f) => f.slice(0, -".meta.json".length))
-        .filter(isValid);
+    return existsSync(cacheDir)
+        ? readdirSync(cacheDir)
+              .filter((f) => f.endsWith(".meta.json") && !f.startsWith("_"))
+              .map((f) => f.slice(0, -".meta.json".length))
+              .filter(isValid)
+        : [];
 }
 
 /**
@@ -81,11 +81,9 @@ export function versionNeedsFetch(cacheDir, version) {
     if (!meta) return true;
     if (meta.status === "verified") {
         const body = readVersionBody(cacheDir, version);
-        if (body === null) return true;
-        return sha256(body) !== meta.sha256;
+        return body === null ? true : sha256(body) !== meta.sha256;
     }
-    if (meta.status === "failed") return meta.retryable !== false;
-    return true;
+    return meta.status === "failed" ? meta.retryable !== false : true;
 }
 
 /**
@@ -115,7 +113,7 @@ export function ensurePackageMeta(cacheDir, initial) {
         changelogFiles: existing.changelogFiles ?? [],
         lastUpdated: new Date().toISOString(),
     };
-    writeFileSync(join(cacheDir, "_meta.json"), JSON.stringify(merged, null, 2) + "\n");
+    writeFileSync(join(cacheDir, "_meta.json"), `${JSON.stringify(merged, null, 2)}\n`);
     return merged;
 }
 
@@ -128,7 +126,7 @@ export function updatePackageMeta(cacheDir, patch) {
         ];
     }
     merged.lastUpdated = new Date().toISOString();
-    writeFileSync(join(cacheDir, "_meta.json"), JSON.stringify(merged, null, 2) + "\n");
+    writeFileSync(join(cacheDir, "_meta.json"), `${JSON.stringify(merged, null, 2)}\n`);
     return merged;
 }
 
@@ -164,7 +162,7 @@ export function writeVerifiedVersion(cacheDir, version, content, meta) {
     };
     writeFileSync(
         join(cacheDir, `${version}.meta.json`),
-        JSON.stringify(versionMeta, null, 2) + "\n",
+        `${JSON.stringify(versionMeta, null, 2)}\n`,
     );
     return versionMeta;
 }
@@ -190,14 +188,14 @@ export function writeFailedVersion(cacheDir, version, failReason, retryable) {
     };
     writeFileSync(
         join(cacheDir, `${version}.meta.json`),
-        JSON.stringify(versionMeta, null, 2) + "\n",
+        `${JSON.stringify(versionMeta, null, 2)}\n`,
     );
     return versionMeta;
 }
 
 /** Raw-source cache key: path-qualified names flatten `/` → `__`. */
 export function rawSourceCacheKey(path) {
-    return path.replace(/\//g, "__");
+    return path.replaceAll("/", "__");
 }
 
 /** 24h TTL + sha256 sidecar check for a cached raw source file. */
@@ -213,13 +211,12 @@ export function rawSourceFresh(cacheDir, cacheKey, now = Date.now()) {
 
 export function readRawSource(cacheDir, cacheKey) {
     const path = join(cacheDir, "_source", cacheKey);
-    if (!existsSync(path)) return null;
-    return readFileSync(path, "utf8");
+    return existsSync(path) ? readFileSync(path, "utf8") : null;
 }
 
 export function writeRawSource(cacheDir, cacheKey, content) {
     mkdirSync(join(cacheDir, "_source"), { recursive: true });
     const path = join(cacheDir, "_source", cacheKey);
     writeFileSync(path, content);
-    writeFileSync(`${path}.sha256`, sha256(content) + "\n");
+    writeFileSync(`${path}.sha256`, `${sha256(content)}\n`);
 }

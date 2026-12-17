@@ -164,7 +164,7 @@ describe("Entry", () => {
         it.each<[string, EntryValues, string]>([
             ["zero entry price", { entryPrice: 0 }, `Entry price ${PRICE_RULE}`],
             ["negative entry price", { entryPrice: -1 }, `Entry price ${PRICE_RULE}`],
-            ["NaN entry price", { entryPrice: Number.NaN }, `Entry price ${PRICE_RULE}`],
+            ["NaN entry price", { entryPrice: NaN }, `Entry price ${PRICE_RULE}`],
             ["infinite entry price", { entryPrice: Infinity }, `Entry price ${PRICE_RULE}`],
             ["entry price with 5 decimals", { entryPrice: 1.23456 }, `Entry price ${PRICE_RULE}`],
             [

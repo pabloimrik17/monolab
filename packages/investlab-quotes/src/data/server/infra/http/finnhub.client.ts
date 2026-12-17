@@ -1,4 +1,4 @@
-import { err, ok, okAsync, type Result, ResultAsync } from "neverthrow";
+import { err, ok, okAsync, ResultAsync, type Result } from "neverthrow";
 import { z } from "zod";
 import type { NetworkError } from "@m0n0lab/investlab-core";
 import type { HttpClient } from "@m0n0lab/investlab-platform";

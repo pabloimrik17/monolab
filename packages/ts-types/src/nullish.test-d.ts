@@ -11,7 +11,10 @@ describe("nullish", () => {
         });
 
         it("should work with complex types", () => {
-            type User = { id: string; name: string };
+            interface User {
+                id: string;
+                name: string;
+            }
             expectTypeOf<Nullish<User>>().toEqualTypeOf<User | null | undefined>();
         });
     });

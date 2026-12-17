@@ -1,4 +1,4 @@
-import { ResultAsync, errAsync, okAsync } from "neverthrow";
+import { errAsync, okAsync, ResultAsync } from "neverthrow";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { QuotesRequestError } from "#quotes/error/quotes-request.error";
@@ -20,15 +20,15 @@ interface QuotePollerOptions {
 }
 
 export interface QuotePoller {
-    start(tickers: string[]): void;
-    stop(): void;
-    setInterval(ms: number): void;
-    setTickers(tickers: string[]): void;
-    isPolling(): boolean;
+    start: (tickers: string[]) => void;
+    stop: () => void;
+    setInterval: (ms: number) => void;
+    setTickers: (tickers: string[]) => void;
+    isPolling: () => boolean;
 }
 
 export interface QuoteSource {
-    getQuotes(symbols: string[]): ResultAsync<Map<string, Quote>, QuotesRequestError>;
+    getQuotes: (symbols: string[]) => ResultAsync<Map<string, Quote>, QuotesRequestError>;
 }
 
 export function createQuotePoller(client: QuoteSource, options: QuotePollerOptions): QuotePoller {
@@ -81,10 +81,12 @@ export function createQuotePoller(client: QuoteSource, options: QuotePollerOptio
             polling = false;
             generation++;
 
-            if (timerId !== null) {
-                clearTimeout(timerId);
-                timerId = null;
+            if (timerId === null) {
+                return;
             }
+
+            clearTimeout(timerId);
+            timerId = null;
         },
 
         setInterval(ms: number): void {
@@ -95,9 +97,7 @@ export function createQuotePoller(client: QuoteSource, options: QuotePollerOptio
             tickers = newTickers.map((t) => t.toUpperCase());
         },
 
-        isPolling(): boolean {
-            return polling;
-        },
+        isPolling: (): boolean => polling,
     };
 }
 
@@ -115,17 +115,16 @@ export function createRouteQuoteSource(fetchFn: typeof fetch = fetch): QuoteSour
         const query = new URLSearchParams({ symbols: symbols.join(",") });
 
         return request(`${QUOTES_ROUTE}?${query}`)
-            .andThen((response) => {
-                if (!response.ok) {
-                    return errAsync(
-                        new QuotesRequestError(`Quotes request failed: HTTP ${response.status}`),
-                    );
-                }
-                return ResultAsync.fromPromise(
-                    response.json() as Promise<unknown>,
-                    (cause) => new QuotesRequestError("Quotes response is not JSON", cause),
-                );
-            })
+            .andThen((response) =>
+                response.ok
+                    ? ResultAsync.fromPromise(
+                          response.json() as Promise<unknown>,
+                          (cause) => new QuotesRequestError("Quotes response is not JSON", cause),
+                      )
+                    : errAsync(
+                          new QuotesRequestError(`Quotes request failed: HTTP ${response.status}`),
+                      ),
+            )
             .andThen((body) => {
                 const parsed = quoteListSchema.safeParse(body);
                 return parsed.success

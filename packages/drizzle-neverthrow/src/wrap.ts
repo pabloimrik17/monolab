@@ -15,15 +15,17 @@ export interface WrapOptions<TError> {
  * Drizzle query builders are thenable, so the callback returns the builder itself,
  * never `await`ed.
  */
-type Query<TDb, TKey extends keyof TDb, TValue> = (db: Pick<TDb, TKey>) => PromiseLike<TValue>;
+type Query<TDatabase, TKey extends keyof TDatabase, TValue> = (
+    database: Pick<TDatabase, TKey>,
+) => PromiseLike<TValue>;
 
-export interface WrappedClient<TDb extends DrizzlePgDatabase, TError> {
+export interface WrappedClient<TDatabase extends DrizzlePgDatabase, TError> {
     select: <TValue>(
-        build: Query<TDb, "select" | "selectDistinct" | "selectDistinctOn", TValue>,
+        build: Query<TDatabase, "select" | "selectDistinct" | "selectDistinctOn", TValue>,
     ) => ResultAsync<TValue, TError>;
-    insert: <TValue>(build: Query<TDb, "insert", TValue>) => ResultAsync<TValue, TError>;
-    update: <TValue>(build: Query<TDb, "update", TValue>) => ResultAsync<TValue, TError>;
-    delete: <TValue>(build: Query<TDb, "delete", TValue>) => ResultAsync<TValue, TError>;
+    insert: <TValue>(build: Query<TDatabase, "insert", TValue>) => ResultAsync<TValue, TError>;
+    update: <TValue>(build: Query<TDatabase, "update", TValue>) => ResultAsync<TValue, TError>;
+    delete: <TValue>(build: Query<TDatabase, "delete", TValue>) => ResultAsync<TValue, TError>;
 }
 
 /**
@@ -34,14 +36,16 @@ export interface WrappedClient<TDb extends DrizzlePgDatabase, TError> {
  * Operations are added on demand: if a consumer needs one that is missing
  * (for example transactions), add it here with a test.
  */
-export function wrap<TDb extends DrizzlePgDatabase, TError>(
-    db: TDb,
+export function wrap<TDatabase extends DrizzlePgDatabase, TError>(
+    database: TDatabase,
     options: WrapOptions<TError>,
-): WrappedClient<TDb, TError> {
-    const run = <TValue>(build: (db: TDb) => PromiseLike<TValue>): ResultAsync<TValue, TError> =>
+): WrappedClient<TDatabase, TError> {
+    const run = <TValue>(
+        build: (database_: TDatabase) => PromiseLike<TValue>,
+    ): ResultAsync<TValue, TError> =>
         ResultAsync.fromPromise(
             new Promise<TValue>((resolve) => {
-                resolve(build(db));
+                resolve(build(database));
             }),
             options.toError,
         );

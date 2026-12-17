@@ -44,7 +44,11 @@ import {
     writeVerifiedVersion,
 } from "./lib/cache.mjs";
 import { extractSections } from "./lib/changelog-parse.mjs";
-import { ENGINES, isEngineRequest, nodeVersionsFromDistIndex } from "./lib/engines.mjs";
+import {
+    ENGINES,
+    isEngineRequest,
+    nodeVersionsFromDistIndex as nodeVersionsFromDistributionIndex,
+} from "./lib/engines.mjs";
 import {
     defaultHttp,
     githubApi,
@@ -61,7 +65,9 @@ import { compare, isValid, maxVersion, stableInRange } from "./lib/semver.mjs";
 const CHANGELOG_FILENAMES = ["CHANGELOG.md", "CHANGELOG", "History.md", "CHANGES.md"];
 
 /** Usage/structural error → main() prints { ok:false, error } and exits 2. */
-export class UsageError extends Error {}
+export class UsageError extends Error {
+    name = "UsageError";
+}
 
 function usageError(message) {
     throw new UsageError(message);
@@ -90,9 +96,9 @@ export function parseArgs(argv) {
     return args;
 }
 
-function npmView(pkg, fields) {
+function npmView(package_, fields) {
     try {
-        const out = execFileSync("npm", ["view", pkg, ...fields, "--json"], {
+        const out = execFileSync("npm", ["view", package_, ...fields, "--json"], {
             encoding: "utf8",
             stdio: ["ignore", "pipe", "pipe"],
             timeout: 60_000,
@@ -106,21 +112,18 @@ function npmView(pkg, fields) {
 /** Resolve FROM/TO from the version part against the stable version list. */
 export function resolveRange(versionPart, allVersions) {
     if (versionPart.includes("..")) {
-        const [from, to] = versionPart.split("..");
-        if (!isValid(from) || !isValid(to) || compare(from, to) > 0) {
-            return { error: `invalid range "${versionPart}"` };
-        }
-        return { from, to };
+        const [from, to] = versionPart.split("..", 2);
+        return !isValid(from) || !isValid(to) || compare(from, to) > 0
+            ? { error: `invalid range "${versionPart}"` }
+            : { from, to };
     }
     if (versionPart === "latest") {
         const latest = maxVersion(allVersions.filter(isValid));
-        if (!latest) return { error: "no stable versions found" };
-        return { from: latest, to: latest };
+        return latest ? { from: latest, to: latest } : { error: "no stable versions found" };
     }
-    if (!isValid(versionPart)) {
-        return { error: `invalid version "${versionPart}"` };
-    }
-    return { from: versionPart, to: versionPart };
+    return isValid(versionPart)
+        ? { from: versionPart, to: versionPart }
+        : { error: `invalid version "${versionPart}"` };
 }
 
 /** Strategy A: fetch + parse raw changelog files with the monorepo cascade. */
@@ -135,16 +138,16 @@ async function strategyA(ctx, fetchVersions) {
     if (meta.isMonorepo && meta.monorepoDirectory) {
         chains.push(CHANGELOG_FILENAMES.map((f) => `${meta.monorepoDirectory}/${f}`));
     }
-    chains.push(CHANGELOG_FILENAMES.slice());
+    chains.push([...CHANGELOG_FILENAMES]);
 
-    let remaining = new Set(fetchVersions);
+    const remaining = new Set(fetchVersions);
     for (const chain of chains) {
         if (remaining.size === 0) break;
         for (const path of chain) {
             if (remaining.size === 0) break;
             const key = rawSourceCacheKey(path);
             let content = null;
-            let sourceUrl = rawFileUrl(owner, repo, branch, path);
+            const sourceUrl = rawFileUrl(owner, repo, branch, path);
             if (rawSourceFresh(cacheDir, key)) {
                 content = readRawSource(cacheDir, key);
             } else {
@@ -164,14 +167,16 @@ async function strategyA(ctx, fetchVersions) {
             if (content === null) continue;
             const sections = extractSections(content);
             for (const version of [...remaining]) {
-                if (sections.has(version)) {
-                    resolved.set(version, {
-                        content: sections.get(version),
-                        source: "raw_changelog",
-                        sourceUrl,
-                    });
-                    remaining.delete(version);
+                if (!sections.has(version)) {
+                    continue;
                 }
+
+                resolved.set(version, {
+                    content: sections.get(version),
+                    source: "raw_changelog",
+                    sourceUrl,
+                });
+                remaining.delete(version);
             }
             break; // first 200 in this chain wins; cascade handles leftovers
         }
@@ -194,14 +199,16 @@ async function strategyA(ctx, fetchVersions) {
             writeRawSource(cacheDir, rawSourceCacheKey(path), res.body);
             const sections = extractSections(res.body);
             for (const version of [...remaining]) {
-                if (sections.has(version)) {
-                    resolved.set(version, {
-                        content: sections.get(version),
-                        source: "raw_changelog",
-                        sourceUrl,
-                    });
-                    remaining.delete(version);
+                if (!sections.has(version)) {
+                    continue;
                 }
+
+                resolved.set(version, {
+                    content: sections.get(version),
+                    source: "raw_changelog",
+                    sourceUrl,
+                });
+                remaining.delete(version);
             }
         }
     }
@@ -225,7 +232,7 @@ async function strategyB(ctx, versions, tagTemplatesOverride) {
         let hit = false;
         for (const template of templates) {
             if (requestBudget <= 0) {
-                await sleep(1_000);
+                await sleep(1000);
                 requestBudget = 30;
             }
             requestBudget--;
@@ -309,7 +316,7 @@ export async function enumerateEngineVersions(engine, http, npmViewFn = npmView)
         const res = await http("https://nodejs.org/dist/index.json");
         if (res.status !== 200) return null;
         try {
-            return nodeVersionsFromDistIndex(JSON.parse(res.body));
+            return nodeVersionsFromDistributionIndex(JSON.parse(res.body));
         } catch {
             return null;
         }
@@ -325,13 +332,13 @@ export async function enumerateEngineVersions(engine, http, npmViewFn = npmView)
  * CLI behavior. Returns { result, exitCode } (0 all verified, 1 some
  * failed); throws UsageError for structural problems (main() → exit 2).
  */
-export async function runFetch(argv, deps = {}) {
-    const { http = defaultHttp, npmView: npmViewFn = npmView, useGh } = deps;
+export async function runFetch(argv, dependencies = {}) {
+    const { http = defaultHttp, npmView: npmViewFn = npmView, useGh } = dependencies;
     const args = parseArgs(argv);
     const engineMode = isEngineRequest(args.pkg, args.engine);
 
     let owner;
-    let repo;
+    let repository_;
     let isMonorepo = false;
     let monorepoDirectory = null;
     let allVersions;
@@ -339,7 +346,7 @@ export async function runFetch(argv, deps = {}) {
 
     if (engineMode) {
         const spec = ENGINES[args.pkg];
-        ({ owner, repo } = spec.repo);
+        ({ owner, repo: repository_ } = spec.repo);
         tagTemplatesOverride = spec.tagTemplates;
         allVersions = await enumerateEngineVersions(args.pkg, http, npmViewFn);
         if (!allVersions) {
@@ -357,7 +364,7 @@ export async function runFetch(argv, deps = {}) {
                     : `no repository URL found for "${args.pkg}"`,
             );
         }
-        ({ owner, repo } = parsed);
+        ({ owner, repo: repository_ } = parsed);
         isMonorepo = Boolean(repository?.directory);
         monorepoDirectory = repository?.directory ?? null;
         allVersions = Array.isArray(view.versions)
@@ -381,7 +388,7 @@ export async function runFetch(argv, deps = {}) {
     const cacheDir = packageCacheDir(args.pkg, args.cacheRoot);
     const meta = ensurePackageMeta(cacheDir, {
         package: args.pkg,
-        repository: `${owner}/${repo}`,
+        repository: `${owner}/${repository_}`,
         isMonorepo,
         monorepoDirectory,
     });
@@ -389,20 +396,22 @@ export async function runFetch(argv, deps = {}) {
     const fetchVersions = versions.filter((v) => versionNeedsFetch(cacheDir, v));
     const results = new Map(); // version → {status, source, failReason, retryable, byteSize}
     for (const v of versions) {
-        if (!fetchVersions.includes(v)) {
-            const cached = readVersionMeta(cacheDir, v);
-            results.set(v, {
-                status: cached?.status === "verified" ? "cached" : "skipped",
-                source: cached?.source ?? null,
-                failReason: cached?.failReason ?? null,
-                retryable: cached?.retryable ?? null,
-                byteSize: cached?.byteSize ?? null,
-            });
+        if (fetchVersions.includes(v)) {
+            continue;
         }
+
+        const cached = readVersionMeta(cacheDir, v);
+        results.set(v, {
+            status: cached?.status === "verified" ? "cached" : "skipped",
+            source: cached?.source ?? null,
+            failReason: cached?.failReason ?? null,
+            retryable: cached?.retryable ?? null,
+            byteSize: cached?.byteSize ?? null,
+        });
     }
 
     if (fetchVersions.length > 0) {
-        const ctx = { cacheDir, meta, owner, repo, pkg: args.pkg, http, useGh };
+        const ctx = { cacheDir, meta, owner, repo: repository_, pkg: args.pkg, http, useGh };
         let resolvedA = new Map();
         let fetchErroredA = false;
         if (!engineMode) {
@@ -416,11 +425,11 @@ export async function runFetch(argv, deps = {}) {
             resolved: resolvedB,
             strategyCVersions,
             errored,
-        } = unresolvedAfterA.length
+        } = unresolvedAfterA.length > 0
             ? await strategyB(ctx, unresolvedAfterA, tagTemplatesOverride)
             : { resolved: new Map(), strategyCVersions: [], errored: new Set() };
         const { resolved: resolvedC, failed: failedC } =
-            strategyCVersions.length && !engineMode
+            strategyCVersions.length > 0 && !engineMode
                 ? await strategyC(ctx, strategyCVersions)
                 : { resolved: new Map(), failed: new Map() };
 
@@ -489,12 +498,14 @@ export async function runFetch(argv, deps = {}) {
 async function main() {
     try {
         const { result, exitCode } = await runFetch(process.argv.slice(2));
-        process.stdout.write(JSON.stringify(result, null, 2) + "\n");
+        process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
         process.exit(exitCode);
-    } catch (err) {
+    } catch (error_) {
         const error =
-            err instanceof UsageError ? err.message : `unexpected: ${err?.message ?? err}`;
-        process.stdout.write(JSON.stringify({ ok: false, error }, null, 2) + "\n");
+            error_ instanceof UsageError
+                ? error_.message
+                : `unexpected: ${error_?.message ?? error_}`;
+        process.stdout.write(`${JSON.stringify({ ok: false, error }, null, 2)}\n`);
         process.exit(2);
     }
 }

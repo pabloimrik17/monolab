@@ -6,7 +6,9 @@ describe("useWillUnmount", () => {
     it("should call callback on unmount", async () => {
         const callback = vi.fn();
 
-        const { unmount } = await renderHook(() => useWillUnmount(callback));
+        const { unmount } = await renderHook(() => {
+            useWillUnmount(callback);
+        });
 
         expect(callback).not.toHaveBeenCalled();
 
@@ -18,7 +20,9 @@ describe("useWillUnmount", () => {
     it("should not call callback on mount or re-render", async () => {
         const callback = vi.fn();
 
-        const { rerender, unmount } = await renderHook(() => useWillUnmount(callback));
+        const { rerender, unmount } = await renderHook(() => {
+            useWillUnmount(callback);
+        });
 
         expect(callback).not.toHaveBeenCalled();
 
@@ -34,7 +38,9 @@ describe("useWillUnmount", () => {
     it("should handle async callback on unmount", async () => {
         const callback = vi.fn().mockResolvedValue(undefined);
 
-        const { unmount } = await renderHook(() => useWillUnmount(callback));
+        const { unmount } = await renderHook(() => {
+            useWillUnmount(callback);
+        });
 
         await unmount();
 

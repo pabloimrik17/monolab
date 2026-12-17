@@ -357,12 +357,12 @@ ESLint SHALL check every test file kind with `@vitest/eslint-plugin`: `vitest/re
 
 ### Requirement: Test files follow the fleet's Vitest lint rules
 
-ESLint SHALL apply to every test file the fleet's Vitest rule values: `vitest/valid-expect` and `vitest/valid-title` as errors, `vitest/no-focused-tests` as a fixable warning and `vitest/no-disabled-tests` as a warning. No Vitest preset and no `settings.vitest` SHALL be configured.
+ESLint SHALL apply to every test file the fleet's Vitest rule values: `vitest/valid-expect`, `vitest/valid-title` and `vitest/no-disabled-tests` as errors, and `vitest/no-focused-tests` as a fixable error. No rule SHALL be a warning. No Vitest preset and no `settings.vitest` SHALL be configured.
 
 #### Scenario: Focused test left behind
 
 - **WHEN** a test is committed as `it.only`
-- **THEN** `lint:eslint` warns with `vitest/no-focused-tests`, and `eslint --fix` removes the `.only`
+- **THEN** `lint:eslint` fails with `vitest/no-focused-tests`, and `eslint --fix` removes the `.only`
 
 #### Scenario: Missing assertion call
 

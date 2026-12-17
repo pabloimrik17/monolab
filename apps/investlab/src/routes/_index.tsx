@@ -2,8 +2,6 @@ import { TickerPage } from "#quotes/page/ticker.page";
 import type { Route } from "./+types/_index";
 import type { FC } from "react";
 
-const IndexRoute: FC<Route.ComponentProps> = () => {
-    return <TickerPage />;
-};
+const IndexRoute: FC<Route.ComponentProps> = () => <TickerPage />;
 
 export default IndexRoute;

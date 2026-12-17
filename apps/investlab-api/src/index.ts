@@ -12,7 +12,11 @@ console.log(`investlab-api listening on http://localhost:${api.port}`);
 
 // In-flight requests finish before unbinding releases the Postgres pool and the Redis connection.
 async function shutdown(): Promise<void> {
-    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await new Promise<void>((resolve) =>
+        server.close(() => {
+            resolve();
+        }),
+    );
     await container.unbindAllAsync();
     process.exit(0);
 }
