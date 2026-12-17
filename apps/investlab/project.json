@@ -17,10 +17,11 @@
             "dependsOn": ["^build", "^lint:eslint", "typecheck"]
         },
         "lint:eslint:fix": {
-            "dependsOn": ["^build", "^lint:eslint:fix", "typecheck"]
-        },
-        "lint:eslint:prune": {
-            "dependsOn": ["^build", "typecheck"]
+            "dependsOn": [
+                "^build",
+                { "dependencies": true, "target": "lint:eslint:fix", "params": "forward" },
+                "typecheck"
+            ]
         }
     }
 }

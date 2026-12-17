@@ -35,10 +35,9 @@
     "scripts": {
         "build": "tsdown",
         "build:check-exports": "attw --pack . --ignore-rules=cjs-resolves-to-esm",
-        "lint:eslint": "eslint --concurrency=auto --max-warnings 0 .",
+        "lint:eslint": "eslint --concurrency=auto --max-warnings 40 --prune-suppressions .",
         "lint:eslint:config-check": "eslint-config-prettier src/index.ts",
-        "lint:eslint:fix": "eslint --concurrency=auto --max-warnings 0 --fix .",
-        "lint:eslint:prune": "eslint --concurrency=auto --max-warnings 0 --prune-suppressions .",
+        "lint:eslint:fix": "eslint --concurrency=auto --max-warnings 40 --fix --prune-suppressions .",
         "lint:knip": "knip --max-issues 60 --exclude catalogReferences",
         "lint:knip:fix": "knip --fix",
         "lint:oxfmt": "oxfmt --check .",

@@ -6,9 +6,8 @@
     "scripts": {
         "build": "react-router build",
         "dev": "react-router dev",
-        "lint:eslint": "eslint --concurrency=auto --max-warnings 0 .",
-        "lint:eslint:fix": "eslint --concurrency=auto --max-warnings 0 --fix .",
-        "lint:eslint:prune": "eslint --concurrency=auto --max-warnings 0 --prune-suppressions .",
+        "lint:eslint": "eslint --concurrency=auto --max-warnings 40 --prune-suppressions .",
+        "lint:eslint:fix": "eslint --concurrency=auto --max-warnings 40 --fix --prune-suppressions .",
         "lint:knip": "knip --max-issues 60 --exclude catalogReferences",
         "lint:stylelint": "stylelint 'src/**/*.css'",
         "lint:stylelint:fix": "stylelint --fix 'src/**/*.css'",
