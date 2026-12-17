@@ -767,8 +767,6 @@ const outsideLayoutBans = (
     ];
 };
 
-const typeScriptFiles = ["**/*.{ts,tsx,mts,cts}"];
-const javaScriptFiles = ["**/*.{js,jsx,mjs,cjs}"];
 const reactFiles = ["apps/investlab/**", "packages/react-clean/**", "packages/react-hooks/**"];
 const newRuntimeFiles = ["claude-plugins/**", "**/*.mjs", "**/scripts/**"];
 const testFiles = [
@@ -839,7 +837,7 @@ export default tseslint.config(
         },
     },
     {
-        files: typeScriptFiles,
+        files: [tseslint.globs.ts],
         languageOptions: {
             parserOptions: {
                 projectService: true,
@@ -1144,7 +1142,7 @@ export default tseslint.config(
         },
     },
     {
-        files: typeScriptFiles,
+        files: [tseslint.globs.ts],
         plugins: { tsdoc },
         rules: { "tsdoc/syntax": "error" },
     },
@@ -1214,7 +1212,7 @@ export default tseslint.config(
         },
     },
     {
-        files: javaScriptFiles,
+        files: [tseslint.globs.js],
         extends: [tseslint.configs.disableTypeChecked],
         rules: {
             "@typescript-eslint/explicit-function-return-type": "off",
