@@ -292,7 +292,7 @@ Tests run automatically in CI via Nx Cloud distribution:
 
 Each package with a `lint:eslint` script records the ESLint hits it still has in `eslint-suppressions.json`, as a count per file and rule. Lint passes with those hits; a file with more hits of a rule than its count fails.
 
-`lint:eslint`, `lint:eslint:fix` and the pre-commit hook lower the counts by themselves when you fix a recorded hit. The hook leaves the updated `eslint-suppressions.json` unstaged: commit it yourself, in a later commit.
+`lint:eslint`, `lint:eslint:fix` and the pre-commit hook lower the counts by themselves when you fix a recorded hit. The hook leaves the updated `eslint-suppressions.json` unstaged: commit it yourself, in a later commit. CI fails while a branch leaves a lowered count uncommitted.
 
 ### Mutation Testing
 

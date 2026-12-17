@@ -118,6 +118,13 @@ jobs:
               run: pnpm exec nx run-many -t lint:publint lint:knip lint:eslint lint:stylelint lint:oxfmt lint:fallow
               if: ${{ github.event_name == 'push' }}
 
+            - name: 🔍 Check the lowered ESLint counts are committed
+              run: |
+                  git diff --exit-code -- '*eslint-suppressions.json' || {
+                      echo "::error::Lint lowered recorded counts that this branch does not commit: run lint:eslint and commit eslint-suppressions.json."
+                      exit 1
+                  }
+
             - name: Cache Nx results
               id: cache-nx-save
               if: ${{ !cancelled() }}
