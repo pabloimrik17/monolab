@@ -28,7 +28,7 @@ One pull request (#502). No task affects package exports, so no attw validation 
     - **(human)** Hot reload works in the browser.
 - [ ] 2.2 Add `portless.json` and the scripts to `green-beard`. Verify with `pnpm nx run @m0n0lab/green-beard:dev`:
     - The app loads at its HTTPS URL, and **(human)** hot reload works.
-- [ ] 2.3 Update the comments on `QUP_API_URL` (`apps/qup-web/.env.example`) and `INVESTLAB_API_URL` (`apps/investlab/.env.schema`): the value applies only with `PORTLESS=0`. Verify `APP_ENV=ci pnpm exec varlock load` still passes in `apps/investlab`.
+- [x] 2.3 Update the comments on `QUP_API_URL` (`apps/qup-web/.env.example`) and `INVESTLAB_API_URL` (`apps/investlab/.env.schema`): the value applies only with `PORTLESS=0`. Verify `APP_ENV=ci pnpm exec varlock load` still passes in `apps/investlab`.
 - [ ] 2.4 Verify a clean start: delete every `dist` (`pnpm monorepo:clean:dist`) and the `tsbuildinfo` files (`pnpm monorepo:clean:tsbuildinfo`), run `pnpm investlab:dev`, and check that Nx builds the dependencies before the apps start.
 
 ## 3. Worktrees and running without the proxy
