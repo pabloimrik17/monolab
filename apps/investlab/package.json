@@ -5,7 +5,7 @@
     "type": "module",
     "scripts": {
         "build": "react-router build",
-        "dev": "case $PORTLESS in 0|false|skip) ;; *) e=$(portless env INVESTLAB_API_URL=api.investlab) && eval \"$e\";; esac && portless run react-router dev",
+        "dev": "e=; [ \"$PORTLESS\" = 0 ] || [ \"$PORTLESS\" = false ] || [ \"$PORTLESS\" = skip ] || e=$(portless env INVESTLAB_API_URL=api.investlab) && eval \"$e\" && portless run react-router dev",
         "lint:eslint": "eslint --cache --concurrency=auto --max-warnings 40 .",
         "lint:eslint:fix": "eslint --cache --concurrency=auto --max-warnings 40 --fix .",
         "lint:knip": "knip --max-issues 60 --exclude catalogReferences",
