@@ -120,6 +120,7 @@ A linked worktree gets its branch's last segment, lowercased, in front of each U
 
 - A detached HEAD in a linked worktree gets no prefix and competes for the plain URL. Create a branch or set `PORTLESS_PREFIX`.
 - Two branches with the same last segment clash.
+- A prefix longer than 63 characters, the DNS label limit, is cut and ends in a short hash, so the URL still works but is harder to read.
 - A dev run that was killed can leave its routes behind. `pnpm exec portless prune` removes them.
 - `wt urls` lists the active URLs. Worktrunk asks you to approve the alias the first time. Without Worktrunk, run `pnpm exec portless list`.
 
