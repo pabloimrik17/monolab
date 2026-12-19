@@ -34,7 +34,7 @@ One pull request (#502). No task affects package exports, so no attw validation 
 ## 3. Worktrees and running without the proxy
 
 - [x] 3.1 Add `.config/wt.toml` with the `urls` alias. Verify `wt config alias show urls` prints it and `wt urls` lists the running apps.
-- [ ] 3.2 Run investlab at the same time in the main checkout and in two linked worktrees, one of them created with plain `git worktree add`. Verify:
+- [x] 3.2 Run investlab at the same time in the main checkout and in two linked worktrees, one of them created with plain `git worktree add`. Verify:
     - The main checkout serves the plain URLs, and each worktree its branch's.
     - Each web's requests arrive only at its own API (check the API logs).
     - No password prompt appears for the new worktree.
