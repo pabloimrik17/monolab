@@ -111,6 +111,7 @@ The change is scripts and dev-server config, and no CI job runs `dev`. A test wo
 
 - **One script per app.** The human decided, after a first look, that the `dev`/`dev:app` split was unconvincing. Each app has one `dev` script, its original command prefixed with `portless run`, as portless's docs show. This departs from the epic's `dev:app` convention. `portless.json` keeps only `name`.
 - **qup-web hot reload is blocked in Safari.** WebKit blocks `ws://localhost` from an HTTPS page. The design listed this as a risk. It is documented in the README. Firefox is untested.
+- **`experiments` plugin.json reformatted.** Formatting only: `keywords` went from one item per line to one line. The human decided it, because `pnpm lint:oxfmt` (a check in tasks.md) fails without it. This change does not otherwise touch that plugin.
 - **Two README notes not in the plan:** `portless prune` clears routes left by killed runs, and prefixes over 63 characters are cut with a hash.
 
 ## Migration Plan
