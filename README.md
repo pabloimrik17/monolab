@@ -99,7 +99,7 @@ The dev servers are served over HTTPS at stable `.localhost` URLs by [portless](
 | qup-api       | `https://api.qup.localhost`       | `pnpm qup:dev`                         |
 | green-beard   | `https://green-beard.localhost`   | `pnpm nx run @m0n0lab/green-beard:dev` |
 
-Each app's `dev` target runs portless. The real command is `dev:app`.
+Each app's `dev` script runs its command through `portless run`.
 
 #### One-time setup
 

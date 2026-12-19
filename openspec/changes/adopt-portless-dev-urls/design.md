@@ -4,7 +4,7 @@
 
 See [proposal.md](proposal.md) for the motivation. The facts that shape the approach come from reading portless 0.19.0 and the installed dev servers. **portless itself has not been run yet.**
 
-- **Nx runs `dev` from the app's directory.** portless reads `name` and `script` only from the directory it starts in. From the workspace root it inherits only the `worktree` options.
+- **Nx runs `dev` from the app's directory.** portless reads `name` only from the directory it starts in. From the workspace root it inherits only the `worktree` options.
 - **qup-web does not run the workspace's Vite 8.** vinxi 0.5.11 brings Vite 6.4.6, and opens the hot-reload socket on a random port of its own, outside the proxy.
 - **qup-web's browser calls the API directly.** `src/services/sse-url.ts` uses `VITE_API_URL`, or else port 3001 on the page's host.
 - **`portless env` ignores `PORTLESS=0`.** It always prints the proxy URL.
@@ -29,10 +29,10 @@ See [proposal.md](proposal.md) for the motivation. The facts that shape the appr
 ### 1. One `portless.json` per app (changes the definition)
 
 ```json
-{ "name": "api.investlab", "script": "dev:app" }
+{ "name": "api.investlab" }
 ```
 
-The definition asked for one root `portless.json` with an `apps` map. portless reads that map only when it is started from the workspace root. Under Nx it would be ignored: the names would fall back to the package names (`qup-web.localhost`), and `script` to `dev`, which would call portless again in a loop.
+The definition asked for one root `portless.json` with an `apps` map. portless reads that map only when it is started from the workspace root. Under Nx it would be ignored: the names would fall back to the package names (`qup-web.localhost`).
 
 No root file is added, because it would hold only defaults.
 
@@ -42,16 +42,19 @@ No root file is added, because it would hold only defaults.
 
 ### 2. The dev scripts
 
-| App             | `dev`                                                                                                            | `dev:app`                 |
-| --------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `investlab`     | `[ "$PORTLESS" = 0 ] \|\| eval "$(portless env INVESTLAB_API_URL=api.investlab)"; portless`                      | `react-router dev`        |
-| `investlab-api` | `portless`                                                                                                       | `tsx watch src/index.ts`  |
-| `qup-web`       | `[ "$PORTLESS" = 0 ] \|\| eval "$(portless env QUP_API_URL=api.qup VITE_API_URL=api.qup)"; portless`            | `vinxi dev --host`        |
-| `qup-api`       | `portless`                                                                                                       | `tsx watch src/index.ts`  |
-| `green-beard`   | `portless`                                                                                                       | `vite dev`                |
+Each app keeps one `dev` script: its original command prefixed with `portless run`, as portless's own docs show. `portless.json` holds only `name`, so no `script` key and no second script are needed: `portless run <cmd>` runs the command itself and does not call `dev` again.
+
+| App             | `dev`                                                                                                          |
+| --------------- | -------------------------------------------------------------------------------------------------------------- |
+| `investlab`     | `[ "$PORTLESS" = 0 ] \|\| eval "$(portless env INVESTLAB_API_URL=api.investlab)"; portless run react-router dev` |
+| `investlab-api` | `portless run tsx watch src/index.ts`                                                                          |
+| `qup-web`       | `[ "$PORTLESS" = 0 ] \|\| eval "$(portless env QUP_API_URL=api.qup VITE_API_URL=api.qup)"; portless run vinxi dev --host` |
+| `qup-api`       | `portless run tsx watch src/index.ts`                                                                          |
+| `green-beard`   | `portless run vite dev`                                                                                        |
 
 - `portless env` adds the worktree prefix, so each web finds the API of its own worktree. It overrides the value Nx loaded from `.env`.
 - The guard is needed because `portless env` ignores `PORTLESS=0`. Without it the web would call a proxy URL that nobody serves. With it, `QUP_API_URL` comes from `.env` and `INVESTLAB_API_URL` from `.env.schema`, as today.
+- With `PORTLESS=0`, `portless run` runs the command directly, without the proxy.
 - portless adds the port flags to `react-router dev` and `vite dev`. It does not know vinxi or tsx, but qup-web and both APIs read `PORT`.
 - portless gives its child `NODE_EXTRA_CA_CERTS`, so server-side calls trust the certificate.
 - Nx config does not change: `dev` keeps `^build`, and qup-api keeps `dev:migrate`.
@@ -103,6 +106,12 @@ The change is scripts and dev-server config, and no CI job runs `dev`. A test wo
 - **Phones cannot open the HTTPS URLs, and the session QR carries one** → Run with `PORTLESS=0` for phones.
 - **Safari may block `ws://localhost` from an HTTPS page** → Only qup-web's hot reload would be affected. Check it, and document the result.
 - **knip or fallow may flag a root dependency used only in app scripts** → `nx` is already used that way in `apps/investlab-api`. Run both checks.
+
+## Deviations found during implementation
+
+- **One script per app.** The human decided, after a first look, that the `dev`/`dev:app` split was unconvincing. Each app has one `dev` script, its original command prefixed with `portless run`, as portless's docs show. This departs from the epic's `dev:app` convention. `portless.json` keeps only `name`.
+- **qup-web hot reload is blocked in Safari.** WebKit blocks `ws://localhost` from an HTTPS page. The design listed this as a risk. It is documented in the README. Firefox is untested.
+- **Two README notes not in the plan:** `portless prune` clears routes left by killed runs, and prefixes over 63 characters are cut with a hash.
 
 ## Migration Plan
 

@@ -7,7 +7,7 @@ monolab's dev servers are reached at `localhost:<port>`. The ports have to be re
 ## What Changes
 
 - Add `portless` 0.19.0 as an exact root dev dependency. Renovate updates it.
-- Each app's `dev` script runs portless, and the command it ran before moves to `dev:app`. Nx still runs `dev`, so dependencies are still built first.
+- Each app's `dev` script is the command it ran before, prefixed with `portless run`. Nx still runs `dev`, so dependencies are still built first.
 - Each app gets its own `portless.json` with its product name:
 
     | App                  | URL                                |

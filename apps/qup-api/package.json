@@ -5,8 +5,7 @@
     "type": "module",
     "scripts": {
         "build": "tsdown",
-        "dev": "portless",
-        "dev:app": "tsx watch src/index.ts",
+        "dev": "portless run tsx watch src/index.ts",
         "dev:migrate": "pnpm --filter @m0n0lab/qup-data db:migrate",
         "lint:eslint": "eslint --cache --concurrency=auto --max-warnings 40 .",
         "lint:eslint:fix": "eslint --cache --concurrency=auto --max-warnings 40 --fix .",
