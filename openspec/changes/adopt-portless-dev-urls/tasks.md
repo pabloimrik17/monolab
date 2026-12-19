@@ -4,7 +4,7 @@ One pull request (#502). No task affects package exports, so no attw validation 
 
 ## 1. Prove the uncertain parts
 
-- [ ] 1.1 Add `portless` 0.19.0 as an exact root dev dependency. Verify:
+- [x] 1.1 Add `portless` 0.19.0 as an exact root dev dependency. Verify:
     - `pnpm install` passes with `strictDepBuilds`, and `pnpm exec portless --version` prints 0.19.0.
 - [ ] 1.2 Add `portless.json` and the `dev`/`dev:app` scripts to `qup-api` and `qup-web`, and the hot-reload setting to `apps/qup-web/app.config.ts` (design.md, decisions 1 to 4).
 - [ ] 1.3 **(human)** Install the service and trust the certificate from the main checkout, as design.md decision 5 describes. Agree on moving the main checkout before touching it. Verify:
