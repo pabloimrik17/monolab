@@ -87,6 +87,60 @@ pnpm --version
 
 The output should be `12.21.0`.
 
+### Dev URLs
+
+The dev servers are served over HTTPS at stable `.localhost` URLs by [portless](https://github.com/vercel-labs/portless), not on fixed ports.
+
+| App           | URL                               | Start with                             |
+| ------------- | --------------------------------- | -------------------------------------- |
+| investlab     | `https://investlab.localhost`     | `pnpm investlab:dev`                   |
+| investlab-api | `https://api.investlab.localhost` | `pnpm investlab:dev`                   |
+| qup-web       | `https://qup.localhost`           | `pnpm qup:dev`                         |
+| qup-api       | `https://api.qup.localhost`       | `pnpm qup:dev`                         |
+| green-beard   | `https://green-beard.localhost`   | `pnpm nx run @m0n0lab/green-beard:dev` |
+
+Each app's `dev` target runs portless. The real command is `dev:app`.
+
+#### One-time setup
+
+Run both commands from the main checkout, not from a worktree that may be deleted. Each asks for your password.
+
+```bash
+pnpm exec portless service install
+pnpm exec portless trust
+```
+
+The first installs the proxy as a system service on port 443. The second trusts its local certificate authority. Check both with `pnpm exec portless service status` and `pnpm exec portless doctor`.
+
+The service stores absolute paths to that checkout's portless and to the Node.js that pnpm downloaded. Run `pnpm exec portless service install` again from the main checkout after a portless upgrade, a Node.js upgrade, or deleting `node_modules` (`pnpm monorepo:clean:hard`). The symptom is a dev command that fails because the proxy is not running.
+
+#### Worktrees
+
+A linked worktree gets its branch's last segment, lowercased, in front of each URL. Branch `feature/foo` is served at `https://foo.investlab.localhost`. The main checkout gets the plain URLs. This works with or without Worktrunk and needs no per-worktree configuration.
+
+- A detached HEAD in a linked worktree gets no prefix and competes for the plain URL. Create a branch or set `PORTLESS_PREFIX`.
+- Two branches with the same last segment clash.
+- A dev run that was killed can leave its routes behind. `pnpm exec portless prune` removes them.
+- `wt urls` lists the active URLs. Worktrunk asks you to approve the alias the first time. Without Worktrunk, run `pnpm exec portless list`.
+
+#### Without the proxy
+
+`PORTLESS=0 pnpm qup:dev` and `PORTLESS=0 pnpm investlab:dev` run without the proxy, on the ports used before portless: qup web 3000, qup-api 3001, investlab web 5173, investlab-api 3002.
+
+The web apps then skip `portless env`. qup-web reads `QUP_API_URL` from `apps/qup-web/.env` (default `http://localhost:3001`). investlab reads `INVESTLAB_API_URL` from its `.env.schema` (`http://localhost:3002`). qup-web's event stream falls back to port 3001 on the page's host.
+
+A phone on the LAN cannot open `*.localhost` URLs, including the qup session QR code. Use `PORTLESS=0` for phone testing.
+
+#### Hot reload
+
+Hot reload works through the URLs. Under portless, qup-web's hot-reload socket connects straight to `ws://localhost:<port>`.
+
+<!-- safari-hmr -->
+
+#### Rollback
+
+`pnpm exec portless clean` stops the proxy, uninstalls the service, and removes the CA trust and the `/etc/hosts` block. Then revert the change. `PORTLESS=0` is the immediate way out without a revert.
+
 ### External tools
 
 An external tool is a command-line program that a check runs and that is not an npm package. Node.js and pnpm are not external tools: they stay on `.nvmrc` and `packageManager`.
