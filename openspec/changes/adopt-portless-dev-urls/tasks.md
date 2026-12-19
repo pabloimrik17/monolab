@@ -29,7 +29,7 @@ One pull request (#502). No task affects package exports, so no attw validation 
 - [x] 2.2 Add `portless.json` and the scripts to `green-beard`. Verify with `pnpm nx run @m0n0lab/green-beard:dev`:
     - The app loads at its HTTPS URL, and **(human)** hot reload works.
 - [x] 2.3 Update the comments on `QUP_API_URL` (`apps/qup-web/.env.example`) and `INVESTLAB_API_URL` (`apps/investlab/.env.schema`): the value applies only with `PORTLESS=0`. Verify `APP_ENV=ci pnpm exec varlock load` still passes in `apps/investlab`.
-- [ ] 2.4 Verify a clean start: delete every `dist` (`pnpm monorepo:clean:dist`) and the `tsbuildinfo` files (`pnpm monorepo:clean:tsbuildinfo`), run `pnpm investlab:dev`, and check that Nx builds the dependencies before the apps start.
+- [x] 2.4 Verify a clean start: delete every `dist` (`pnpm monorepo:clean:dist`) and the `tsbuildinfo` files (`pnpm monorepo:clean:tsbuildinfo`), run `pnpm investlab:dev`, and check that Nx builds the dependencies before the apps start.
 
 ## 3. Worktrees and running without the proxy
 
@@ -51,8 +51,8 @@ One pull request (#502). No task affects package exports, so no attw validation 
     - When to reinstall: portless upgrade, Node upgrade, deleted `node_modules`.
     - `PORTLESS=0`, its effect on the API URL, and phones.
     - `portless clean` as rollback.
-- [ ] 4.2 Run the repository checks. Verify `pnpm lint:knip`, `pnpm lint:fallow`, `pnpm lint:oxfmt`, `pnpm lint:markdownlint` and `pnpm nx run-many -t typecheck build test -p @m0n0lab/investlab @m0n0lab/investlab-api @m0n0lab/qup-web @m0n0lab/qup-api @m0n0lab/green-beard` pass.
-- [ ] 4.3 Comment the findings on WebstormProjects-bula2 and WebstormProjects-6khyw. Verify both comments cover:
+- [x] 4.2 Run the repository checks. Verify `pnpm lint:knip`, `pnpm lint:fallow`, `pnpm lint:oxfmt`, `pnpm lint:markdownlint` and `pnpm nx run-many -t typecheck build test -p @m0n0lab/investlab @m0n0lab/investlab-api @m0n0lab/qup-web @m0n0lab/qup-api @m0n0lab/green-beard` pass.
+- [x] 4.3 Comment the findings on WebstormProjects-bula2 and WebstormProjects-6khyw. Verify both comments cover:
     - Where the findings contradict the epic: pinned version, `-p 1355`, `allowedHosts`, `appPort` and naming.
     - The root `apps` map not applying under a task runner that starts each app.
     - Reinstalling the service after a Node upgrade.
