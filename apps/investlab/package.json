@@ -5,7 +5,8 @@
     "type": "module",
     "scripts": {
         "build": "react-router build",
-        "dev": "react-router dev",
+        "dev": "[ \"$PORTLESS\" = 0 ] || eval \"$(portless env INVESTLAB_API_URL=api.investlab)\"; portless",
+        "dev:app": "react-router dev",
         "lint:eslint": "eslint --cache --concurrency=auto --max-warnings 40 .",
         "lint:eslint:fix": "eslint --cache --concurrency=auto --max-warnings 40 --fix .",
         "lint:knip": "knip --max-issues 60 --exclude catalogReferences",
