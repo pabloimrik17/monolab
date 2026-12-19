@@ -2,7 +2,7 @@
 
 ## Context
 
-See [proposal.md](proposal.md) for the motivation. The facts that shape the approach come from reading portless 0.19.0 and the installed dev servers. **portless itself has not been run yet.**
+See [proposal.md](proposal.md) for the motivation. The facts that shape the approach come from reading portless 0.19.0 and the installed dev servers. **When the proposal was written, portless itself had not been run; the implementation has since run it (see "Deviations found during implementation").**
 
 - **Nx runs `dev` from the app's directory.** portless reads `name` only from the directory it starts in. From the workspace root it inherits only the `worktree` options.
 - **qup-web does not run the workspace's Vite 8.** vinxi 0.5.11 brings Vite 6.4.6, and opens the hot-reload socket on a random port of its own, outside the proxy.
