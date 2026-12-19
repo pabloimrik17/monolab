@@ -14,7 +14,7 @@ One pull request (#502). No task affects package exports, so no attw validation 
     - The worktree's hostnames appear in `/etc/hosts` with no password prompt.
     - qup-web loads the menu from its API, with no `ENOTFOUND` and no certificate error.
     - qup-api listens on the port portless assigned, not on the 3001 from its `.env`.
-- [ ] 1.5 **(human)** Check qup-web in the browser. If hot reload fails, try the fallback in design.md decision 4, and stop for the human if that fails too. Verify:
+- [x] 1.5 **(human)** Check qup-web in the browser. If hot reload fails, try the fallback in design.md decision 4, and stop for the human if that fails too. Verify:
     - Editing a component updates the page without a reload and without console errors.
     - The host queue and the public order board update when an order changes.
     - Host login works.
@@ -22,11 +22,11 @@ One pull request (#502). No task affects package exports, so no attw validation 
 
 ## 2. The other apps
 
-- [ ] 2.1 Add `portless.json` and the scripts to `investlab-api` and `investlab`. Verify with `pnpm investlab:dev`:
+- [x] 2.1 Add `portless.json` and the scripts to `investlab-api` and `investlab`. Verify with `pnpm investlab:dev`:
     - The web loads the portfolio from its API through the HTTPS URL.
     - Creating and deleting a portfolio item works.
     - **(human)** Hot reload works in the browser.
-- [ ] 2.2 Add `portless.json` and the scripts to `green-beard`. Verify with `pnpm nx run @m0n0lab/green-beard:dev`:
+- [x] 2.2 Add `portless.json` and the scripts to `green-beard`. Verify with `pnpm nx run @m0n0lab/green-beard:dev`:
     - The app loads at its HTTPS URL, and **(human)** hot reload works.
 - [x] 2.3 Update the comments on `QUP_API_URL` (`apps/qup-web/.env.example`) and `INVESTLAB_API_URL` (`apps/investlab/.env.schema`): the value applies only with `PORTLESS=0`. Verify `APP_ENV=ci pnpm exec varlock load` still passes in `apps/investlab`.
 - [ ] 2.4 Verify a clean start: delete every `dist` (`pnpm monorepo:clean:dist`) and the `tsbuildinfo` files (`pnpm monorepo:clean:tsbuildinfo`), run `pnpm investlab:dev`, and check that Nx builds the dependencies before the apps start.
@@ -45,7 +45,7 @@ One pull request (#502). No task affects package exports, so no attw validation 
 
 ## 4. Documentation and checks
 
-- [ ] 4.1 Add a section on dev URLs under Development Setup in `README.md`, with what groups 1 to 3 showed. Verify every command in it was run as written, and that it covers:
+- [x] 4.1 Add a section on dev URLs under Development Setup in `README.md`, with what groups 1 to 3 showed. Verify every command in it was run as written, and that it covers:
     - The URL table and the worktree prefix, including detached HEAD and `wt urls`.
     - Installing the service from the main checkout and trusting the certificate.
     - When to reinstall: portless upgrade, Node upgrade, deleted `node_modules`.

@@ -135,7 +135,7 @@ A phone on the LAN cannot open `*.localhost` URLs, including the qup session QR 
 
 Hot reload works through the URLs. Under portless, qup-web's hot-reload socket connects straight to `ws://localhost:<port>`.
 
-<!-- safari-hmr -->
+Safari blocks that plain `ws://` socket from an HTTPS page, so qup-web has no hot reload in Safari. Use Chrome or Firefox, or `PORTLESS=0`. investlab and green-beard hot reload works in every browser.
 
 #### Rollback
 
