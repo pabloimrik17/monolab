@@ -17,7 +17,11 @@ export default defineConfig({
     // Codecov bundle analysis runs only on the client router: the server bundle is not user-shipped.
     // `router` typed inline: SolidStart's vite option type collapses to `any`
     // (it imports types vinxi 0.5 no longer ships).
+    // Under portless the page is HTTPS but vinxi's HMR socket is plain ws on a random port: connect to it directly.
     vite: ({ router }: { router: "server" | "client" | "server-function" }) => ({
+        ...(process.env["PORTLESS_URL"] != null && {
+            server: { hmr: { protocol: "ws", host: "localhost" } },
+        }),
         plugins:
             router === "client"
                 ? [

@@ -5,7 +5,8 @@
     "type": "module",
     "scripts": {
         "build": "vinxi build",
-        "dev": "vinxi dev --host",
+        "dev": "[ \"$PORTLESS\" = 0 ] || eval \"$(portless env QUP_API_URL=api.qup VITE_API_URL=api.qup)\"; portless",
+        "dev:app": "vinxi dev --host",
         "lint:stylelint": "stylelint 'src/**/*.css'",
         "lint:stylelint:fix": "stylelint --fix 'src/**/*.css'",
         "start": "vinxi start",
