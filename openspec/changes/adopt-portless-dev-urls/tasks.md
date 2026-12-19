@@ -39,7 +39,7 @@ One pull request (#502). No task affects package exports, so no attw validation 
     - Each web's requests arrive only at its own API (check the API logs).
     - No password prompt appears for the new worktree.
     - Remove the test worktrees afterwards.
-- [ ] 3.3 Run `PORTLESS=0 pnpm qup:dev` and `PORTLESS=0 pnpm investlab:dev`. Verify:
+- [x] 3.3 Run `PORTLESS=0 pnpm qup:dev` and `PORTLESS=0 pnpm investlab:dev`. Verify:
     - The apps use the same ports as before this change, and each web loads data from its API.
     - **(human)** A phone on the same network can join a qup session and receives live orders.
 
