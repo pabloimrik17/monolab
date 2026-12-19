@@ -7,9 +7,9 @@ One pull request (#502). No task affects package exports, so no attw validation 
 - [x] 1.1 Add `portless` 0.19.0 as an exact root dev dependency. Verify:
     - `pnpm install` passes with `strictDepBuilds`, and `pnpm exec portless --version` prints 0.19.0.
 - [x] 1.2 Add `portless.json` and the `dev`/`dev:app` scripts to `qup-api` and `qup-web`, and the hot-reload setting to `apps/qup-web/app.config.ts` (design.md, decisions 1 to 4).
-- [ ] 1.3 **(human)** Install the service and trust the certificate from the main checkout, as design.md decision 5 describes. Agree on moving the main checkout before touching it. Verify:
+- [x] 1.3 **(human)** Install the service and trust the certificate from the main checkout, as design.md decision 5 describes. Agree on moving the main checkout before touching it. Verify:
     - `pnpm exec portless service status` reports the service running on port 443.
-- [ ] 1.4 Run `pnpm qup:dev` in this worktree and check the assumptions design.md could not prove by reading. Verify:
+- [x] 1.4 Run `pnpm qup:dev` in this worktree and check the assumptions design.md could not prove by reading. Verify:
     - Nx starts both apps through portless without a terminal prompt.
     - The worktree's hostnames appear in `/etc/hosts` with no password prompt.
     - qup-web loads the menu from its API, with no `ENOTFOUND` and no certificate error.
