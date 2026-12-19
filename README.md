@@ -112,7 +112,7 @@ pnpm exec portless trust
 
 The first installs the proxy as a system service on port 443. The second trusts its local certificate authority. Check both with `pnpm exec portless service status` and `pnpm exec portless doctor`.
 
-The service stores absolute paths to that checkout's portless and to the Node.js that pnpm downloaded. Run `pnpm exec portless service install` again from the main checkout after a portless upgrade, a Node.js upgrade, or deleting `node_modules` (`pnpm monorepo:clean:hard`). The symptom is a dev command that fails because the proxy is not running.
+The service stores absolute paths to that checkout's portless and to the Node.js that pnpm downloaded. The service runs them as root, but your user can write to them, so anything running as you (such as a malicious package's postinstall) could change them and run as root at the next restart. Run `pnpm exec portless service install` again from the main checkout after a portless upgrade, a Node.js upgrade, or deleting `node_modules` (`pnpm monorepo:clean:hard`). The symptom is a dev command that fails because the proxy is not running.
 
 #### Worktrees
 
