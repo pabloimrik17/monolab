@@ -16,20 +16,11 @@
     },
     "@typescript-eslint/strict-void-return": {
       "count": 1
-    },
-    "id-denylist": {
-      "count": 4
     }
   },
   "src/hooks/use-did-mount.hook.ts": {
-    "react-hooks/exhaustive-deps": {
-      "count": 1
-    },
     "tsdoc/syntax": {
       "count": 3
-    },
-    "unicorn/consistent-boolean-name": {
-      "count": 2
     }
   },
   "src/hooks/use-did-mount.integration.tsx": {
@@ -44,24 +35,10 @@
     },
     "no-plusplus": {
       "count": 1
-    },
-    "unicorn/consistent-function-scoping": {
-      "count": 1
-    }
-  },
-  "src/hooks/use-will-unmount.hook.test.ts": {
-    "id-denylist": {
-      "count": 3
     }
   },
   "src/hooks/use-will-unmount.hook.ts": {
-    "react-hooks/exhaustive-deps": {
-      "count": 1
-    },
     "tsdoc/syntax": {
-      "count": 2
-    },
-    "unicorn/consistent-boolean-name": {
       "count": 2
     }
   }

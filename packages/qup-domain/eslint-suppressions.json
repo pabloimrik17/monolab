@@ -79,18 +79,12 @@
     "@typescript-eslint/strict-void-return": {
       "count": 1
     },
-    "unicorn/no-await-expression-member": {
-      "count": 2
-    },
     "unicorn/no-return-array-push": {
       "count": 1
     }
   },
   "src/use-cases/cancel-order.use-case.ts": {
     "array-callback-return": {
-      "count": 1
-    },
-    "unicorn/name-replacements": {
       "count": 1
     }
   },
@@ -101,9 +95,6 @@
     "@typescript-eslint/strict-void-return": {
       "count": 1
     },
-    "unicorn/no-await-expression-member": {
-      "count": 2
-    },
     "unicorn/no-return-array-push": {
       "count": 1
     }
@@ -111,21 +102,10 @@
   "src/use-cases/close-session.use-case.ts": {
     "array-callback-return": {
       "count": 1
-    },
-    "unicorn/name-replacements": {
-      "count": 1
     }
   },
   "src/use-cases/create-menu-item.use-case.legacy.test.ts": {
     "@typescript-eslint/explicit-function-return-type": {
-      "count": 1
-    },
-    "unicorn/no-await-expression-member": {
-      "count": 2
-    }
-  },
-  "src/use-cases/create-menu-item.use-case.ts": {
-    "unicorn/name-replacements": {
       "count": 1
     }
   },
@@ -136,9 +116,6 @@
     "@typescript-eslint/strict-void-return": {
       "count": 1
     },
-    "unicorn/no-await-expression-member": {
-      "count": 6
-    },
     "unicorn/no-return-array-push": {
       "count": 1
     }
@@ -147,14 +124,8 @@
     "eqeqeq": {
       "count": 2
     },
-    "id-length": {
-      "count": 1
-    },
     "no-eq-null": {
       "count": 2
-    },
-    "unicorn/name-replacements": {
-      "count": 3
     }
   },
   "src/use-cases/create-session.use-case.legacy.test.ts": {
@@ -164,49 +135,20 @@
     "@typescript-eslint/strict-void-return": {
       "count": 1
     },
-    "unicorn/no-await-expression-member": {
-      "count": 2
-    },
     "unicorn/no-return-array-push": {
-      "count": 1
-    }
-  },
-  "src/use-cases/create-session.use-case.ts": {
-    "unicorn/name-replacements": {
       "count": 1
     }
   },
   "src/use-cases/delete-menu-item.use-case.legacy.test.ts": {
     "@typescript-eslint/explicit-function-return-type": {
       "count": 2
-    },
-    "unicorn/no-await-expression-member": {
-      "count": 1
-    }
-  },
-  "src/use-cases/delete-menu-item.use-case.ts": {
-    "unicorn/name-replacements": {
-      "count": 1
-    }
-  },
-  "src/use-cases/get-active-sessions.use-case.ts": {
-    "unicorn/name-replacements": {
-      "count": 1
     }
   },
   "src/use-cases/get-menu.use-case.legacy.test.ts": {
     "@typescript-eslint/explicit-function-return-type": {
       "count": 2
     },
-    "unicorn/no-await-expression-member": {
-      "count": 2
-    },
     "unicorn/no-non-function-verb-prefix": {
-      "count": 1
-    }
-  },
-  "src/use-cases/get-menu.use-case.ts": {
-    "unicorn/name-replacements": {
       "count": 1
     }
   },
@@ -217,9 +159,6 @@
     "@typescript-eslint/no-magic-numbers": {
       "count": 6
     },
-    "unicorn/name-replacements": {
-      "count": 1
-    },
     "unicorn/no-non-function-verb-prefix": {
       "count": 1
     }
@@ -228,20 +167,7 @@
     "@typescript-eslint/explicit-function-return-type": {
       "count": 1
     },
-    "unicorn/no-await-expression-member": {
-      "count": 4
-    },
     "unicorn/no-non-function-verb-prefix": {
-      "count": 1
-    }
-  },
-  "src/use-cases/get-session-by-code.use-case.ts": {
-    "unicorn/name-replacements": {
-      "count": 1
-    }
-  },
-  "src/use-cases/get-session-by-id.use-case.ts": {
-    "unicorn/name-replacements": {
       "count": 1
     }
   },
@@ -249,29 +175,13 @@
     "@typescript-eslint/explicit-function-return-type": {
       "count": 1
     },
-    "unicorn/no-await-expression-member": {
-      "count": 1
-    },
     "unicorn/no-non-function-verb-prefix": {
-      "count": 1
-    }
-  },
-  "src/use-cases/get-session-orders.use-case.ts": {
-    "unicorn/name-replacements": {
       "count": 1
     }
   },
   "src/use-cases/update-menu-item.use-case.legacy.test.ts": {
     "@typescript-eslint/explicit-function-return-type": {
       "count": 2
-    },
-    "unicorn/no-await-expression-member": {
-      "count": 2
-    }
-  },
-  "src/use-cases/update-menu-item.use-case.ts": {
-    "unicorn/name-replacements": {
-      "count": 1
     }
   },
   "src/use-cases/update-order-status.use-case.legacy.test.ts": {
@@ -281,18 +191,12 @@
     "@typescript-eslint/strict-void-return": {
       "count": 1
     },
-    "unicorn/no-await-expression-member": {
-      "count": 2
-    },
     "unicorn/no-return-array-push": {
       "count": 1
     }
   },
   "src/use-cases/update-order-status.use-case.ts": {
     "array-callback-return": {
-      "count": 1
-    },
-    "unicorn/name-replacements": {
       "count": 1
     }
   },

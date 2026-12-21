@@ -3,9 +3,6 @@
     "@typescript-eslint/explicit-function-return-type": {
       "count": 4
     },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
     "@typescript-eslint/no-unnecessary-type-parameters": {
       "count": 1
     },
@@ -15,39 +12,24 @@
     "@typescript-eslint/strict-void-return": {
       "count": 2
     },
-    "unicorn/consistent-boolean-name": {
-      "count": 2
-    },
     "unicorn/consistent-class-member-order": {
       "count": 1
     },
     "unicorn/no-return-array-push": {
       "count": 1
-    },
-    "unicorn/no-unreadable-new-expression": {
-      "count": 2
     }
   },
   "src/core/mapper/remote-error.mapper.ts": {
     "@typescript-eslint/no-magic-numbers": {
       "count": 5
-    },
-    "default-case": {
-      "count": 2
     }
   },
   "src/di/container.client.ts": {
-    "@typescript-eslint/prefer-nullish-coalescing": {
-      "count": 1
-    },
     "unicorn/no-top-level-assignment-in-function": {
       "count": 1
     }
   },
   "src/di/container.server.ts": {
-    "@typescript-eslint/prefer-nullish-coalescing": {
-      "count": 1
-    },
     "unicorn/no-top-level-assignment-in-function": {
       "count": 1
     }
@@ -67,18 +49,6 @@
     "@typescript-eslint/explicit-function-return-type": {
       "count": 2
     },
-    "id-denylist": {
-      "count": 2
-    },
-    "id-length": {
-      "count": 1
-    },
-    "unicorn/consistent-boolean-name": {
-      "count": 1
-    },
-    "unicorn/name-replacements": {
-      "count": 1
-    },
     "unicorn/no-computed-property-existence-check": {
       "count": 1
     }
@@ -87,26 +57,11 @@
     "@typescript-eslint/no-magic-numbers": {
       "count": 1
     },
-    "id-denylist": {
-      "count": 2
-    },
-    "id-length": {
-      "count": 1
-    },
-    "no-alert": {
-      "count": 1
-    },
-    "unicorn/name-replacements": {
-      "count": 1
-    },
     "unicorn/no-non-function-verb-prefix": {
       "count": 1
     }
   },
   "src/portfolio/form/portfolio-item.form.legacy.test.ts": {
-    "@typescript-eslint/no-deprecated": {
-      "count": 2
-    },
     "unicorn/no-non-function-verb-prefix": {
       "count": 1
     },
@@ -125,9 +80,6 @@
   "src/portfolio/page/portfolio.page.harness.ts": {
     "@typescript-eslint/explicit-function-return-type": {
       "count": 12
-    },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 6
     },
     "unicorn/no-unreadable-for-of-expression": {
       "count": 1
@@ -149,28 +101,11 @@
   "src/quotes/component/add-ticker.component.tsx": {
     "@typescript-eslint/explicit-function-return-type": {
       "count": 1
-    },
-    "@typescript-eslint/no-deprecated": {
-      "count": 1
-    },
-    "id-denylist": {
-      "count": 4
-    },
-    "id-length": {
-      "count": 2
-    },
-    "unicorn/name-replacements": {
-      "count": 2
     }
   },
   "src/quotes/component/ticker-row.component.tsx": {
     "@typescript-eslint/no-magic-numbers": {
       "count": 2
-    }
-  },
-  "src/quotes/error/quotes-request.error.ts": {
-    "unicorn/custom-error-definition": {
-      "count": 1
     }
   },
   "src/quotes/hook/use-followed-tickers.hook.ts": {
@@ -196,21 +131,6 @@
     },
     "@typescript-eslint/strict-void-return": {
       "count": 29
-    },
-    "id-length": {
-      "count": 2
-    },
-    "unicorn/consistent-function-scoping": {
-      "count": 1
-    },
-    "unicorn/no-array-front-mutation": {
-      "count": 1
-    },
-    "unicorn/no-await-expression-member": {
-      "count": 3
-    },
-    "unicorn/no-unreadable-new-expression": {
-      "count": 1
     }
   },
   "src/quotes/hook/use-quote-polling.hook.ts": {
@@ -226,63 +146,21 @@
     "react-hooks/set-state-in-effect": {
       "count": 1
     },
-    "unicorn/consistent-function-scoping": {
-      "count": 1
-    },
     "unicorn/no-array-callback-reference": {
       "count": 1
-    },
-    "unicorn/no-keyword-prefix": {
-      "count": 2
     }
   },
   "src/roger/component/entry-form.component.tsx": {
     "@typescript-eslint/no-unsafe-enum-assignment": {
       "count": 1
-    },
-    "id-denylist": {
-      "count": 4
-    },
-    "id-length": {
-      "count": 2
-    },
-    "unicorn/name-replacements": {
-      "count": 2
-    },
-    "unicorn/no-keyword-prefix": {
-      "count": 1
     }
   },
   "src/roger/component/entry-row.component.tsx": {
-    "id-denylist": {
-      "count": 2
-    },
-    "id-length": {
-      "count": 1
-    },
-    "no-alert": {
-      "count": 1
-    },
-    "unicorn/name-replacements": {
-      "count": 1
-    },
     "unicorn/no-non-function-verb-prefix": {
       "count": 1
     }
   },
   "src/roger/component/roger-form-shell.component.tsx": {
-    "id-denylist": {
-      "count": 2
-    },
-    "id-length": {
-      "count": 1
-    },
-    "unicorn/consistent-boolean-name": {
-      "count": 1
-    },
-    "unicorn/name-replacements": {
-      "count": 1
-    },
     "unicorn/no-computed-property-existence-check": {
       "count": 1
     }
@@ -307,17 +185,11 @@
     },
     "@typescript-eslint/no-unsafe-enum-assignment": {
       "count": 1
-    },
-    "unicorn/no-keyword-prefix": {
-      "count": 2
     }
   },
   "src/roger/page/roger.page.harness.ts": {
     "@typescript-eslint/explicit-function-return-type": {
       "count": 11
-    },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 9
     },
     "@typescript-eslint/no-use-before-define": {
       "count": 1
@@ -328,9 +200,6 @@
     "unicorn/no-array-callback-reference": {
       "count": 4
     },
-    "unicorn/no-array-front-mutation": {
-      "count": 1
-    },
     "unicorn/no-unreadable-for-of-expression": {
       "count": 1
     },
@@ -340,20 +209,6 @@
   },
   "src/roger/page/roger.page.integration-platform.tsx": {
     "@typescript-eslint/explicit-function-return-type": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "src/roger/page/roger.page.tsx": {
-    "id-denylist": {
-      "count": 2
-    },
-    "id-length": {
-      "count": 1
-    },
-    "unicorn/name-replacements": {
       "count": 1
     }
   },
@@ -367,17 +222,8 @@
     "@typescript-eslint/no-unsafe-enum-comparison": {
       "count": 1
     },
-    "default-case": {
-      "count": 1
-    },
-    "unicorn/consistent-boolean-name": {
-      "count": 1
-    },
     "unicorn/no-array-callback-reference": {
       "count": 2
-    },
-    "unicorn/no-keyword-prefix": {
-      "count": 1
     },
     "unicorn/prefer-default-parameters": {
       "count": 1
@@ -399,14 +245,6 @@
   "src/routes/api.quotes.legacy.test.ts": {
     "@typescript-eslint/strict-void-return": {
       "count": 2
-    },
-    "unicorn/no-unreadable-new-expression": {
-      "count": 1
-    }
-  },
-  "src/routes/api.quotes.ts": {
-    "unicorn/no-unreadable-new-expression": {
-      "count": 1
     }
   },
   "src/routes/portfolio.legacy.test.ts": {
@@ -436,9 +274,6 @@
       "count": 2
     },
     "@typescript-eslint/switch-exhaustiveness-check": {
-      "count": 1
-    },
-    "unicorn/no-unreadable-new-expression": {
       "count": 1
     }
   },

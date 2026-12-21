@@ -5,9 +5,6 @@
     },
     "@typescript-eslint/no-empty-function": {
       "count": 2
-    },
-    "unicorn/consistent-boolean-name": {
-      "count": 1
     }
   },
   "src/base.viewmodel.test.ts": {
@@ -42,9 +39,6 @@
   "src/use-view-model.hook.ts": {
     "@typescript-eslint/no-non-null-assertion": {
       "count": 2
-    },
-    "@typescript-eslint/prefer-nullish-coalescing": {
-      "count": 1
     },
     "react-hooks/refs": {
       "count": 1

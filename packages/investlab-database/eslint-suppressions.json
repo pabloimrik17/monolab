@@ -6,10 +6,5 @@
     "unicorn/no-top-level-side-effects": {
       "count": 1
     }
-  },
-  "src/migrate.ts": {
-    "id-length": {
-      "count": 1
-    }
   }
 }

@@ -2,76 +2,10 @@
   "src/application/client/use-case/portfolio-item-create.use-case.integration.ts": {
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 2
-    },
-    "unicorn/no-await-expression-member": {
-      "count": 6
-    }
-  },
-  "src/application/client/use-case/portfolio-item-create.use-case.ts": {
-    "unicorn/name-replacements": {
-      "count": 1
-    }
-  },
-  "src/application/client/use-case/portfolio-item-delete.use-case.integration.ts": {
-    "unicorn/no-await-expression-member": {
-      "count": 3
-    }
-  },
-  "src/application/client/use-case/portfolio-item-delete.use-case.ts": {
-    "unicorn/name-replacements": {
-      "count": 1
-    }
-  },
-  "src/application/client/use-case/portfolio-item-list.use-case.integration.ts": {
-    "unicorn/no-await-expression-member": {
-      "count": 4
-    }
-  },
-  "src/application/client/use-case/portfolio-item-update.use-case.integration.ts": {
-    "unicorn/no-await-expression-member": {
-      "count": 7
-    }
-  },
-  "src/application/client/use-case/portfolio-item-update.use-case.ts": {
-    "unicorn/name-replacements": {
-      "count": 1
-    }
-  },
-  "src/application/server/use-case/portfolio-item-create.use-case.integration.ts": {
-    "unicorn/no-await-expression-member": {
-      "count": 5
-    }
-  },
-  "src/application/server/use-case/portfolio-item-create.use-case.ts": {
-    "unicorn/name-replacements": {
-      "count": 1
     }
   },
   "src/application/server/use-case/portfolio-item-delete.use-case.integration.ts": {
-    "unicorn/no-await-expression-member": {
-      "count": 5
-    },
     "unicorn/no-non-function-verb-prefix": {
-      "count": 1
-    }
-  },
-  "src/application/server/use-case/portfolio-item-delete.use-case.ts": {
-    "unicorn/name-replacements": {
-      "count": 1
-    }
-  },
-  "src/application/server/use-case/portfolio-item-list.use-case.integration.ts": {
-    "unicorn/no-await-expression-member": {
-      "count": 3
-    }
-  },
-  "src/application/server/use-case/portfolio-item-update.use-case.integration.ts": {
-    "unicorn/no-await-expression-member": {
-      "count": 7
-    }
-  },
-  "src/application/server/use-case/portfolio-item-update.use-case.ts": {
-    "unicorn/name-replacements": {
       "count": 1
     }
   },
@@ -80,23 +14,9 @@
       "count": 1
     }
   },
-  "src/data/server/query/portfolio-item-pg.query.ts": {
-    "id-length": {
-      "count": 1
-    },
-    "unicorn/name-replacements": {
-      "count": 1
-    }
-  },
   "src/data/server/repository/portfolio-item-pg.repository.ts": {
     "@typescript-eslint/no-non-null-assertion": {
       "count": 3
-    },
-    "id-length": {
-      "count": 5
-    },
-    "unicorn/name-replacements": {
-      "count": 1
     },
     "unicorn/no-array-callback-reference": {
       "count": 1
@@ -150,39 +70,16 @@
     "@typescript-eslint/explicit-function-return-type": {
       "count": 2
     },
-    "unicorn/consistent-function-scoping": {
-      "count": 1
-    },
     "unicorn/no-non-function-verb-prefix": {
       "count": 1
-    },
-    "unicorn/no-unreadable-new-expression": {
-      "count": 2
-    }
-  },
-  "src/testing/server/given.ts": {
-    "id-length": {
-      "count": 1
-    },
-    "unicorn/no-await-expression-member": {
-      "count": 4
     }
   },
   "src/testing/server/vitest-integration-global-setup.ts": {
-    "id-length": {
-      "count": 1
-    },
-    "unicorn/no-unreadable-new-expression": {
-      "count": 1
-    },
     "unicorn/prefer-url-href": {
       "count": 1
     }
   },
   "src/testing/server/vitest-integration-setup.ts": {
-    "id-length": {
-      "count": 1
-    },
     "unicorn/prefer-url-href": {
       "count": 1
     }

@@ -8,12 +8,6 @@
     },
     "@typescript-eslint/strict-void-return": {
       "count": 4
-    },
-    "id-denylist": {
-      "count": 1
-    },
-    "id-length": {
-      "count": 2
     }
   },
   "src/use-view-model.hook.test.ts": {

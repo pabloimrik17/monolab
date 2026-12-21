@@ -12,11 +12,6 @@
       "count": 2
     }
   },
-  "src/nullish.test-d.ts": {
-    "unicorn/consistent-function-scoping": {
-      "count": 2
-    }
-  },
   "src/nullish.ts": {
     "@typescript-eslint/no-unnecessary-type-parameters": {
       "count": 1

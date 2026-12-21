@@ -1,8 +1,5 @@
 {
   "src/app.integration-platform.ts": {
-    "unicorn/name-replacements": {
-      "count": 4
-    },
     "unicorn/no-array-sort": {
       "count": 2
     }
@@ -13,9 +10,6 @@
     },
     "@typescript-eslint/no-magic-numbers": {
       "count": 2
-    },
-    "id-length": {
-      "count": 1
     }
   },
   "src/container.ts": {
@@ -27,17 +21,11 @@
     },
     "@typescript-eslint/no-unsafe-member-access": {
       "count": 1
-    },
-    "id-length": {
-      "count": 1
     }
   },
   "src/errors/error-mapping.ts": {
     "@typescript-eslint/no-magic-numbers": {
       "count": 14
-    },
-    "id-length": {
-      "count": 1
     }
   },
   "src/flow/order-flow.harness.ts": {
@@ -46,16 +34,10 @@
     },
     "unicorn/import-style": {
       "count": 1
-    },
-    "unicorn/no-unreadable-new-expression": {
-      "count": 1
     }
   },
   "src/flow/order-flow.integration-platform.ts": {
     "@typescript-eslint/no-unsafe-assignment": {
-      "count": 1
-    },
-    "unicorn/no-await-expression-member": {
       "count": 1
     }
   },
@@ -78,20 +60,11 @@
     "@typescript-eslint/strict-void-return": {
       "count": 1
     },
-    "id-denylist": {
-      "count": 1
-    },
-    "id-length": {
-      "count": 2
-    },
     "tsdoc/syntax": {
       "count": 1
     },
     "unicorn/consistent-class-member-order": {
       "count": 1
-    },
-    "unicorn/name-replacements": {
-      "count": 3
     },
     "unicorn/no-return-array-push": {
       "count": 1
@@ -117,12 +90,6 @@
     },
     "@typescript-eslint/no-magic-numbers": {
       "count": 1
-    },
-    "id-length": {
-      "count": 1
-    },
-    "unicorn/consistent-function-scoping": {
-      "count": 1
     }
   },
   "src/routes/event.routes.harness.ts": {
@@ -137,9 +104,6 @@
     "@typescript-eslint/no-non-null-assertion": {
       "count": 1
     },
-    "id-length": {
-      "count": 1
-    },
     "unicorn/no-non-function-verb-prefix": {
       "count": 1
     },
@@ -150,11 +114,6 @@
   "src/routes/menu.routes.harness.ts": {
     "@typescript-eslint/explicit-function-return-type": {
       "count": 12
-    }
-  },
-  "src/routes/menu.routes.integration-platform.ts": {
-    "id-length": {
-      "count": 1
     }
   },
   "src/routes/menu.routes.ts": {
@@ -173,9 +132,6 @@
     "eqeqeq": {
       "count": 7
     },
-    "id-length": {
-      "count": 8
-    },
     "no-eq-null": {
       "count": 7
     },
@@ -188,11 +144,6 @@
       "count": 11
     }
   },
-  "src/routes/order.routes.integration-platform.ts": {
-    "id-length": {
-      "count": 1
-    }
-  },
   "src/routes/order.routes.ts": {
     "@typescript-eslint/explicit-function-return-type": {
       "count": 1
@@ -203,14 +154,8 @@
     "@typescript-eslint/no-non-null-assertion": {
       "count": 2
     },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
     "eqeqeq": {
       "count": 1
-    },
-    "id-length": {
-      "count": 6
     },
     "no-eq-null": {
       "count": 1
@@ -227,11 +172,6 @@
       "count": 20
     }
   },
-  "src/routes/session.routes.integration-platform.ts": {
-    "id-length": {
-      "count": 1
-    }
-  },
   "src/routes/session.routes.ts": {
     "@typescript-eslint/explicit-function-return-type": {
       "count": 1
@@ -241,9 +181,6 @@
     },
     "@typescript-eslint/no-non-null-assertion": {
       "count": 3
-    },
-    "id-length": {
-      "count": 17
     },
     "unicorn/no-array-callback-reference": {
       "count": 3

@@ -1,46 +1,11 @@
 {
-  "src/application/client/use-case/quote-get.use-case.integration.ts": {
-    "unicorn/no-await-expression-member": {
-      "count": 5
-    }
-  },
-  "src/application/client/use-case/quote-get.use-case.ts": {
-    "unicorn/name-replacements": {
-      "count": 1
-    }
-  },
-  "src/application/client/use-case/quote-list.use-case.integration.ts": {
-    "unicorn/no-await-expression-member": {
-      "count": 5
-    }
-  },
-  "src/application/client/use-case/quote-list.use-case.ts": {
-    "unicorn/name-replacements": {
-      "count": 1
-    }
-  },
   "src/application/client/use-case/ticker-add.use-case.integration.ts": {
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 1
     }
   },
-  "src/application/client/use-case/ticker-add.use-case.ts": {
-    "unicorn/name-replacements": {
-      "count": 1
-    }
-  },
-  "src/application/client/use-case/ticker-list.use-case.ts": {
-    "unicorn/name-replacements": {
-      "count": 1
-    }
-  },
   "src/application/client/use-case/ticker-remove.use-case.integration.ts": {
     "@typescript-eslint/no-unsafe-assignment": {
-      "count": 1
-    }
-  },
-  "src/application/client/use-case/ticker-remove.use-case.ts": {
-    "unicorn/name-replacements": {
       "count": 1
     }
   },
@@ -50,14 +15,6 @@
     },
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 2
-    },
-    "unicorn/no-await-expression-member": {
-      "count": 8
-    }
-  },
-  "src/application/server/use-case/quote-get.use-case.ts": {
-    "unicorn/name-replacements": {
-      "count": 1
     }
   },
   "src/application/server/use-case/quote-list.use-case.integration.ts": {
@@ -69,14 +26,6 @@
     },
     "@typescript-eslint/no-unsafe-return": {
       "count": 1
-    },
-    "unicorn/no-await-expression-member": {
-      "count": 16
-    }
-  },
-  "src/application/server/use-case/quote-list.use-case.ts": {
-    "unicorn/name-replacements": {
-      "count": 1
     }
   },
   "src/data/client/repository/quote-api.repository.ts": {
@@ -87,9 +36,6 @@
   "src/data/server/datasource/quote-finnhub.datasource.ts": {
     "eqeqeq": {
       "count": 2
-    },
-    "id-length": {
-      "count": 1
     },
     "no-eq-null": {
       "count": 2
@@ -109,9 +55,6 @@
   "src/data/server/infra/http/finnhub.client.ts": {
     "@typescript-eslint/no-magic-numbers": {
       "count": 4
-    },
-    "unicorn/custom-error-definition": {
-      "count": 1
     },
     "unicorn/no-array-reduce": {
       "count": 1
@@ -148,21 +91,8 @@
       "count": 1
     }
   },
-  "src/testing/client/given.ts": {
-    "unicorn/no-unreadable-new-expression": {
-      "count": 1
-    }
-  },
   "src/testing/server/given.ts": {
     "@typescript-eslint/explicit-function-return-type": {
-      "count": 1
-    },
-    "unicorn/no-unreadable-new-expression": {
-      "count": 2
-    }
-  },
-  "src/testing/server/vitest-integration-global-setup.ts": {
-    "unicorn/no-unreadable-new-expression": {
       "count": 1
     }
   },

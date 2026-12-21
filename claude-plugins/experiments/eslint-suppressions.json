@@ -3,14 +3,8 @@
     "@typescript-eslint/no-magic-numbers": {
       "count": 2
     },
-    "id-length": {
-      "count": 7
-    },
     "no-plusplus": {
       "count": 5
-    },
-    "unicorn/name-replacements": {
-      "count": 3
     },
     "unicorn/no-array-sort": {
       "count": 2
@@ -23,16 +17,7 @@
     }
   },
   "scripts/assemble-chronology.test.mjs": {
-    "id-length": {
-      "count": 2
-    },
     "unicorn/import-style": {
-      "count": 1
-    },
-    "unicorn/name-replacements": {
-      "count": 1
-    },
-    "unicorn/no-two-element-array-literal-loop": {
       "count": 1
     }
   },
@@ -40,22 +25,10 @@
     "@typescript-eslint/no-magic-numbers": {
       "count": 7
     },
-    "id-length": {
-      "count": 5
-    },
     "no-plusplus": {
       "count": 1
     },
-    "unicorn/consistent-boolean-name": {
-      "count": 2
-    },
     "unicorn/import-style": {
-      "count": 1
-    },
-    "unicorn/name-replacements": {
-      "count": 3
-    },
-    "unicorn/no-await-expression-member": {
       "count": 1
     },
     "unicorn/no-duplicate-loops": {
@@ -72,19 +45,10 @@
     },
     "unicorn/prefer-options-parameter": {
       "count": 1
-    },
-    "unicorn/try-complexity": {
-      "count": 1
     }
   },
   "scripts/build-knowledge-index.test.mjs": {
-    "id-length": {
-      "count": 6
-    },
     "unicorn/import-style": {
-      "count": 1
-    },
-    "unicorn/name-replacements": {
       "count": 1
     },
     "unicorn/text-encoding-identifier-case": {
@@ -95,32 +59,14 @@
     "@typescript-eslint/no-magic-numbers": {
       "count": 3
     },
-    "id-length": {
-      "count": 10
-    },
     "no-plusplus": {
       "count": 6
-    },
-    "unicorn/consistent-boolean-name": {
-      "count": 1
-    },
-    "unicorn/name-replacements": {
-      "count": 2
-    },
-    "unicorn/no-array-front-mutation": {
-      "count": 1
-    },
-    "unicorn/no-await-expression-member": {
-      "count": 1
     },
     "unicorn/no-break-in-nested-loop": {
       "count": 6
     },
     "unicorn/no-exports-in-scripts": {
       "count": 2
-    },
-    "unicorn/no-unreadable-new-expression": {
-      "count": 1
     },
     "unicorn/prefer-continue": {
       "count": 1
@@ -133,16 +79,7 @@
     }
   },
   "scripts/check-dossier.test.mjs": {
-    "id-length": {
-      "count": 13
-    },
-    "unicorn/consistent-function-scoping": {
-      "count": 2
-    },
     "unicorn/import-style": {
-      "count": 1
-    },
-    "unicorn/name-replacements": {
       "count": 1
     },
     "unicorn/no-unsafe-string-replacement": {
@@ -153,16 +90,10 @@
     "@typescript-eslint/no-magic-numbers": {
       "count": 6
     },
-    "id-length": {
-      "count": 4
-    },
     "no-plusplus": {
       "count": 1
     },
     "unicorn/import-style": {
-      "count": 1
-    },
-    "unicorn/no-await-expression-member": {
       "count": 1
     },
     "unicorn/no-computed-property-existence-check": {
@@ -179,14 +110,8 @@
     }
   },
   "scripts/check-knowledge-note.test.mjs": {
-    "id-length": {
-      "count": 15
-    },
     "unicorn/import-style": {
       "count": 1
-    },
-    "unicorn/name-replacements": {
-      "count": 10
     },
     "unicorn/no-unnecessary-parameters": {
       "count": 2
@@ -199,22 +124,10 @@
     "@typescript-eslint/no-magic-numbers": {
       "count": 9
     },
-    "id-denylist": {
-      "count": 6
-    },
-    "id-length": {
-      "count": 2
-    },
     "no-plusplus": {
       "count": 4
     },
     "unicorn/import-style": {
-      "count": 1
-    },
-    "unicorn/name-replacements": {
-      "count": 5
-    },
-    "unicorn/no-await-expression-member": {
       "count": 1
     },
     "unicorn/no-exports-in-scripts": {
@@ -225,14 +138,8 @@
     }
   },
   "scripts/check-source-untouched.test.mjs": {
-    "id-length": {
-      "count": 5
-    },
     "unicorn/import-style": {
       "count": 1
-    },
-    "unicorn/name-replacements": {
-      "count": 7
     }
   },
   "scripts/copy-run-knowledge.mjs": {
@@ -242,29 +149,14 @@
     "@typescript-eslint/no-use-before-define": {
       "count": 1
     },
-    "id-denylist": {
-      "count": 8
-    },
-    "id-length": {
-      "count": 27
-    },
-    "max-lines": {
-      "count": 1
-    },
     "no-nested-ternary": {
       "count": 1
     },
     "no-plusplus": {
       "count": 4
     },
-    "unicorn/consistent-boolean-name": {
-      "count": 4
-    },
     "unicorn/import-style": {
       "count": 1
-    },
-    "unicorn/name-replacements": {
-      "count": 21
     },
     "unicorn/no-array-callback-reference": {
       "count": 1
@@ -275,23 +167,11 @@
     "unicorn/no-array-sort": {
       "count": 4
     },
-    "unicorn/no-await-expression-member": {
-      "count": 1
-    },
     "unicorn/no-break-in-nested-loop": {
       "count": 5
     },
     "unicorn/no-exports-in-scripts": {
       "count": 3
-    },
-    "unicorn/no-for-each": {
-      "count": 1
-    },
-    "unicorn/no-keyword-prefix": {
-      "count": 6
-    },
-    "unicorn/no-unreadable-new-expression": {
-      "count": 1
     },
     "unicorn/prefer-iterator-to-array": {
       "count": 1
@@ -304,20 +184,11 @@
     },
     "unicorn/prefer-string-starts-ends-with": {
       "count": 3
-    },
-    "unicorn/try-complexity": {
-      "count": 1
     }
   },
   "scripts/copy-run-knowledge.test.mjs": {
-    "id-length": {
-      "count": 3
-    },
     "unicorn/import-style": {
       "count": 1
-    },
-    "unicorn/name-replacements": {
-      "count": 21
     },
     "unicorn/no-array-sort": {
       "count": 2
@@ -327,20 +198,8 @@
     "@typescript-eslint/no-magic-numbers": {
       "count": 22
     },
-    "id-length": {
-      "count": 12
-    },
     "no-plusplus": {
       "count": 2
-    },
-    "unicorn/consistent-boolean-name": {
-      "count": 3
-    },
-    "unicorn/name-replacements": {
-      "count": 7
-    },
-    "unicorn/no-await-expression-member": {
-      "count": 1
     },
     "unicorn/no-break-in-nested-loop": {
       "count": 4
@@ -365,17 +224,8 @@
     }
   },
   "scripts/fetch-changelog.test.mjs": {
-    "id-length": {
-      "count": 3
-    },
-    "unicorn/consistent-function-scoping": {
-      "count": 1
-    },
     "unicorn/import-style": {
       "count": 1
-    },
-    "unicorn/name-replacements": {
-      "count": 5
     },
     "unicorn/prefer-await": {
       "count": 1
@@ -385,20 +235,11 @@
     "@typescript-eslint/no-magic-numbers": {
       "count": 9
     },
-    "id-length": {
-      "count": 2
-    },
     "no-plusplus": {
       "count": 1
     },
     "unicorn/import-style": {
       "count": 1
-    },
-    "unicorn/name-replacements": {
-      "count": 14
-    },
-    "unicorn/no-unreadable-new-expression": {
-      "count": 4
     },
     "unicorn/prefer-logical-operator-over-ternary": {
       "count": 2
@@ -411,9 +252,6 @@
     "unicorn/import-style": {
       "count": 1
     },
-    "unicorn/name-replacements": {
-      "count": 8
-    },
     "unicorn/no-array-sort": {
       "count": 1
     }
@@ -421,9 +259,6 @@
   "scripts/lib/changelog-parse.mjs": {
     "@typescript-eslint/no-magic-numbers": {
       "count": 1
-    },
-    "id-length": {
-      "count": 2
     },
     "no-plusplus": {
       "count": 2
@@ -434,31 +269,17 @@
       "count": 1
     }
   },
-  "scripts/lib/engines.mjs": {
-    "unicorn/name-replacements": {
-      "count": 1
-    }
-  },
   "scripts/lib/existing-cache.test.mjs": {
-    "id-length": {
-      "count": 2
-    },
     "no-plusplus": {
       "count": 1
     },
     "unicorn/import-style": {
       "count": 1
-    },
-    "unicorn/name-replacements": {
-      "count": 2
     }
   },
   "scripts/lib/github.mjs": {
     "@typescript-eslint/no-magic-numbers": {
       "count": 4
-    },
-    "unicorn/name-replacements": {
-      "count": 3
     },
     "unicorn/no-top-level-assignment-in-function": {
       "count": 2
@@ -471,22 +292,13 @@
     "@typescript-eslint/no-use-before-define": {
       "count": 10
     },
-    "id-length": {
-      "count": 12
-    },
     "no-nested-ternary": {
       "count": 1
     },
     "no-plusplus": {
       "count": 2
     },
-    "unicorn/consistent-boolean-name": {
-      "count": 1
-    },
     "unicorn/import-style": {
-      "count": 1
-    },
-    "unicorn/name-replacements": {
       "count": 1
     },
     "unicorn/no-array-callback-reference": {
@@ -512,20 +324,11 @@
     }
   },
   "scripts/lib/knowledge.test.mjs": {
-    "id-length": {
-      "count": 1
-    },
     "unicorn/import-style": {
       "count": 1
     }
   },
   "scripts/lib/semver.mjs": {
-    "id-length": {
-      "count": 15
-    },
-    "unicorn/consistent-boolean-name": {
-      "count": 2
-    },
     "unicorn/no-array-callback-reference": {
       "count": 3
     },
@@ -543,16 +346,10 @@
     "@typescript-eslint/no-magic-numbers": {
       "count": 4
     },
-    "id-length": {
-      "count": 7
-    },
     "no-plusplus": {
       "count": 2
     },
     "unicorn/no-array-reduce": {
-      "count": 1
-    },
-    "unicorn/no-await-expression-member": {
       "count": 1
     },
     "unicorn/no-exports-in-scripts": {
@@ -568,9 +365,6 @@
     "@typescript-eslint/no-magic-numbers": {
       "count": 3
     },
-    "id-length": {
-      "count": 1
-    },
     "no-plusplus": {
       "count": 1
     },
@@ -585,13 +379,7 @@
     "@typescript-eslint/no-magic-numbers": {
       "count": 3
     },
-    "id-length": {
-      "count": 2
-    },
     "no-plusplus": {
-      "count": 1
-    },
-    "unicorn/no-await-expression-member": {
       "count": 1
     },
     "unicorn/no-exports-in-scripts": {
@@ -601,9 +389,6 @@
       "count": 1
     },
     "unicorn/prefer-logical-operator-over-ternary": {
-      "count": 1
-    },
-    "unicorn/try-complexity": {
       "count": 1
     }
   }
