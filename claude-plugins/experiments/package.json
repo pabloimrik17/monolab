@@ -4,8 +4,8 @@
     "private": true,
     "description": "Beta skills and commands staging area for monolab",
     "scripts": {
-        "lint:eslint": "eslint --concurrency=auto --max-warnings 529 --prune-suppressions .",
-        "lint:eslint:fix": "eslint --concurrency=auto --max-warnings 529 --fix --prune-suppressions .",
+        "lint:eslint": "eslint --concurrency=auto --max-warnings 527 --prune-suppressions .",
+        "lint:eslint:fix": "eslint --concurrency=auto --max-warnings 527 --fix --prune-suppressions .",
         "test": "vitest run",
         "test:watch": "vitest",
         "test:coverage": "vitest run --coverage",

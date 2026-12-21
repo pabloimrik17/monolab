@@ -243,15 +243,15 @@ export class WebHarness implements AsyncDisposable {
 
     /** Answers any `confirm()` the action raises with `answer`: true accepts it, false cancels it. */
     protected async answeringConfirm(
-        answer: boolean,
+        shouldAccept: boolean,
         action: () => Promise<unknown>,
     ): Promise<void> {
-        const original = globalThis.confirm;
-        globalThis.confirm = () => answer;
+        const doesOriginalConfirm = globalThis.confirm;
+        globalThis.confirm = () => shouldAccept;
         try {
             await action();
         } finally {
-            globalThis.confirm = original;
+            globalThis.confirm = doesOriginalConfirm;
         }
     }
 

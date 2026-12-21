@@ -92,12 +92,12 @@ export const PortfolioItemForm: FC<PortfolioItemFormProps> = ({ instruments, edi
     });
 
     const isSubmitting = fetcher.state !== "idle";
-    const succeeded = fetcher.state === "idle" && result !== undefined && "ok" in result;
+    const didSucceed = fetcher.state === "idle" && result !== undefined && "ok" in result;
     const error = failure?.error ?? null;
 
     useEffect(() => {
-        if (succeeded) onDone();
-    }, [succeeded, onDone]);
+        if (didSucceed) onDone();
+    }, [didSucceed, onDone]);
 
     return (
         <fetcher.Form

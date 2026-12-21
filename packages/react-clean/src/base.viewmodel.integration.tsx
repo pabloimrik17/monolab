@@ -82,15 +82,15 @@ describe("BaseViewModel", () => {
         await unmount();
 
         // After unmount, observable should be completed
-        let emitted = false;
+        let wasEmitted = false;
         viewModel.count$.subscribe({
             next: () => {
-                emitted = true;
+                wasEmitted = true;
             },
             error: () => {},
             complete: () => {},
         });
 
-        expect(emitted).toBe(false);
+        expect(wasEmitted).toBe(false);
     });
 });

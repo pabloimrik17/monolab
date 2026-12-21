@@ -77,9 +77,9 @@ export function parseRangeHeading(line) {
     const asciiIndex = heading.indexOf("->");
     if (unicodeIndex === -1 && asciiIndex === -1) return null;
 
-    const useAscii = asciiIndex !== -1 && (unicodeIndex === -1 || asciiIndex < unicodeIndex);
-    const separatorIndex = useAscii ? asciiIndex : unicodeIndex;
-    const separatorWidth = useAscii ? 2 : 1;
+    const shouldUseAscii = asciiIndex !== -1 && (unicodeIndex === -1 || asciiIndex < unicodeIndex);
+    const separatorIndex = shouldUseAscii ? asciiIndex : unicodeIndex;
+    const separatorWidth = shouldUseAscii ? 2 : 1;
     const from = heading.slice(0, separatorIndex).trim();
     const to = heading.slice(separatorIndex + separatorWidth).trim();
     return from && to ? { from, to } : null;
@@ -177,15 +177,15 @@ function computeSupersededBy(hub) {
 
 function writeBackSupersededBy(hub) {
     let content = hub.content;
-    let changed = false;
+    let hasChanged = false;
     for (let i = 0; i < hub.sections.length; i++) {
         const { marker, rawLine } = hub.sections[i];
         const range = hub.ranges[i];
         if (marker.supersededBy === range.supersededBy) continue;
         content = content.replace(rawLine, withSupersededBy(rawLine, range.supersededBy));
-        changed = true;
+        hasChanged = true;
     }
-    if (changed) {
+    if (hasChanged) {
         // Marker edits change the script-owned pre-image.
         content = appendPreimageMarker(stripPreimageMarker(content));
         writeFileSync(join(hub.dir ?? "", hub.file), content);

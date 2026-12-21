@@ -130,7 +130,7 @@ export function resolveRange(versionPart, allVersions) {
 async function strategyA(ctx, fetchVersions) {
     const { cacheDir, meta, owner, repo, http, useGh } = ctx;
     const resolved = new Map();
-    let fetchErrored = false;
+    let didFetchError = false;
     const branch = await resolveDefaultBranch(owner, repo, { http, useGh });
     if (!branch) return { resolved, fetchErrored: true };
 
@@ -160,7 +160,7 @@ async function strategyA(ctx, fetchVersions) {
                         changelogFiles: [path],
                     });
                 } else if (res.status !== 404) {
-                    fetchErrored = true;
+                    didFetchError = true;
                     continue;
                 }
             }
@@ -193,7 +193,7 @@ async function strategyA(ctx, fetchVersions) {
             const sourceUrl = rawFileUrl(owner, repo, branch, path);
             const res = await http(sourceUrl);
             if (res.status !== 200) {
-                if (res.status !== 404) fetchErrored = true;
+                if (res.status !== 404) didFetchError = true;
                 continue;
             }
             writeRawSource(cacheDir, rawSourceCacheKey(path), res.body);
@@ -212,7 +212,7 @@ async function strategyA(ctx, fetchVersions) {
             }
         }
     }
-    return { resolved, fetchErrored };
+    return { resolved, fetchErrored: didFetchError };
 }
 
 /** Strategy B: GitHub Releases with tag-format probe chain. */
@@ -229,7 +229,7 @@ async function strategyB(ctx, versions, tagTemplatesOverride) {
                 isMonorepo: meta.isMonorepo,
                 cachedFormat: meta.tagFormat,
             });
-        let hit = false;
+        let isHit = false;
         for (const template of templates) {
             if (requestBudget <= 0) {
                 await sleep(1000);
@@ -261,16 +261,16 @@ async function strategyB(ctx, versions, tagTemplatesOverride) {
                 } else {
                     emptyBody.push(version);
                 }
-                hit = true;
+                isHit = true;
                 break;
             }
             if (res.status !== 404) {
                 errored.add(version);
-                hit = true;
+                isHit = true;
                 break;
             }
         }
-        if (!hit) emptyBody.push(version);
+        if (!isHit) emptyBody.push(version);
     }
     return { resolved, strategyCVersions: emptyBody, errored };
 }
@@ -413,9 +413,9 @@ export async function runFetch(argv, dependencies = {}) {
     if (fetchVersions.length > 0) {
         const ctx = { cacheDir, meta, owner, repo: repository_, pkg: args.pkg, http, useGh };
         let resolvedA = new Map();
-        let fetchErroredA = false;
+        let didFetchErrorA = false;
         if (!engineMode) {
-            ({ resolved: resolvedA, fetchErrored: fetchErroredA } = await strategyA(
+            ({ resolved: resolvedA, fetchErrored: didFetchErrorA } = await strategyA(
                 ctx,
                 fetchVersions,
             ));
@@ -447,7 +447,7 @@ export async function runFetch(argv, dependencies = {}) {
             } else {
                 let failReason;
                 let retryable;
-                if (fetchErroredA || errored.has(v)) {
+                if (didFetchErrorA || errored.has(v)) {
                     failReason = "fetch_error";
                     retryable = true;
                 } else if (failedC.has(v)) {

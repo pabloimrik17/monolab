@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, test } from "vitest";
 import {
     appendPreimageMarker,
+    areRangesOverlapping,
     bucketKeyFromGroupId,
     buildRunMarker,
     CHANGESET_STATUSES,
@@ -18,7 +19,6 @@ import {
     parseFrontmatter,
     parseResearchPackages,
     parseRunMarker,
-    rangesOverlap,
     resolveKnowledgeRoot,
     serializeFrontmatter,
     stripPreimageMarker,
@@ -336,8 +336,10 @@ describe("knowledge", () => {
         assert.equal(stripPreimageMarker(written), original);
     });
 
-    test("rangesOverlap and computeDelta agree on boundary (touching, not overlapping)", () => {
-        assert.ok(!rangesOverlap({ from: "1.0.0", to: "2.0.0" }, { from: "2.0.0", to: "3.0.0" }));
+    test("areRangesOverlapping and computeDelta agree on boundary (touching, not overlapping)", () => {
+        assert.ok(
+            !areRangesOverlapping({ from: "1.0.0", to: "2.0.0" }, { from: "2.0.0", to: "3.0.0" }),
+        );
         assert.equal(
             computeDelta({ from: "1.0.0", to: "2.0.0" }, { from: "1.5.0", to: "1.9.0" }),
             null,

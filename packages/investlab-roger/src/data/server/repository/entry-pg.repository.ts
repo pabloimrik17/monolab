@@ -7,8 +7,8 @@ import { EntryConflictError } from "#domain/error/entry.error.ts";
 import { InstrumentNotFoundError } from "@m0n0lab/investlab-catalog";
 import {
     FOREIGN_KEY_VIOLATION,
+    hasSqlState,
     PLATFORM,
-    violates,
     type Db,
 } from "@m0n0lab/investlab-platform/server";
 import type { Entry } from "#domain/model/entry.model.ts";
@@ -24,7 +24,7 @@ export class EntryPgRepository implements EntryRepository {
             .insert((tx) => tx.insert(rogerEntries).values(entryToRow(entry)).returning())
             .map((rows) => entryToDomain(rows[0]!))
             .mapErr((error) =>
-                violates(error, FOREIGN_KEY_VIOLATION)
+                hasSqlState(error, FOREIGN_KEY_VIOLATION)
                     ? new InstrumentNotFoundError(entry.instrumentId)
                     : error,
             );

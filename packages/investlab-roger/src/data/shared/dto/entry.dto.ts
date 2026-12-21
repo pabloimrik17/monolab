@@ -11,7 +11,7 @@ const rogerStateSchema = z.enum([
     "SOLD",
 ]);
 
-const hasAtMostDecimals = (decimals: number) => (value: number) =>
+const atMostDecimals = (decimals: number) => (value: number) =>
     Number(value.toFixed(decimals)) === value;
 
 // Mirror the roger_entries column limits: numeric(14,4), numeric(10,2) and integer.
@@ -19,12 +19,12 @@ const priceSchema = z
     .number()
     .gt(0)
     .max(9_999_999_999.9999)
-    .refine(hasAtMostDecimals(4), "At most 4 decimals");
+    .refine(atMostDecimals(4), "At most 4 decimals");
 const commissionSchema = z
     .number()
     .min(0)
     .max(99_999_999.99)
-    .refine(hasAtMostDecimals(2), "At most 2 decimals");
+    .refine(atMostDecimals(2), "At most 2 decimals");
 const quantitySchema = z.int().gt(0).max(2_147_483_647);
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected YYYY-MM-DD");
 

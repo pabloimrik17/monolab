@@ -13,8 +13,8 @@ export interface CoverageThresholds {
 export function coverageThresholds(
     thresholds: CoverageThresholds,
 ): CoverageThresholds | Record<string, never> {
-    const filtered = process.argv.some(
+    const isProjectFiltered = process.argv.some(
         (arg) => arg === "--project" || arg.startsWith("--project="),
     );
-    return filtered ? {} : thresholds;
+    return isProjectFiltered ? {} : thresholds;
 }

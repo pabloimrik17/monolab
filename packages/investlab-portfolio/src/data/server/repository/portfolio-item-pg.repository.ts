@@ -10,8 +10,8 @@ import { PortfolioItemConflictError } from "#domain/error/portfolio-item.error.t
 import { InstrumentNotFoundError } from "@m0n0lab/investlab-catalog";
 import {
     FOREIGN_KEY_VIOLATION,
+    hasSqlState,
     PLATFORM,
-    violates,
     type Db,
 } from "@m0n0lab/investlab-platform/server";
 import type { PortfolioItem } from "#domain/model/portfolio-item.model.ts";
@@ -29,7 +29,7 @@ export class PortfolioItemPgRepository implements PortfolioItemRepository {
             .insert((tx) => tx.insert(portfolioItems).values(portfolioItemToRow(item)).returning())
             .map((rows) => portfolioItemToDomain(rows[0]!))
             .mapErr((error) =>
-                violates(error, FOREIGN_KEY_VIOLATION)
+                hasSqlState(error, FOREIGN_KEY_VIOLATION)
                     ? new InstrumentNotFoundError(item.instrumentId)
                     : error,
             );

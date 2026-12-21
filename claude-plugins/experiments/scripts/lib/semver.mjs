@@ -52,12 +52,12 @@ export function compare(a, b) {
         const y = bs[i];
         if (x === undefined) return -1;
         if (y === undefined) return 1;
-        const nx = /^\d+$/.test(x);
-        const ny = /^\d+$/.test(y);
-        if (nx && ny) {
+        const isXNumeric = /^\d+$/.test(x);
+        const isYNumeric = /^\d+$/.test(y);
+        if (isXNumeric && isYNumeric) {
             if (Number(x) !== Number(y)) return Number(x) < Number(y) ? -1 : 1;
-        } else if (nx !== ny) {
-            return nx ? -1 : 1;
+        } else if (isXNumeric !== isYNumeric) {
+            return isXNumeric ? -1 : 1;
         } else if (x !== y) {
             return x < y ? -1 : 1;
         }

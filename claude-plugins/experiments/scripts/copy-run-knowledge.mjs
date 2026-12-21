@@ -328,14 +328,14 @@ function titlePackageName(line) {
 
 /** Extracts exact-package titles from H3 or bullet changeset entries. */
 function extractSectionTitles(content, headingRe, packageName) {
-    let inSection = false;
+    let isInSection = false;
     const lines = [];
     for (const line of content.split("\n")) {
         if (/^## /.test(line)) {
-            inSection = headingRe.test(line);
+            isInSection = headingRe.test(line);
             continue;
         }
-        if (inSection) lines.push(line);
+        if (isInSection) lines.push(line);
     }
     const entryRe = lines.some((l) => /^### /.test(l)) ? /^### / : /^-\s/;
     return lines
@@ -357,7 +357,7 @@ function outcomeEntriesForChangeset(cf, projects) {
 function buildHubAppliedInfo(packageName, changesetFiles, projects) {
     if (changesetFiles.length === 0) return { text: "no changeset", anyApplicable: false };
     const blocks = [];
-    let anyApplicable = false;
+    let hasAnyApplicable = false;
     for (const cf of changesetFiles) {
         const content = readFileSync(cf.absPath, "utf8");
         const applicableTitles = extractSectionTitles(content, /^## Applicable/, packageName);
@@ -367,7 +367,7 @@ function buildHubAppliedInfo(packageName, changesetFiles, projects) {
             packageName,
         ).length;
         if (applicableTitles.length === 0 && inapplicableCount === 0) continue;
-        if (applicableTitles.length > 0) anyApplicable = true;
+        if (applicableTitles.length > 0) hasAnyApplicable = true;
         const outcomeEntries = outcomeEntriesForChangeset(cf, projects);
         const statuses = [
             ...new Set(outcomeEntries.map((entry) => changesetStatusText(entry.changeset?.status))),
@@ -382,7 +382,10 @@ function buildHubAppliedInfo(packageName, changesetFiles, projects) {
             ].join("\n"),
         );
     }
-    return { text: blocks.length > 0 ? blocks.join("\n\n") : "_no findings_", anyApplicable };
+    return {
+        text: blocks.length > 0 ? blocks.join("\n\n") : "_no findings_",
+        anyApplicable: hasAnyApplicable,
+    };
 }
 
 function packageOutcomeWord({ text, anyApplicable }) {
@@ -649,10 +652,10 @@ export function copyRunKnowledge({ runDir, outcome = null, synthetic = false, ro
         const existing = existsSync(hubAbsPath)
             ? stripPreimageMarker(readFileSync(hubAbsPath, "utf8"))
             : null;
-        const researchMissing = package_.research === null;
-        const distillNeeded = !researchMissing && universalContent(package_.research) === null;
+        const isResearchMissing = package_.research === null;
+        const isDistillNeeded = !isResearchMissing && universalContent(package_.research) === null;
         const universalText =
-            researchMissing || distillNeeded ? null : universalContent(package_.research);
+            isResearchMissing || isDistillNeeded ? null : universalContent(package_.research);
         const appliedInfo = buildHubAppliedInfo(
             package_.name,
             changesetFiles,
@@ -669,8 +672,8 @@ export function copyRunKnowledge({ runDir, outcome = null, synthetic = false, ro
             createdAt: meta.createdAt,
             synthetic,
             universalText,
-            distillNeeded,
-            researchMissing,
+            distillNeeded: isDistillNeeded,
+            researchMissing: isResearchMissing,
             appliedText: appliedInfo.text,
         });
         mkdirSync(dirname(hubAbsPath), { recursive: true });
@@ -678,8 +681,8 @@ export function copyRunKnowledge({ runDir, outcome = null, synthetic = false, ro
 
         hubs.push(hubRelPath);
         slotCount += 2; // ### Universal + ### Summary
-        if (distillNeeded) distillCount += 1;
-        if (researchMissing) noResearchCount += 1;
+        if (isDistillNeeded) distillCount += 1;
+        if (isResearchMissing) noResearchCount += 1;
         packageRows.push({
             name: package_.name,
             from: package_.from,

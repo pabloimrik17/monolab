@@ -314,7 +314,7 @@ export function bucketKeyFromGroupId(groupId) {
     return groupId.replace(/-\d+$/, "");
 }
 
-export function rangesOverlap(a, b) {
+export function areRangesOverlapping(a, b) {
     return compare(a.from, b.to) < 0 && compare(b.from, a.to) < 0;
 }
 
@@ -341,7 +341,7 @@ export function classifyRange(prior, current) {
     if (compare(prior.to, current.from) <= 0) {
         return { class: "prior", delta: null };
     }
-    if (rangesOverlap(prior, current)) {
+    if (areRangesOverlapping(prior, current)) {
         return { class: "overlap", delta: computeDelta(prior, current) };
     }
     return null;

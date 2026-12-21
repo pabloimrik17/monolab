@@ -336,8 +336,9 @@ export function withNewEntryField(
     field: EntryField,
     value: string,
 ): EntryFieldValues {
-    const sellFollows = field === "buyCommission" && values.sellCommission === values.buyCommission;
-    return { ...values, [field]: value, ...(sellFollows && { sellCommission: value }) };
+    const doesSellFollow =
+        field === "buyCommission" && values.sellCommission === values.buyCommission;
+    return { ...values, [field]: value, ...(doesSellFollow && { sellCommission: value }) };
 }
 
 export type InstrumentChoice =

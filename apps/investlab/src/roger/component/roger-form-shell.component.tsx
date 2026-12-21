@@ -60,12 +60,12 @@ export const RogerFormShell: FC<RogerFormShellProps> = ({
     const result = fetcher.data;
     const failure = result && "error" in result ? result : undefined;
     const isSubmitting = fetcher.state !== "idle";
-    const succeeded = fetcher.state === "idle" && result !== undefined && "ok" in result;
+    const didSucceed = fetcher.state === "idle" && result !== undefined && "ok" in result;
     const error = failure && generalError(failure.error, failure.fieldErrors);
 
     useEffect(() => {
-        if (succeeded) onDone();
-    }, [succeeded, onDone]);
+        if (didSucceed) onDone();
+    }, [didSucceed, onDone]);
 
     return (
         <fetcher.Form

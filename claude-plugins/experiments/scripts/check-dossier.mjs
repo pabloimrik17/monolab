@@ -137,11 +137,11 @@ function titleCase(level) {
 
 /** Expected H2 headings, in order, per level and mode. */
 export function expectedHeadings(level, mode) {
-    const cross = mode === "cross-project";
-    const improvements = cross
+    const isCrossProject = mode === "cross-project";
+    const improvements = isCrossProject
         ? "Improvements (universal — applicability checked per project at apply time)"
         : "Improvements (applicable to this codebase)";
-    const bumpSet = cross ? "Cross-project bump set" : `${titleCase(level)} bump set`;
+    const bumpSet = isCrossProject ? "Cross-project bump set" : `${titleCase(level)} bump set`;
     if (level === "major" || level === "engines") {
         return [
             "Breaking changes & migration",
