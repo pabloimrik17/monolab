@@ -57,17 +57,13 @@ npm install @m0n0lab/http-client
 
 ### Node.js Installation
 
-This project uses Node.js version 26.15.1. To install and use this specific version:
-
-1. Make sure you have [nvm (Node Version Manager)](https://github.com/nvm-sh/nvm) installed
-2. Clone the repository and navigate to the project directory
-3. Run the following command to install and use the correct Node.js version:
+Install [nvm (Node Version Manager)](https://github.com/nvm-sh/nvm), then run this command from the repository root.
 
 ```bash
-nvm use
+nvm install
 ```
 
-This will automatically read the `.nvmrc` file and switch to Node.js version 26.15.1.
+The command reads `.nvmrc`, installs Node.js 26.15.1 if needed and selects it for the current shell.
 
 ### Package Manager Setup
 
