@@ -133,9 +133,9 @@ export function givenRogerWith(...rows: EntryWithInstrumentDto[]): void {
             if (!parsed.success) {
                 return failure("VALIDATION_ERROR", "Unknown view");
             }
-            const sold = parsed.data === "history";
+            const isSold = parsed.data === "history";
             return HttpResponse.json(
-                rows.filter(({ entry }) => (entry.state === RogerState.Sold) === sold),
+                rows.filter(({ entry }) => (entry.state === RogerState.Sold) === isSold),
             );
         }),
         http.post(

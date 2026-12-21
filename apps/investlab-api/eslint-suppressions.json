@@ -118,6 +118,9 @@
     },
     "id-length": {
       "count": 1
+    },
+    "unicorn/consistent-boolean-name": {
+      "count": 1
     }
   },
   "src/core/middleware/request-validation.middleware.ts": {

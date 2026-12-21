@@ -39,10 +39,10 @@ export function tokenizeSelection(selection) {
     }
     const tokens = [];
     let current = "";
-    let inQuotes = false;
+    let isInQuotes = false;
     for (const ch of String(selection)) {
-        if (ch === '"') inQuotes = !inQuotes;
-        else if (ch === "," && !inQuotes) {
+        if (ch === '"') isInQuotes = !isInQuotes;
+        else if (ch === "," && !isInQuotes) {
             tokens.push(current.trim());
             current = "";
         } else current += ch;

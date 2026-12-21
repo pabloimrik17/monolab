@@ -5,6 +5,9 @@
     },
     "@typescript-eslint/no-empty-function": {
       "count": 2
+    },
+    "unicorn/consistent-boolean-name": {
+      "count": 1
     }
   },
   "src/base.viewmodel.test.ts": {

@@ -11,17 +11,17 @@ import { HttpClient } from "#shared/http/http.client.ts";
  */
 function createRedis(url: string): Redis {
     const redis = new Redis(url, { lazyConnect: true, maxRetriesPerRequest: 0 });
-    let down = false;
+    let isDown = false;
     redis.on("error", (error: Error) => {
-        if (down) {
+        if (isDown) {
             return;
         }
 
-        down = true;
+        isDown = true;
         console.warn(`[Redis] unreachable, retrying in the background: ${error.message}`);
     });
     redis.on("ready", () => {
-        down = false;
+        isDown = false;
     });
     return redis;
 }

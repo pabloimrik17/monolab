@@ -138,24 +138,24 @@ export function writeVerifiedVersion(cacheDir, version, content, meta) {
     const remoteSha = sha256(content);
     const bodyPath = join(cacheDir, `${version}.md`);
     let attempts = 0;
-    let verified = false;
-    while (attempts < 3 && !verified) {
+    let isVerified = false;
+    while (attempts < 3 && !isVerified) {
         attempts++;
         writeFileSync(bodyPath, content);
-        verified = sha256(readFileSync(bodyPath, "utf8")) === remoteSha;
+        isVerified = sha256(readFileSync(bodyPath, "utf8")) === remoteSha;
     }
-    if (!verified && existsSync(bodyPath)) unlinkSync(bodyPath);
+    if (!isVerified && existsSync(bodyPath)) unlinkSync(bodyPath);
     const now = new Date().toISOString();
     const versionMeta = {
         version,
-        status: verified ? "verified" : "failed",
-        source: verified ? meta.source : null,
-        sourceUrl: verified ? meta.sourceUrl : null,
+        status: isVerified ? "verified" : "failed",
+        source: isVerified ? meta.source : null,
+        sourceUrl: isVerified ? meta.sourceUrl : null,
         fetchedAt: now,
-        sha256: verified ? remoteSha : null,
+        sha256: isVerified ? remoteSha : null,
         remoteSha256: remoteSha,
-        byteSize: verified ? Buffer.byteLength(content) : null,
-        failReason: verified ? null : "write_verification_failed",
+        byteSize: isVerified ? Buffer.byteLength(content) : null,
+        failReason: isVerified ? null : "write_verification_failed",
         retryable: true,
         attempts,
         lastAttempt: now,

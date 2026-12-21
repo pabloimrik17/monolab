@@ -14,7 +14,7 @@ export default async function handleRequest(
     _loadContext: RouterContextProvider,
 ) {
     return new Promise((resolve, reject) => {
-        let shellRendered = false;
+        let isShellRendered = false;
         const { pipe, abort } = renderToPipeableStream(
             <ServerRouter
                 context={routerContext}
@@ -22,7 +22,7 @@ export default async function handleRequest(
             />,
             {
                 onShellReady() {
-                    shellRendered = true;
+                    isShellRendered = true;
                     const body = new PassThrough();
                     const stream = createReadableStreamFromReadable(body);
                     responseHeaders.set("Content-Type", "text/html");
@@ -39,7 +39,7 @@ export default async function handleRequest(
                 },
                 onError(error: unknown) {
                     responseStatusCode = 500;
-                    if (shellRendered) {
+                    if (isShellRendered) {
                         console.error(error);
                     }
                 },

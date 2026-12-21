@@ -46,6 +46,9 @@
     "no-plusplus": {
       "count": 1
     },
+    "unicorn/consistent-boolean-name": {
+      "count": 2
+    },
     "unicorn/import-style": {
       "count": 1
     },
@@ -97,6 +100,9 @@
     },
     "no-plusplus": {
       "count": 6
+    },
+    "unicorn/consistent-boolean-name": {
+      "count": 1
     },
     "unicorn/name-replacements": {
       "count": 2
@@ -251,6 +257,9 @@
     "no-plusplus": {
       "count": 4
     },
+    "unicorn/consistent-boolean-name": {
+      "count": 4
+    },
     "unicorn/import-style": {
       "count": 1
     },
@@ -323,6 +332,9 @@
     },
     "no-plusplus": {
       "count": 2
+    },
+    "unicorn/consistent-boolean-name": {
+      "count": 3
     },
     "unicorn/name-replacements": {
       "count": 7
@@ -468,6 +480,9 @@
     "no-plusplus": {
       "count": 2
     },
+    "unicorn/consistent-boolean-name": {
+      "count": 1
+    },
     "unicorn/import-style": {
       "count": 1
     },
@@ -507,6 +522,9 @@
   "scripts/lib/semver.mjs": {
     "id-length": {
       "count": 15
+    },
+    "unicorn/consistent-boolean-name": {
+      "count": 2
     },
     "unicorn/no-array-callback-reference": {
       "count": 3

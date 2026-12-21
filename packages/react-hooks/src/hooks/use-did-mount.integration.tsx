@@ -37,17 +37,17 @@ describe("useDidMount", () => {
     });
 
     test("useDidMount with async callback in browser", async () => {
-        let resolved = false;
+        let isResolved = false;
         const asyncOnMount = async () => {
             await new Promise((resolve) => setTimeout(resolve, 10));
-            resolved = true;
+            isResolved = true;
         };
 
         const screen = await render(<TestComponent onMount={asyncOnMount} />);
 
         await vi.waitFor(
             () => {
-                expect(resolved).toBe(true);
+                expect(isResolved).toBe(true);
             },
             { timeout: 100 },
         );

@@ -35,7 +35,7 @@ export function createQuotePoller(client: QuoteSource, options: QuotePollerOptio
     let interval = clampInterval(options.interval ?? DEFAULT_INTERVAL);
     let tickers: string[] = [];
     let timerId: ReturnType<typeof setTimeout> | null = null;
-    let polling = false;
+    let isPolling = false;
     let generation = 0;
 
     const { onUpdate, onError } = options;
@@ -45,7 +45,7 @@ export function createQuotePoller(client: QuoteSource, options: QuotePollerOptio
     }
 
     async function poll(pollGeneration: number): Promise<void> {
-        const isCurrent = () => polling && pollGeneration === generation;
+        const isCurrent = () => isPolling && pollGeneration === generation;
 
         const result = tickers.length > 0 ? await client.getQuotes(tickers) : null;
 
@@ -66,19 +66,19 @@ export function createQuotePoller(client: QuoteSource, options: QuotePollerOptio
 
     return {
         start(initialTickers: string[]): void {
-            if (polling) {
+            if (isPolling) {
                 return;
             }
 
             generation++;
             tickers = initialTickers.map((t) => t.toUpperCase());
-            polling = true;
+            isPolling = true;
 
             void poll(generation);
         },
 
         stop(): void {
-            polling = false;
+            isPolling = false;
             generation++;
 
             if (timerId === null) {
@@ -97,7 +97,7 @@ export function createQuotePoller(client: QuoteSource, options: QuotePollerOptio
             tickers = newTickers.map((t) => t.toUpperCase());
         },
 
-        isPolling: (): boolean => polling,
+        isPolling: (): boolean => isPolling,
     };
 }
 

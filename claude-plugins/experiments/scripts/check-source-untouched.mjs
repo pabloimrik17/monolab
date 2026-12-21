@@ -137,9 +137,9 @@ function main() {
             fail(`cannot read baseline: ${error.message}`);
         }
         const changed = diffStates(baseline, captureState(args.dir));
-        const ok = changed.length === 0;
-        process.stdout.write(`${JSON.stringify({ ok, changed }, null, 2)}\n`);
-        process.exit(ok ? 0 : 1);
+        const isOk = changed.length === 0;
+        process.stdout.write(`${JSON.stringify({ ok: isOk, changed }, null, 2)}\n`);
+        process.exit(isOk ? 0 : 1);
     }
     fail('mode must be "snapshot" or "check"');
 }

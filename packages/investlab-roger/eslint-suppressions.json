@@ -159,6 +159,9 @@
     "@typescript-eslint/no-magic-numbers": {
       "count": 5
     },
+    "unicorn/consistent-boolean-name": {
+      "count": 1
+    },
     "unicorn/no-keyword-prefix": {
       "count": 1
     },
@@ -177,6 +180,9 @@
     },
     "array-callback-return": {
       "count": 2
+    },
+    "unicorn/consistent-boolean-name": {
+      "count": 1
     },
     "unicorn/consistent-class-member-order": {
       "count": 1

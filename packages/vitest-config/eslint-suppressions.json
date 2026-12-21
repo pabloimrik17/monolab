@@ -1,2 +1,7 @@
 {
+  "src/coverage-thresholds.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 1
+    }
+  }
 }

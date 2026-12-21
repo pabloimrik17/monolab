@@ -71,10 +71,10 @@ class ObservedEventBus implements EventBus {
     on<T>(event: string, handler: (payload: T) => void): () => void {
         const dispose = this.bus.on(event, handler);
         this.active += 1;
-        let disposed = false;
+        let isDisposed = false;
         return () => {
-            if (!disposed) {
-                disposed = true;
+            if (!isDisposed) {
+                isDisposed = true;
                 this.active -= 1;
             }
             dispose();
