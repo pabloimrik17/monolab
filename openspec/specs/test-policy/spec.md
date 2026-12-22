@@ -355,9 +355,9 @@ ESLint SHALL check every test file kind with `@vitest/eslint-plugin`: `vitest/re
 - **WHEN** a test nests a `describe` inside a behaviour's `describe`
 - **THEN** `lint:eslint` warns with `vitest/max-nested-describe`
 
-### Requirement: Test files follow the fleet's Vitest lint rules
+### Requirement: Test files follow the Vitest lint rules
 
-ESLint SHALL apply to every test file the fleet's Vitest rule values: `vitest/valid-expect` and `vitest/valid-title` as errors, `vitest/no-focused-tests` as a fixable warning, and `vitest/no-disabled-tests`, `vitest/max-nested-describe` and `vitest/require-top-level-describe` as warnings. No Vitest preset and no `settings.vitest` SHALL be configured.
+ESLint SHALL apply to every test file these Vitest rule values: `vitest/valid-expect` and `vitest/valid-title` as errors, `vitest/no-focused-tests` as a fixable warning, and `vitest/no-disabled-tests`, `vitest/max-nested-describe` and `vitest/require-top-level-describe` as warnings. No Vitest preset and no `settings.vitest` SHALL be configured.
 
 #### Scenario: Focused test left behind
 

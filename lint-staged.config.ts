@@ -50,6 +50,9 @@ export default defineConfig({
     "**/*": [
         "oxfmt --no-error-on-unmatched-pattern",
         (filenames: readonly string[]): string =>
+            // Revisit when no eslint-suppressions.json records a hit: then delete those files,
+            // their copy in .husky/pre-commit, --prune-suppressions and --suppressions-location
+            // here and in the lint scripts, and CI's recorded-counts step.
             `${affected("lint:eslint:fix", filenames)} -- --suppressions-location=${SUPPRESSIONS_COPY}`,
         // Each fixer writes only its own file type, so they can run together.
         (filenames: readonly string[]): string[] => [
