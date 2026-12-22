@@ -3,7 +3,7 @@ import { useState, type FC } from "react";
 import { BehaviorSubject } from "rxjs";
 import { describe, expect, test } from "vitest";
 import { render } from "vitest-browser-react";
-import { useDidMount, useWillUnmount } from "@m0n0lab/react-hooks";
+import { useMount, useUnmount } from "@m0n0lab/react-hooks";
 import { BaseViewModel } from "./base.viewmodel.ts";
 
 @injectable()
@@ -32,13 +32,13 @@ interface TestComponentProps {
 const TestComponent: FC<TestComponentProps> = ({ viewModel }) => {
     const [count, setCount] = useState(0);
 
-    useDidMount(() => {
+    useMount(() => {
         viewModel.didMount();
         const sub = viewModel.count$.subscribe(setCount);
         viewModel.addSub(sub);
     });
 
-    useWillUnmount(() => {
+    useUnmount(() => {
         viewModel.willUnmount();
     });
 
