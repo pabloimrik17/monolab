@@ -116,11 +116,11 @@ The service stores absolute paths to that checkout's portless and to the Node.js
 
 #### Worktrees
 
-A linked worktree gets its branch's last segment, lowercased, in front of each URL. Branch `feature/foo` is served at `https://foo.investlab.localhost`. The main checkout gets the plain URLs. This works with or without Worktrunk and needs no per-worktree configuration.
+A linked worktree gets its whole branch name in front of each URL, so that `feature/same` and `fix/same` do not share one. The name is lowercased, other characters than letters, digits and hyphens become hyphens, and repeated or outer hyphens are dropped. Branch `feature/foo` is served at `https://feature-foo.investlab.localhost`. The main checkout gets the plain URLs. This works with or without Worktrunk and needs no per-worktree configuration.
 
-- A detached HEAD in a linked worktree gets no prefix and competes for the plain URL. Create a branch or set `PORTLESS_PREFIX`.
-- Two branches with the same last segment clash. So does a branch ending in `api`, which takes the main checkout's API hostnames (`api.investlab.localhost`).
-- A prefix longer than 63 characters, the DNS label limit, is cut and ends in a short hash, so the URL still works but is harder to read.
+- A linked worktree on a detached HEAD, or on a branch named `main` or `master`, gets no prefix and competes for the plain URL. Use another branch or set `PORTLESS_PREFIX`.
+- Two branches clash only when their names become the same after that conversion, such as `fix/a-b` and `fix/a/b`. A branch named just `api` takes the main checkout's API hostnames (`api.investlab.localhost`).
+- A prefix longer than 63 characters, the DNS label limit, is cut to at most 63, ending in a short hash, so the URL still works but is harder to read.
 - A dev run that was killed can leave its routes behind. `pnpm exec portless prune` removes them.
 - `wt urls` lists the active URLs. Worktrunk asks you to approve the alias the first time. Without Worktrunk, run `pnpm exec portless list`.
 
