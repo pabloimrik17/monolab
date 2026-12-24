@@ -3,8 +3,10 @@ import { createSignal } from "solid-js";
 import { BaseViewModel } from "@m0n0lab/solid-clean";
 import { getPublicGuestOrders } from "../server/data.ts";
 import { createCoalescingRefetch } from "../services/coalescing-refetch.ts";
+import { createLiveStream } from "../services/live-stream.ts";
 import { SESSION_ORDER_EVENTS, sessionEventsUrl } from "../services/sse-url.ts";
 import type { CoalescingRefetch } from "../services/coalescing-refetch.ts";
+import type { LiveStream } from "../services/live-stream.ts";
 import type { PublicOrderSummaryDto } from "@m0n0lab/qup-shared";
 
 @injectable()
@@ -15,7 +17,6 @@ export class OrderStatusViewModel extends BaseViewModel {
     private _sessionCode = "";
     private _guestName = "";
     private _refetch: CoalescingRefetch | null = null;
-    private _eventSource: EventSource | null = null;
 
     get loading() {
         return this._loading[0];
@@ -54,6 +55,8 @@ export class OrderStatusViewModel extends BaseViewModel {
                 this._error[1](e instanceof Error ? e.message : "Failed to load orders"),
         });
         this.addCleanup(() => this._refetch?.stop());
+        const stream = this.createStream();
+        this.addCleanup(() => stream.stop());
 
         await this._refetch.trigger();
         this._loading[1](false);
@@ -61,30 +64,16 @@ export class OrderStatusViewModel extends BaseViewModel {
         // A stream opened for a session this screen could not read only errors; nothing to
         // keep live until the first read has actually landed.
         if (!this._error[0]()) {
-            this.connectSSE();
+            stream.open(sessionEventsUrl(this._sessionCode));
         }
     }
 
-    private connectSSE(): void {
-        const es = new EventSource(sessionEventsUrl(this._sessionCode));
-
-        // The API sends named SSE events, which never reach `onmessage`.
-        for (const event of SESSION_ORDER_EVENTS) {
-            es.addEventListener(event, () => void this._refetch?.trigger());
-        }
-
-        es.onerror = () => {
-            // EventSource auto-reconnects; the screen keeps the orders it last read.
-        };
-
-        this._eventSource = es;
-        this.addCleanup(() => this.disconnectSSE());
-    }
-
-    private disconnectSSE(): void {
-        if (this._eventSource) {
-            this._eventSource.close();
-            this._eventSource = null;
-        }
+    // While the stream is down the screen keeps the orders it last read.
+    private createStream(): LiveStream {
+        const refetch = () => void this._refetch?.trigger();
+        return createLiveStream({
+            listeners: Object.fromEntries(SESSION_ORDER_EVENTS.map((event) => [event, refetch])),
+            onReconnect: refetch,
+        });
     }
 }
