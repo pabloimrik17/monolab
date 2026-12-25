@@ -2,8 +2,8 @@ import { type KnipConfig } from "knip";
 
 export default {
     ignore: ["validate-branch-name.config.cjs", ".expect/**"],
-    // POSIX `diff` (root `lint:legacy-tests`), a system binary; `eval` (web `dev` scripts), a shell builtin. Neither is a package
-    ignoreBinaries: ["diff", "eval"],
+    // POSIX `diff` (root `lint:legacy-tests`), a system binary, not a package
+    ignoreBinaries: ["diff"],
     // tslib: emitted helpers via `importHelpers` in tsconfig.base.json, never imported in source.
     // Feeds `extends: markdownlint/style/prettier` in .markdownlint.jsonc and pairs with markdownlint-cli
     ignoreDependencies: ["markdownlint", "tslib"],

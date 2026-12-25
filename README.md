@@ -129,7 +129,7 @@ A linked worktree gets its whole branch name in front of each URL, so that `feat
 
 `PORTLESS=0 pnpm qup:dev` and `PORTLESS=0 pnpm investlab:dev` run without the proxy, on the ports used before portless: qup web 3000, qup-api 3001, investlab web 5173, investlab-api 3002.
 
-The web apps then skip `portless env`. qup-web reads `QUP_API_URL` from `apps/qup-web/.env` (default `http://localhost:3001`). investlab reads `INVESTLAB_API_URL` from its `.env.schema` (`http://localhost:3002`). qup-web's event stream falls back to port 3001 on the page's host.
+qup-web then reads `QUP_API_URL` from `apps/qup-web/.env` (default `http://localhost:3001`). investlab reads `INVESTLAB_API_URL` from its `.env.schema` (`http://localhost:3002`). qup-web's event stream falls back to port 3001 on the page's host.
 
 A phone on the LAN cannot open `*.localhost` URLs, including the qup session QR code. Use `PORTLESS=0` for phone testing.
 

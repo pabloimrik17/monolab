@@ -1,8 +1,17 @@
 import { codecovVitePlugin } from "@codecov/vite-plugin";
 import { reactRouter } from "@react-router/dev/vite";
-import { varlockVitePlugin } from "@varlock/vite-integration";
 import { msw } from "msw/vite";
 import { defineConfig, type PluginOption } from "vite";
+
+// Under portless, call the API of the same worktree. The varlock plugin copies process.env when it is imported, so set the URL before that.
+const portlessUrl = process.env["PORTLESS_URL"];
+if (portlessUrl != null) {
+    process.env["INVESTLAB_API_URL"] = portlessUrl.replace(
+        "investlab.localhost",
+        "api.investlab.localhost",
+    );
+}
+const { varlockVitePlugin } = await import("@varlock/vite-integration");
 
 // codecovVitePlugin still declares vite@^6 in peerDependencies; cast keeps the
 // plugin usable until @codecov/vite-plugin advertises vite@7 support. Drop the
