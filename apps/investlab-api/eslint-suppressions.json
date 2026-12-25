@@ -1,0 +1,190 @@
+{
+  "src/app.integration-platform.ts": {
+    "unicorn/no-array-sort": {
+      "count": 2
+    }
+  },
+  "src/app.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 1
+    }
+  },
+  "src/catalog/mapper/instrument-dto.mapper.ts": {
+    "eqeqeq": {
+      "count": 3
+    },
+    "no-eq-null": {
+      "count": 3
+    }
+  },
+  "src/catalog/route/instrument.route.harness.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 12
+    }
+  },
+  "src/catalog/route/instrument.route.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 2
+    },
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unsafe-enum-assignment": {
+      "count": 7
+    },
+    "unicorn/no-array-callback-reference": {
+      "count": 1
+    },
+    "unicorn/no-non-function-verb-prefix": {
+      "count": 1
+    }
+  },
+  "src/core/error/request-validation.error.ts": {
+    "unicorn/consistent-class-member-order": {
+      "count": 1
+    }
+  },
+  "src/core/harness/api.harness.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 5
+    },
+    "@typescript-eslint/no-unnecessary-type-parameters": {
+      "count": 1
+    },
+    "@typescript-eslint/strict-void-return": {
+      "count": 3
+    },
+    "tsdoc/syntax": {
+      "count": 1
+    },
+    "unicorn/consistent-class-member-order": {
+      "count": 1
+    },
+    "unicorn/no-return-array-push": {
+      "count": 1
+    }
+  },
+  "src/core/mapper/error-http.mapper.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 3
+    },
+    "@typescript-eslint/no-unsafe-argument": {
+      "count": 1
+    }
+  },
+  "src/core/mapper/result-http.mapper.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unnecessary-type-parameters": {
+      "count": 1
+    }
+  },
+  "src/core/middleware/bearer-auth.middleware.ts": {
+    "@typescript-eslint/no-invalid-void-type": {
+      "count": 1
+    },
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 1
+    }
+  },
+  "src/core/middleware/request-validation.middleware.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 2
+    }
+  },
+  "src/core/route/health.route.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 1
+    }
+  },
+  "src/index.ts": {
+    "@typescript-eslint/strict-void-return": {
+      "count": 1
+    },
+    "unicorn/no-process-exit": {
+      "count": 1
+    }
+  },
+  "src/portfolio/route/portfolio-item.route.harness.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 15
+    }
+  },
+  "src/portfolio/route/portfolio-item.route.integration-platform.ts": {
+    "@typescript-eslint/no-unsafe-assignment": {
+      "count": 2
+    }
+  },
+  "src/portfolio/route/portfolio-item.route.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 1
+    },
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 1
+    },
+    "eqeqeq": {
+      "count": 1
+    },
+    "no-eq-null": {
+      "count": 1
+    },
+    "unicorn/no-array-callback-reference": {
+      "count": 1
+    },
+    "unicorn/no-non-function-verb-prefix": {
+      "count": 1
+    }
+  },
+  "src/quotes/route/quote.route.harness.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 3
+    },
+    "unicorn/no-array-callback-reference": {
+      "count": 1
+    }
+  },
+  "src/quotes/route/quote.route.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 1
+    },
+    "unicorn/no-array-callback-reference": {
+      "count": 1
+    }
+  },
+  "src/roger/route/entry.route.harness.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 17
+    }
+  },
+  "src/roger/route/entry.route.integration-platform.ts": {
+    "@typescript-eslint/no-unsafe-assignment": {
+      "count": 1
+    }
+  },
+  "src/roger/route/entry.route.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 2
+    },
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 2
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unsafe-enum-assignment": {
+      "count": 3
+    },
+    "unicorn/no-non-function-verb-prefix": {
+      "count": 1
+    }
+  },
+  "tsdown.config.ts": {
+    "eqeqeq": {
+      "count": 1
+    },
+    "no-eq-null": {
+      "count": 1
+    }
+  }
+}

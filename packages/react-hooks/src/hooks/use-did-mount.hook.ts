@@ -5,19 +5,20 @@ import { useEffect } from "react";
  * is mounted, effectively replicating the behavior of the componentDidMount
  * lifecycle method in class-based components.
  *
- * @param {() => Promise<void> | void} didMountFn - A callback function
+ * @param {() => Promise<void> | void} onMount - A callback function
  * to be executed once after the component is mounted. This function can
  * optionally return a promise for asynchronous operations.
  *
  * @returns {void}
  */
-export const useDidMount = (didMountFn: () => Promise<void> | void): void => {
+// eslint-disable-next-line unicorn/consistent-boolean-name -- `useDidMount` is part of this package's published API.
+export const useDidMount = (onMount: () => Promise<void> | void): void => {
     useEffect(() => {
         async function execute(): Promise<void> {
             try {
-                await didMountFn();
-            } catch (err) {
-                console.error("[useDidMount] error", err);
+                await onMount();
+            } catch (error) {
+                console.error("[useDidMount] error", error);
             }
         }
         void execute();

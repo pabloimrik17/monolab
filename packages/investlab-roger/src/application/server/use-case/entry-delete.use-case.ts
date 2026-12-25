@@ -15,12 +15,10 @@ export class EntryDeleteUseCase {
     ) {}
 
     execute(id: string): ResultAsync<void, EntryDeleteError> {
-        return this.entryRepo.findById(id).andThen((entry) => {
-            if (!entry) {
-                return errAsync(new EntryNotFoundError(id));
-            }
-
-            return this.entryRepo.delete(id);
-        });
+        return this.entryRepo
+            .findById(id)
+            .andThen((entry) =>
+                entry ? this.entryRepo.delete(id) : errAsync(new EntryNotFoundError(id)),
+            );
     }
 }

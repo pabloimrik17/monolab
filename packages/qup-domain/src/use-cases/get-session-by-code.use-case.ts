@@ -1,5 +1,5 @@
 import { inject, injectable } from "inversify";
-import { type ResultAsync, errAsync, okAsync } from "neverthrow";
+import { errAsync, okAsync, type ResultAsync } from "neverthrow";
 import {
     SessionClosedError as SessionClosedErrorClass,
     SessionNotFoundError as SessionNotFoundErrorClass,

@@ -24,24 +24,28 @@ export class OrderStatus {
     }
 
     transitionTo(target: OrderStatus): Result<OrderStatus, InvalidTransitionError> {
-        if (!this.canTransitionTo(target)) {
-            return err(new InvalidTransitionError(this._value, target._value));
-        }
-        return ok(target);
+        return this.canTransitionTo(target)
+            ? ok(target)
+            : err(new InvalidTransitionError(this._value, target._value));
     }
 
     static from(value: string): OrderStatus {
         switch (value) {
-            case "PENDING":
+            case "PENDING": {
                 return OrderStatus.PENDING;
-            case "PREPARING":
+            }
+            case "PREPARING": {
                 return OrderStatus.PREPARING;
-            case "DONE":
+            }
+            case "DONE": {
                 return OrderStatus.DONE;
-            case "CANCELLED":
+            }
+            case "CANCELLED": {
                 return OrderStatus.CANCELLED;
-            default:
+            }
+            default: {
                 throw new Error(`Unknown order status: ${value}`);
+            }
         }
     }
 

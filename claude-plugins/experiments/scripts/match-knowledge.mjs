@@ -23,7 +23,7 @@ function parseArgs(argv) {
 }
 
 function readGroupsInput(value) {
-    const raw = value === "-" ? readFileSync(0, "utf8") : readFileSync(value, "utf8");
+    const raw = readFileSync(value === "-" ? 0 : value, "utf8");
     return JSON.parse(raw);
 }
 
@@ -57,8 +57,8 @@ function isExcluded(range) {
     return range.synthetic === true || range.status === "draft";
 }
 
-function candidatesForPackage(index, pkg) {
-    const entry = index.packages.find((p) => p.name === pkg.name);
+function candidatesForPackage(index, package_) {
+    const entry = index.packages.find((p) => p.name === package_.name);
     if (!entry) return [];
     return entry.ranges
         .filter((range) => !isExcluded(range))
@@ -68,7 +68,7 @@ function candidatesForPackage(index, pkg) {
             try {
                 classified = classifyRange(
                     { from: range.from, to: range.to },
-                    { from: pkg.from, to: pkg.to },
+                    { from: package_.from, to: package_.to },
                 );
             } catch {
                 return null;
@@ -106,14 +106,14 @@ export function matchKnowledge(index, groupsInput) {
     const hits = [];
     const related = [];
 
-    for (const pkg of packages) {
-        const best = pickBest(candidatesForPackage(index, pkg));
+    for (const package_ of packages) {
+        const best = pickBest(candidatesForPackage(index, package_));
         if (best) {
             hits.push({
-                name: pkg.name,
-                from: pkg.from,
-                to: pkg.to,
-                groupId: pkg.groupId,
+                name: package_.name,
+                from: package_.from,
+                to: package_.to,
+                groupId: package_.groupId,
                 class: best.class,
                 runId: best.range.runId,
                 priorFrom: best.range.from,
@@ -128,9 +128,14 @@ export function matchKnowledge(index, groupsInput) {
             });
             continue;
         }
-        const hubs = relatedHubsForBucket(index, pkg.bucketKey, pkg.name);
+        const hubs = relatedHubsForBucket(index, package_.bucketKey, package_.name);
         if (hubs.length > 0) {
-            related.push({ name: pkg.name, groupId: pkg.groupId, bucketKey: pkg.bucketKey, hubs });
+            related.push({
+                name: package_.name,
+                groupId: package_.groupId,
+                bucketKey: package_.bucketKey,
+                hubs,
+            });
         }
     }
 
@@ -152,11 +157,11 @@ export function recallAgainstRoot(root, groupsInput) {
     let index;
     try {
         index = buildKnowledgeIndex(resolvedRoot, { persistSupersession: false });
-    } catch (err) {
+    } catch (error) {
         return {
             ...emptyResult(resolvedRoot, packageCount),
             baseAbsent: false,
-            error: err?.message ?? String(err),
+            error: error?.message ?? String(error),
         };
     }
     return matchKnowledge(index, groupsInput);
@@ -176,9 +181,9 @@ const invokedDirectly =
 if (invokedDirectly) {
     try {
         main();
-    } catch (err) {
+    } catch (error) {
         // Configuration errors return one line, never a stack trace.
-        process.stderr.write(`Error: ${err?.message ?? err}\n`);
+        process.stderr.write(`Error: ${error?.message ?? error}\n`);
         process.exit(2);
     }
 }

@@ -39,7 +39,9 @@ function testConfig(redisUrl: string): ServerConfig {
 /** This file's own Redis logical database: 0 counts the files, which take 1..15 in turn. */
 async function fileRedisUrl(): Promise<string> {
     const counter = new Redis(inject("redisUrl"));
-    const fileNumber = await counter.incr("files").finally(() => counter.disconnect());
+    const fileNumber = await counter.incr("files").finally(() => {
+        counter.disconnect();
+    });
     const url = new URL(inject("redisUrl"));
     url.pathname = `/${1 + ((fileNumber - 1) % 15)}`;
     return url.toString();

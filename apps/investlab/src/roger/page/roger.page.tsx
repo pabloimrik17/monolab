@@ -36,50 +36,48 @@ interface ViewSwitchProps {
     view: RogerPageProps["view"];
 }
 
-const ViewSwitch: FC<ViewSwitchProps> = ({ view }) => {
-    return (
-        <nav aria-label="Roger view">
-            <Link
-                to="/roger"
-                aria-current={view === "active" ? "page" : undefined}
-            >
-                Active
-            </Link>
-            <Link
-                to="/roger?view=history"
-                aria-current={view === "history" ? "page" : undefined}
-            >
-                History
-            </Link>
-        </nav>
-    );
-};
+const ViewSwitch: FC<ViewSwitchProps> = ({ view }) => (
+    <nav aria-label="Roger view">
+        <Link
+            to="/roger"
+            aria-current={view === "active" ? "page" : undefined}
+        >
+            Active
+        </Link>
+        <Link
+            to="/roger?view=history"
+            aria-current={view === "history" ? "page" : undefined}
+        >
+            History
+        </Link>
+    </nav>
+);
 
 interface StateFilterProps {
     vm: RogerViewModel;
 }
 
-const StateFilter: FC<StateFilterProps> = ({ vm }) => {
-    return (
-        <label>
-            Filter by state
-            <select
-                value={vm.stateFilter ?? ""}
-                onChange={(e) => vm.selectStateFilter(e.target.value)}
-            >
-                <option value="">All states</option>
-                {STATE_FILTER_OPTIONS.map(({ value, label }) => (
-                    <option
-                        key={value}
-                        value={value}
-                    >
-                        {label}
-                    </option>
-                ))}
-            </select>
-        </label>
-    );
-};
+const StateFilter: FC<StateFilterProps> = ({ vm }) => (
+    <label>
+        Filter by state
+        <select
+            value={vm.stateFilter ?? ""}
+            onChange={(e) => {
+                vm.selectStateFilter(e.target.value);
+            }}
+        >
+            <option value="">All states</option>
+            {STATE_FILTER_OPTIONS.map(({ value, label }) => (
+                <option
+                    key={value}
+                    value={value}
+                >
+                    {label}
+                </option>
+            ))}
+        </select>
+    </label>
+);
 
 const RogerContent: FC<RogerPageProps> = (data) => {
     const vm = useRogerViewModel(data);
@@ -120,11 +118,9 @@ const RogerContent: FC<RogerPageProps> = (data) => {
 };
 
 // Keyed by view so filter, sort and any open form do not carry over between the two lists.
-export const RogerPage: FC<RogerPageProps> = (data) => {
-    return (
-        <RogerContent
-            key={data.view}
-            {...data}
-        />
-    );
-};
+export const RogerPage: FC<RogerPageProps> = (data) => (
+    <RogerContent
+        key={data.view}
+        {...data}
+    />
+);

@@ -1,0 +1,23 @@
+{
+  "src/base.viewmodel.test.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 1
+    },
+    "@typescript-eslint/require-await": {
+      "count": 1
+    },
+    "@typescript-eslint/strict-void-return": {
+      "count": 4
+    }
+  },
+  "src/use-view-model.hook.test.ts": {
+    "@typescript-eslint/strict-void-return": {
+      "count": 1
+    }
+  },
+  "src/use-view-model.hook.ts": {
+    "@typescript-eslint/no-floating-promises": {
+      "count": 1
+    }
+  }
+}

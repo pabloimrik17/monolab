@@ -32,11 +32,9 @@ export class Ticker {
 
     static create(symbol: string): Result<Ticker, ValidationError> {
         const normalized = Ticker.normalizeSymbol(symbol);
-        if (!Ticker.SYMBOL_FORMAT.test(normalized)) {
-            return err(new ValidationError(`Invalid ticker symbol "${symbol}"`));
-        }
-
-        return ok(new Ticker({ symbol: normalized, addedAt: new Date() }));
+        return Ticker.SYMBOL_FORMAT.test(normalized)
+            ? ok(new Ticker({ symbol: normalized, addedAt: new Date() }))
+            : err(new ValidationError(`Invalid ticker symbol "${symbol}"`));
     }
 
     static reconstitute(props: TickerProps): Ticker {

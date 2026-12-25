@@ -10,9 +10,9 @@ import {
 import { PersistenceError } from "@m0n0lab/investlab-core";
 import {
     FOREIGN_KEY_VIOLATION,
+    hasSqlState,
     PLATFORM,
     UNIQUE_VIOLATION,
-    violates,
     type Db,
 } from "@m0n0lab/investlab-platform/server";
 import type { Instrument } from "#domain/model/instrument.model.ts";
@@ -21,7 +21,7 @@ import type { InstrumentRepository } from "#domain/repository/instrument.reposit
 /** The unique symbol constraint is the authority on duplicates, so no read-then-write race. */
 function symbolTaken(instrument: Instrument) {
     return (error: PersistenceError): PersistenceError | InstrumentAlreadyExistsError =>
-        violates(error, UNIQUE_VIOLATION)
+        hasSqlState(error, UNIQUE_VIOLATION)
             ? new InstrumentAlreadyExistsError(instrument.symbol)
             : error;
 }
@@ -76,7 +76,7 @@ export class InstrumentPgRepository implements InstrumentRepository {
             .delete((tx) => tx.delete(instruments).where(eq(instruments.id, id)))
             .map(() => undefined)
             .mapErr((error) =>
-                violates(error, FOREIGN_KEY_VIOLATION) ? new InstrumentInUseError(id) : error,
+                hasSqlState(error, FOREIGN_KEY_VIOLATION) ? new InstrumentInUseError(id) : error,
             );
     }
 }

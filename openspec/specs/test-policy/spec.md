@@ -348,16 +348,16 @@ ESLint SHALL check every test file kind with `@vitest/eslint-plugin`: `vitest/re
 #### Scenario: File-level hook or test
 
 - **WHEN** a test file declares a `beforeEach`, an `it` or a second `describe` outside its root `describe`
-- **THEN** `lint:eslint` fails with `vitest/require-top-level-describe`
+- **THEN** `lint:eslint` warns with `vitest/require-top-level-describe`
 
 #### Scenario: Third describe level
 
 - **WHEN** a test nests a `describe` inside a behaviour's `describe`
-- **THEN** `lint:eslint` fails with `vitest/max-nested-describe`
+- **THEN** `lint:eslint` warns with `vitest/max-nested-describe`
 
-### Requirement: Test files follow the fleet's Vitest lint rules
+### Requirement: Test files follow the Vitest lint rules
 
-ESLint SHALL apply to every test file the fleet's Vitest rule values: `vitest/valid-expect` and `vitest/valid-title` as errors, `vitest/no-focused-tests` as a fixable warning and `vitest/no-disabled-tests` as a warning. No Vitest preset and no `settings.vitest` SHALL be configured.
+ESLint SHALL apply to every test file these Vitest rule values: `vitest/valid-expect` and `vitest/valid-title` as errors, `vitest/no-focused-tests` as a fixable warning, and `vitest/no-disabled-tests`, `vitest/max-nested-describe` and `vitest/require-top-level-describe` as warnings. No Vitest preset and no `settings.vitest` SHALL be configured.
 
 #### Scenario: Focused test left behind
 

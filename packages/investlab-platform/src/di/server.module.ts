@@ -11,15 +11,17 @@ import { HttpClient } from "#shared/http/http.client.ts";
  */
 function createRedis(url: string): Redis {
     const redis = new Redis(url, { lazyConnect: true, maxRetriesPerRequest: 0 });
-    let down = false;
+    let isDown = false;
     redis.on("error", (error: Error) => {
-        if (!down) {
-            down = true;
-            console.warn(`[Redis] unreachable, retrying in the background: ${error.message}`);
+        if (isDown) {
+            return;
         }
+
+        isDown = true;
+        console.warn(`[Redis] unreachable, retrying in the background: ${error.message}`);
     });
     redis.on("ready", () => {
-        down = false;
+        isDown = false;
     });
     return redis;
 }
@@ -44,6 +46,8 @@ export const platformServerModule = new ContainerModule(({ bind }) => {
                 return;
             }
             // A Redis that refuses commands cannot be quit politely; drop the connection instead.
-            await redis.quit().catch(() => redis.disconnect());
+            await redis.quit().catch(() => {
+                redis.disconnect();
+            });
         });
 });

@@ -19,22 +19,22 @@ export class EventRouteHarness extends ApiHarness {
     }
 
     /** Resolves once the stream is live; rejects when the route answers anything but a stream. */
-    watchSession(code: string): Promise<EventStream> {
+    async watchSession(code: string): Promise<EventStream> {
         return this.stream(`/events/sessions/${code}`);
     }
 
     /** The route's answer when it refuses to stream. */
-    watchSessionRefused(code: string) {
+    async watchSessionRefused(code: string) {
         return this.reply<never>(this.request(`/events/sessions/${code}`));
     }
 
     /** The board's payload-free signal stream, live once this resolves. */
-    watchBoard(code: string): Promise<EventStream> {
+    async watchBoard(code: string): Promise<EventStream> {
         return this.stream(`/events/sessions/${code}/board`);
     }
 
     /** The board stream's answer when it refuses to stream. */
-    watchBoardRefused(code: string) {
+    async watchBoardRefused(code: string) {
         return this.reply<never>(this.request(`/events/sessions/${code}/board`));
     }
 }

@@ -21,7 +21,7 @@ import {
     writeVerifiedVersion,
 } from "./cache.mjs";
 
-function tempRoot() {
+function temporaryRoot() {
     return mkdtempSync(join(tmpdir(), "chlog-cache-"));
 }
 
@@ -32,7 +32,7 @@ describe("cache", () => {
     });
 
     test("write-verify round trip produces the npm-changelog meta contract", () => {
-        const dir = packageCacheDir("demo-pkg", tempRoot());
+        const dir = packageCacheDir("demo-pkg", temporaryRoot());
         ensurePackageMeta(dir, { package: "demo-pkg", repository: "o/r" });
         const meta = writeVerifiedVersion(dir, "1.0.1", "## 1.0.1\n- fix", {
             source: "raw_changelog",
@@ -49,7 +49,7 @@ describe("cache", () => {
     });
 
     test("failed versions: retryable refetches, permanent skips, both covered", () => {
-        const dir = packageCacheDir("demo-pkg", tempRoot());
+        const dir = packageCacheDir("demo-pkg", temporaryRoot());
         ensurePackageMeta(dir, { package: "demo-pkg" });
         writeFailedVersion(dir, "1.0.2", "fetch_error", true);
         assert.ok(versionNeedsFetch(dir, "1.0.2"));
@@ -60,7 +60,7 @@ describe("cache", () => {
     });
 
     test("hash mismatch forces refetch and drops coverage", () => {
-        const dir = packageCacheDir("demo-pkg", tempRoot());
+        const dir = packageCacheDir("demo-pkg", temporaryRoot());
         ensurePackageMeta(dir, { package: "demo-pkg" });
         writeVerifiedVersion(dir, "2.0.0", "original body", {
             source: "cdn",
@@ -72,7 +72,7 @@ describe("cache", () => {
     });
 
     test("tampered body followed by failed refetch leaves no stale body", () => {
-        const dir = packageCacheDir("demo-pkg", tempRoot());
+        const dir = packageCacheDir("demo-pkg", temporaryRoot());
         ensurePackageMeta(dir, { package: "demo-pkg" });
         writeVerifiedVersion(dir, "2.1.0", "original body", {
             source: "cdn",
@@ -85,7 +85,7 @@ describe("cache", () => {
     });
 
     test("listCachedVersions returns only semver metas", () => {
-        const dir = packageCacheDir("demo-pkg", tempRoot());
+        const dir = packageCacheDir("demo-pkg", temporaryRoot());
         ensurePackageMeta(dir, { package: "demo-pkg" });
         writeVerifiedVersion(dir, "1.0.0", "b", { source: "cdn", sourceUrl: "u" });
         writeFailedVersion(dir, "1.1.0", "no_entry_found", false);
@@ -93,7 +93,7 @@ describe("cache", () => {
     });
 
     test("package meta preserves discoveries and unions changelogFiles", () => {
-        const dir = packageCacheDir("demo-pkg", tempRoot());
+        const dir = packageCacheDir("demo-pkg", temporaryRoot());
         ensurePackageMeta(dir, { package: "demo-pkg", repository: "o/r" });
         updatePackageMeta(dir, {
             tagFormat: "v{version}",
@@ -111,7 +111,7 @@ describe("cache", () => {
     });
 
     test("raw source cache: key flattening, sha sidecar, 24h TTL", () => {
-        const dir = packageCacheDir("demo-pkg", tempRoot());
+        const dir = packageCacheDir("demo-pkg", temporaryRoot());
         ensurePackageMeta(dir, { package: "demo-pkg" });
         const key = rawSourceCacheKey("packages/query-core/CHANGELOG.md");
         assert.equal(key, "packages__query-core__CHANGELOG.md");

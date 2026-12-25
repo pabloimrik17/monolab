@@ -45,12 +45,31 @@ function parseArgs(argv) {
     const args = { cacheRoot: defaultCacheRoot(), out: null };
     for (let i = 0; i < argv.length; i++) {
         const a = argv[i];
-        if (a === "--scan") args.scan = argv[++i];
-        else if (a === "--cross-project-plan") args.crossPlan = argv[++i];
-        else if (a === "--scan-by-project") args.scanByProject = argv[++i];
-        else if (a === "--cache-dir") args.cacheRoot = argv[++i];
-        else if (a === "--out") args.out = argv[++i];
-        else fail(`unknown argument "${a}"`);
+        switch (a) {
+            case "--scan": {
+                args.scan = argv[++i];
+                break;
+            }
+            case "--cross-project-plan": {
+                args.crossPlan = argv[++i];
+                break;
+            }
+            case "--scan-by-project": {
+                args.scanByProject = argv[++i];
+                break;
+            }
+            case "--cache-dir": {
+                args.cacheRoot = argv[++i];
+                break;
+            }
+            case "--out": {
+                args.out = argv[++i];
+                break;
+            }
+            default: {
+                fail(`unknown argument "${a}"`);
+            }
+        }
     }
     if (!args.scan && !args.crossPlan) {
         fail("--scan <scan.json> or --cross-project-plan <file> is required");
@@ -61,8 +80,8 @@ function parseArgs(argv) {
 function readJson(path) {
     try {
         return JSON.parse(readFileSync(path, "utf8"));
-    } catch (err) {
-        fail(`cannot read ${path}: ${err.message}`);
+    } catch (error) {
+        fail(`cannot read ${path}: ${error.message}`);
     }
 }
 
@@ -93,7 +112,8 @@ function buildBumpSet(args) {
         .map((p) => {
             const currents = [];
             for (const scan of Object.values(scans)) {
-                for (const u of scan.updates ?? []) {
+                const updates = scan.updates ?? [];
+                for (const u of updates) {
                     if (u.name === p.name) {
                         currents.push(stripRangePrefix(u.currentVersion));
                     }
@@ -103,7 +123,7 @@ function buildBumpSet(args) {
                 stripRangePrefix(o.currentVersion),
             );
             const representative =
-                mostCommon(currents.length ? currents : fromOccurrences) ??
+                mostCommon(currents.length > 0 ? currents : fromOccurrences) ??
                 stripRangePrefix(p.currentVersion ?? "");
             return {
                 name: p.name,
@@ -126,16 +146,16 @@ function linksLine(cacheDir, versions) {
         const vMeta = readVersionMeta(cacheDir, v);
         if (vMeta?.sourceUrl) parts.push(`[${v}](${vMeta.sourceUrl})`);
     }
-    return parts.length ? `Sources: ${parts.join(" · ")}` : null;
+    return parts.length > 0 ? `Sources: ${parts.join(" · ")}` : null;
 }
 
-function packageBlock(pkg, cacheRoot) {
-    const cacheDir = packageCacheDir(pkg.name, cacheRoot);
-    const lines = [`### ${pkg.name} (${pkg.from} → ${pkg.to})`, ""];
+function packageBlock(package_, cacheRoot) {
+    const cacheDir = packageCacheDir(package_.name, cacheRoot);
+    const lines = [`### ${package_.name} (${package_.from} → ${package_.to})`, ""];
     let covered = [];
-    if (pkg.from && pkg.to && pkg.from !== pkg.to) {
-        covered = stableInHalfOpenSpan(listCachedVersions(cacheDir), pkg.from, pkg.to);
-    } else if (pkg.from === pkg.to && pkg.to) {
+    if (package_.from && package_.to && package_.from !== package_.to) {
+        covered = stableInHalfOpenSpan(listCachedVersions(cacheDir), package_.from, package_.to);
+    } else if (package_.from === package_.to && package_.to) {
         covered = []; // empty half-open span
     }
     const withBodies = covered.filter((v) => {
@@ -168,8 +188,8 @@ function packageBlock(pkg, cacheRoot) {
 function main() {
     const args = parseArgs(process.argv.slice(2));
     const bumpSet = buildBumpSet(args);
-    const blocks = bumpSet.map((pkg) => packageBlock(pkg, args.cacheRoot));
-    const section = ["## Changelogs", "", ...blocks].join("\n").trimEnd() + "\n";
+    const blocks = bumpSet.map((package_) => packageBlock(package_, args.cacheRoot));
+    const section = `${["## Changelogs", "", ...blocks].join("\n").trimEnd()}\n`;
     if (args.out) {
         writeFileSync(args.out, section);
         process.stderr.write(

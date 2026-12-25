@@ -1,0 +1,51 @@
+{
+  "src/index.ts": {
+    "tsdoc/syntax": {
+      "count": 1
+    }
+  },
+  "src/nullable.ts": {
+    "@typescript-eslint/no-unnecessary-type-parameters": {
+      "count": 1
+    },
+    "tsdoc/syntax": {
+      "count": 2
+    }
+  },
+  "src/nullish.ts": {
+    "@typescript-eslint/no-unnecessary-type-parameters": {
+      "count": 1
+    },
+    "tsdoc/syntax": {
+      "count": 2
+    }
+  },
+  "src/strict-omit.test-d.ts": {
+    "@typescript-eslint/no-generated-empty-object-type": {
+      "count": 2
+    }
+  },
+  "src/strict-omit.ts": {
+    "tsdoc/syntax": {
+      "count": 2
+    }
+  },
+  "src/string-keyof.test-d.ts": {
+    "@typescript-eslint/no-empty-object-type": {
+      "count": 1
+    }
+  },
+  "src/string-keyof.ts": {
+    "tsdoc/syntax": {
+      "count": 1
+    }
+  },
+  "src/undefinable.ts": {
+    "@typescript-eslint/no-unnecessary-type-parameters": {
+      "count": 1
+    },
+    "tsdoc/syntax": {
+      "count": 2
+    }
+  }
+}

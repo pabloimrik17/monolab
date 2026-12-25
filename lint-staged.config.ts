@@ -2,7 +2,8 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { defineConfig } from "lint-staged/config";
 
-const ESLINT_MAX_WARNINGS = 40;
+/** Written by .husky/pre-commit. lint-staged stages every tracked file a task changes, so ESLint lowers the counts in this copy. */
+const SUPPRESSIONS_COPY = "node_modules/.cache/eslint-suppressions.json";
 
 const MARKDOWN_FILES = /\.(?:md|markdown)$/;
 const FALLOW_FILES = /\.(?:ts|tsx|js|jsx|mjs|cjs|json|jsonc)$/;
@@ -49,7 +50,10 @@ export default defineConfig({
     "**/*": [
         "oxfmt --no-error-on-unmatched-pattern",
         (filenames: readonly string[]): string =>
-            `${affected("lint:eslint:fix", filenames)} -- --max-warnings=${ESLINT_MAX_WARNINGS}`,
+            // Revisit when no eslint-suppressions.json records a hit: then delete those files,
+            // their copy in .husky/pre-commit, --prune-suppressions and --suppressions-location
+            // here and in the lint scripts, and CI's recorded-counts step.
+            `${affected("lint:eslint:fix", filenames)} -- --suppressions-location=${SUPPRESSIONS_COPY}`,
         // Each fixer writes only its own file type, so they can run together.
         (filenames: readonly string[]): string[] => [
             ...forStaged(

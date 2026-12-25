@@ -1,4 +1,4 @@
-import { useEffect, useId, type ReactNode, type FC } from "react";
+import { useEffect, useId, type FC, type ReactNode } from "react";
 import { useFetcher } from "react-router";
 import {
     generalError,
@@ -13,9 +13,8 @@ interface FieldErrorProps {
     message: string | undefined;
 }
 
-export const FieldError: FC<FieldErrorProps> = ({ message }) => {
-    return message ? <span className="form-error">{message}</span> : null;
-};
+export const FieldError: FC<FieldErrorProps> = ({ message }) =>
+    message ? <span className="form-error">{message}</span> : null;
 
 interface EntryFieldInputsProps {
     inputs: EntryFieldInput[];
@@ -25,13 +24,8 @@ interface EntryFieldInputsProps {
 }
 
 /** No `required` or `min`: the server's refusal shows inline. */
-export const EntryFieldInputs: FC<EntryFieldInputsProps> = ({
-    inputs,
-    values,
-    errors,
-    onChange,
-}) => {
-    return inputs.map(({ field, label, type }) => (
+export const EntryFieldInputs: FC<EntryFieldInputsProps> = ({ inputs, values, errors, onChange }) =>
+    inputs.map(({ field, label, type }) => (
         <label key={field}>
             {label}
             <input
@@ -40,12 +34,13 @@ export const EntryFieldInputs: FC<EntryFieldInputsProps> = ({
                 value={values[field] ?? ""}
                 step={type === "number" ? "any" : undefined}
                 aria-invalid={errors[field] ? true : undefined}
-                onChange={(e) => onChange(field, e.target.value)}
+                onChange={(e) => {
+                    onChange(field, e.target.value);
+                }}
             />
             <FieldError message={errors[field]} />
         </label>
     ));
-};
 
 interface RogerFormShellProps {
     title: string;
@@ -65,12 +60,12 @@ export const RogerFormShell: FC<RogerFormShellProps> = ({
     const result = fetcher.data;
     const failure = result && "error" in result ? result : undefined;
     const isSubmitting = fetcher.state !== "idle";
-    const succeeded = fetcher.state === "idle" && result !== undefined && "ok" in result;
+    const didSucceed = fetcher.state === "idle" && result !== undefined && "ok" in result;
     const error = failure && generalError(failure.error, failure.fieldErrors);
 
     useEffect(() => {
-        if (succeeded) onDone();
-    }, [succeeded, onDone]);
+        if (didSucceed) onDone();
+    }, [didSucceed, onDone]);
 
     return (
         <fetcher.Form

@@ -1,4 +1,3 @@
-export { catalogServerModule } from "#di/server.module.ts";
 export { CATALOG } from "#application/server/tokens.ts";
 export {
     InstrumentCreateUseCase,
@@ -18,3 +17,4 @@ export {
 } from "#application/server/use-case/instrument-update.use-case.ts";
 export { instruments } from "#data/server/infra/db/instrument.table.ts";
 export { instrumentToDomain } from "#data/server/mapper/instrument-pg.mapper.ts";
+export { catalogServerModule } from "#di/server.module.ts";

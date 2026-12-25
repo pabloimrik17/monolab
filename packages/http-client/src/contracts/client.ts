@@ -83,6 +83,7 @@ export interface HttpClient {
      * ```
      */
 
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
     get<TResponse, _TError = unknown>(
         url: string,
         config?: HttpRequestConfig,
@@ -120,6 +121,7 @@ export interface HttpClient {
      * ```
      */
 
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
     post<TResponse, TBody = unknown, _TError = unknown>(
         url: string,
         body?: TBody,
@@ -157,6 +159,7 @@ export interface HttpClient {
      * ```
      */
 
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
     put<TResponse, TBody = unknown, _TError = unknown>(
         url: string,
         body?: TBody,
@@ -188,6 +191,7 @@ export interface HttpClient {
      * ```
      */
 
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
     patch<TResponse, TBody = unknown, _TError = unknown>(
         url: string,
         body?: TBody,
@@ -218,6 +222,7 @@ export interface HttpClient {
      * ```
      */
 
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
     delete<TResponse = void, _TError = unknown>(
         url: string,
         config?: HttpRequestConfig,
@@ -241,6 +246,7 @@ export interface HttpClient {
      * ```
      */
 
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
     head<_TError = unknown>(url: string, config?: HttpRequestConfig): Promise<HttpResponse<void>>;
 
     /**
@@ -261,6 +267,7 @@ export interface HttpClient {
      * ```
      */
 
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
     options<_TError = unknown>(
         url: string,
         config?: HttpRequestConfig,
@@ -294,6 +301,7 @@ export interface HttpClient {
      * client.removeInterceptor(handle);
      * ```
      */
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
     addRequestInterceptor(
         onFulfilled: RequestOnFulfilled,
         onRejected?: RequestOnRejected,
@@ -328,6 +336,7 @@ export interface HttpClient {
      * client.removeInterceptor(handle);
      * ```
      */
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
     addResponseInterceptor(
         onFulfilled: ResponseOnFulfilled,
         onRejected?: ResponseOnRejected,
@@ -345,5 +354,6 @@ export interface HttpClient {
      * client.removeInterceptor(handle); // Safe to call again
      * ```
      */
+    // eslint-disable-next-line @typescript-eslint/method-signature-style -- published interface: method syntax keeps parameters bivariant, so adapters with narrower parameter types still compile
     removeInterceptor(handle: InterceptorHandle): void;
 }

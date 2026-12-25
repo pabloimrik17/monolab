@@ -1,0 +1,110 @@
+{
+  "src/application/client/use-case/ticker-add.use-case.integration.ts": {
+    "@typescript-eslint/no-unsafe-assignment": {
+      "count": 1
+    }
+  },
+  "src/application/client/use-case/ticker-remove.use-case.integration.ts": {
+    "@typescript-eslint/no-unsafe-assignment": {
+      "count": 1
+    }
+  },
+  "src/application/server/use-case/quote-get.use-case.integration.ts": {
+    "@typescript-eslint/no-empty-function": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unsafe-assignment": {
+      "count": 2
+    }
+  },
+  "src/application/server/use-case/quote-list.use-case.integration.ts": {
+    "@typescript-eslint/no-empty-function": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unsafe-assignment": {
+      "count": 6
+    },
+    "@typescript-eslint/no-unsafe-return": {
+      "count": 1
+    }
+  },
+  "src/data/client/repository/quote-api.repository.ts": {
+    "@typescript-eslint/no-unsafe-return": {
+      "count": 1
+    }
+  },
+  "src/data/server/datasource/quote-finnhub.datasource.ts": {
+    "eqeqeq": {
+      "count": 2
+    },
+    "no-eq-null": {
+      "count": 2
+    }
+  },
+  "src/data/server/datasource/quote-redis.datasource.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unsafe-return": {
+      "count": 1
+    },
+    "unicorn/no-array-callback-reference": {
+      "count": 1
+    }
+  },
+  "src/data/server/infra/http/finnhub.client.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 4
+    },
+    "unicorn/no-array-reduce": {
+      "count": 1
+    }
+  },
+  "src/data/server/repository/quote-cached.repository.ts": {
+    "unicorn/no-array-callback-reference": {
+      "count": 1
+    }
+  },
+  "src/data/shared/dto/quote.dto.legacy.test.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 1
+    },
+    "unicorn/no-magic-escape-sequences": {
+      "count": 1
+    }
+  },
+  "src/data/shared/dto/quote.dto.ts": {
+    "unicorn/max-nested-calls": {
+      "count": 1
+    }
+  },
+  "src/domain/model/ticker.model.test.ts": {
+    "unicorn/prefer-string-repeat": {
+      "count": 1
+    }
+  },
+  "src/domain/model/ticker.model.ts": {
+    "unicorn/class-reference-in-static-methods": {
+      "count": 2
+    },
+    "unicorn/consistent-class-member-order": {
+      "count": 1
+    }
+  },
+  "src/testing/server/given.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 1
+    }
+  },
+  "src/testing/server/vitest-integration-setup.ts": {
+    "@typescript-eslint/no-shadow": {
+      "count": 1
+    },
+    "unicorn/prefer-await": {
+      "count": 1
+    },
+    "unicorn/prefer-url-href": {
+      "count": 1
+    }
+  }
+}

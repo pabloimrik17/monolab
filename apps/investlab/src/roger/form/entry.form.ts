@@ -74,29 +74,29 @@ function createSchema(state: RogerState): FormSchema<EntryCreateInput> {
             ...valuesShape(state),
         })
         .superRefine((form, ctx) => {
-            if (form["instrumentId"] === undefined && form["symbol"] === undefined) {
+            if (form.instrumentId === undefined && form.symbol === undefined) {
                 ctx.addIssue({
                     code: "custom",
                     path: ["instrumentId"],
                     message: "Pick an instrument or add a new stock",
                 });
-            } else if (form["instrumentId"] === undefined && form["name"] === undefined) {
+            } else if (form.instrumentId === undefined && form.name === undefined) {
                 ctx.addIssue({ code: "custom", path: ["name"], message: "Name is required" });
             }
         })
         .transform((form): EntryCreateInput => {
             const { instrumentId, symbol, name, sector, ...values } = form;
             const draft = { ...(values as EntryValues), state };
-            return instrumentId !== undefined
-                ? { ...draft, instrumentId }
-                : {
+            return instrumentId === undefined
+                ? {
                       ...draft,
                       newInstrument: {
                           symbol: symbol!,
                           name: name!,
                           ...(sector !== undefined && { sector: sector as Sector }),
                       },
-                  };
+                  }
+                : { ...draft, instrumentId };
         });
 }
 

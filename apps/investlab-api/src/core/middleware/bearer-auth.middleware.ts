@@ -3,7 +3,7 @@ import type { Context, Next } from "hono";
 
 const BEARER_PREFIX = "Bearer ";
 
-function safeEqual(received: string, expected: string): boolean {
+function areSafelyEqual(received: string, expected: string): boolean {
     const a = Buffer.from(received);
     const b = Buffer.from(expected);
     return a.length === b.length && timingSafeEqual(a, b);
@@ -16,7 +16,7 @@ export function bearerAuth(expectedToken: string | undefined) {
             ? header.slice(BEARER_PREFIX.length)
             : "";
 
-        if (!expectedToken || !received || !safeEqual(received, expectedToken)) {
+        if (!expectedToken || !received || !areSafelyEqual(received, expectedToken)) {
             return c.json(
                 {
                     code: "UNAUTHORIZED",

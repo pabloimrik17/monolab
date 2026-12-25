@@ -19,8 +19,9 @@ export class QuoteApiRepository implements QuoteRepository<QuotesRemoteError> {
 
     getQuote(symbol: string): ResultAsync<Quote | undefined, QuotesRemoteError> {
         const normalized = symbol.trim().toUpperCase();
-        if (!normalized) return okAsync(undefined);
-        return this.getQuotes([normalized]).map((quotes) => quotes.get(normalized));
+        return normalized
+            ? this.getQuotes([normalized]).map((quotes) => quotes.get(normalized))
+            : okAsync(undefined);
     }
 
     getQuotes(symbols: string[]): ResultAsync<Map<string, Quote>, QuotesRemoteError> {

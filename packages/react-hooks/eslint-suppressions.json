@@ -1,0 +1,45 @@
+{
+  "src/hooks/lifecycle.integration.tsx": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unsafe-return": {
+      "count": 2
+    },
+    "@typescript-eslint/strict-void-return": {
+      "count": 2
+    }
+  },
+  "src/hooks/use-did-mount.hook.test.ts": {
+    "@typescript-eslint/no-empty-function": {
+      "count": 1
+    },
+    "@typescript-eslint/strict-void-return": {
+      "count": 1
+    }
+  },
+  "src/hooks/use-did-mount.hook.ts": {
+    "tsdoc/syntax": {
+      "count": 3
+    }
+  },
+  "src/hooks/use-did-mount.integration.tsx": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 2
+    },
+    "@typescript-eslint/no-misused-promises": {
+      "count": 1
+    },
+    "@typescript-eslint/strict-void-return": {
+      "count": 2
+    },
+    "no-plusplus": {
+      "count": 1
+    }
+  },
+  "src/hooks/use-will-unmount.hook.ts": {
+    "tsdoc/syntax": {
+      "count": 2
+    }
+  }
+}

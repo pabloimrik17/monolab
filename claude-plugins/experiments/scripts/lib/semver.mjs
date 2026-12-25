@@ -7,8 +7,7 @@
 const SEMVER_RE = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9a-z-.]+))?(?:\+[0-9a-z-.]+)?$/i;
 
 export function stripRangePrefix(version) {
-    if (typeof version !== "string") return version;
-    return version.replace(/^[\^~=v]|^>=?/g, "").trim();
+    return typeof version === "string" ? version.replaceAll(/^[\^~=v]|^>=?/g, "").trim() : version;
 }
 
 export function parse(version) {
@@ -53,12 +52,12 @@ export function compare(a, b) {
         const y = bs[i];
         if (x === undefined) return -1;
         if (y === undefined) return 1;
-        const nx = /^\d+$/.test(x);
-        const ny = /^\d+$/.test(y);
-        if (nx && ny) {
+        const isXNumeric = /^\d+$/.test(x);
+        const isYNumeric = /^\d+$/.test(y);
+        if (isXNumeric && isYNumeric) {
             if (Number(x) !== Number(y)) return Number(x) < Number(y) ? -1 : 1;
-        } else if (nx !== ny) {
-            return nx ? -1 : 1;
+        } else if (isXNumeric !== isYNumeric) {
+            return isXNumeric ? -1 : 1;
         } else if (x !== y) {
             return x < y ? -1 : 1;
         }
@@ -86,8 +85,7 @@ export function stableInHalfOpenSpan(versions, from, to) {
 
 export function maxVersion(versions) {
     const valid = versions.filter(isValid);
-    if (valid.length === 0) return null;
-    return valid.reduce((a, b) => (compare(a, b) >= 0 ? a : b));
+    return valid.length === 0 ? null : valid.reduce((a, b) => (compare(a, b) >= 0 ? a : b));
 }
 
 /** Most frequent value; semver-highest wins ties. */

@@ -13,7 +13,7 @@ export class QuoteRouteHarness extends ApiHarness {
         return this.fake(QUOTES.List, errAsync(error));
     }
 
-    listQuotes(symbols?: string[]) {
+    async listQuotes(symbols?: string[]) {
         const query = symbols ? `?symbols=${symbols.map(encodeURIComponent).join(",")}` : "";
         return this.reply(this.request(`/quotes${query}`), quoteDtoSchema.array());
     }

@@ -4,8 +4,9 @@ import { join } from "node:path";
 import { describe, test } from "vitest";
 import {
     appendPreimageMarker,
-    buildRunMarker,
+    areRangesOverlapping,
     bucketKeyFromGroupId,
+    buildRunMarker,
     CHANGESET_STATUSES,
     classifyRange,
     computeDelta,
@@ -14,11 +15,10 @@ import {
     findSlots,
     isSlotUnfilled,
     nextNonBlankIndex,
+    pkgSlug as packageSlug,
     parseFrontmatter,
     parseResearchPackages,
     parseRunMarker,
-    pkgSlug,
-    rangesOverlap,
     resolveKnowledgeRoot,
     serializeFrontmatter,
     stripPreimageMarker,
@@ -70,8 +70,8 @@ describe("knowledge", () => {
     });
 
     test("pkgSlug matches the changelog cache slug rule", () => {
-        assert.equal(pkgSlug("@nx/js"), "@nx__js");
-        assert.equal(pkgSlug("eslint"), "eslint");
+        assert.equal(packageSlug("@nx/js"), "@nx__js");
+        assert.equal(packageSlug("eslint"), "eslint");
     });
 
     test("frontmatter round-trips scalars and string lists", () => {
@@ -187,14 +187,14 @@ describe("knowledge", () => {
             "- new API",
             "",
         ].join("\n");
-        const [pkg] = parseResearchPackages(content);
-        assert.equal(pkg.name, "@nx/js");
-        assert.equal(pkg.from, "23.0.2");
-        assert.equal(pkg.to, "23.1.0");
-        assert.equal(pkg.format, "universal-only");
-        assert.equal(pkg.sourceRunId, null);
-        assert.match(universalContent(pkg), /fixed the thing/);
-        assert.match(universalContent(pkg), /new API/);
+        const [package_] = parseResearchPackages(content);
+        assert.equal(package_.name, "@nx/js");
+        assert.equal(package_.from, "23.0.2");
+        assert.equal(package_.to, "23.1.0");
+        assert.equal(package_.format, "universal-only");
+        assert.equal(package_.sourceRunId, null);
+        assert.match(universalContent(package_), /fixed the thing/);
+        assert.match(universalContent(package_), /new API/);
     });
 
     test("parseResearchPackages: legacy two-heading contract has no universal content", () => {
@@ -210,9 +210,9 @@ describe("knowledge", () => {
             "_no findings_",
             "",
         ].join("\n");
-        const [pkg] = parseResearchPackages(content);
-        assert.equal(pkg.format, "legacy");
-        assert.equal(universalContent(pkg), null);
+        const [package_] = parseResearchPackages(content);
+        assert.equal(package_.format, "legacy");
+        assert.equal(universalContent(package_), null);
     });
 
     test("parseResearchPackages: single-project D8 split carries both universal and this-project", () => {
@@ -236,9 +236,9 @@ describe("knowledge", () => {
             "- adopt it in src/app.tsx. Justification: reduces boilerplate.",
             "",
         ].join("\n");
-        const [pkg] = parseResearchPackages(content);
-        assert.equal(pkg.format, "split");
-        const universal = universalContent(pkg);
+        const [package_] = parseResearchPackages(content);
+        assert.equal(package_.format, "split");
+        const universal = universalContent(package_);
         assert.match(universal, /new hook/);
         assert.ok(!universal.includes("Justification"));
     });
@@ -260,12 +260,12 @@ describe("knowledge", () => {
             "- new API",
             "",
         ].join("\n");
-        const [pkg] = parseResearchPackages(content);
-        assert.equal(pkg.sourceRunId, "commander-deep-minor-minor-1784387463");
-        assert.equal(pkg.format, "universal-only");
-        assert.ok(!pkg.sections["Workarounds resolved (universal)"].includes("source:"));
-        assert.match(universalContent(pkg), /fixed the thing/);
-        assert.match(universalContent(pkg), /new API/);
+        const [package_] = parseResearchPackages(content);
+        assert.equal(package_.sourceRunId, "commander-deep-minor-minor-1784387463");
+        assert.equal(package_.format, "universal-only");
+        assert.ok(!package_.sections["Workarounds resolved (universal)"].includes("source:"));
+        assert.match(universalContent(package_), /fixed the thing/);
+        assert.match(universalContent(package_), /new API/);
     });
 
     test("classifyRange: identical range is exact", () => {
@@ -336,8 +336,10 @@ describe("knowledge", () => {
         assert.equal(stripPreimageMarker(written), original);
     });
 
-    test("rangesOverlap and computeDelta agree on boundary (touching, not overlapping)", () => {
-        assert.ok(!rangesOverlap({ from: "1.0.0", to: "2.0.0" }, { from: "2.0.0", to: "3.0.0" }));
+    test("areRangesOverlapping and computeDelta agree on boundary (touching, not overlapping)", () => {
+        assert.ok(
+            !areRangesOverlapping({ from: "1.0.0", to: "2.0.0" }, { from: "2.0.0", to: "3.0.0" }),
+        );
         assert.equal(
             computeDelta({ from: "1.0.0", to: "2.0.0" }, { from: "1.5.0", to: "1.9.0" }),
             null,
