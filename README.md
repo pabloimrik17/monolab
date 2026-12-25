@@ -103,14 +103,15 @@ Each app's `dev` script runs its command through `portless run`.
 
 #### One-time setup
 
-Run both commands from the main checkout, not from a worktree that may be deleted.
+Run these commands from the main checkout, not from a worktree that may be deleted. `pnpm install` brings portless itself, so run it first in a checkout that does not have it yet.
 
 ```bash
+pnpm install
 pnpm exec portless service install
 pnpm exec portless trust
 ```
 
-The first asks for your sudo password, installs the proxy as a system service on port 443 and trusts its local certificate authority. The second trusts that authority if it is not already trusted. Check both with `pnpm exec portless service status` and `pnpm exec portless doctor`.
+`service install` asks for your sudo password, installs the proxy as a system service on port 443 and trusts its local certificate authority. `trust` trusts that authority if it is not already trusted. Check both with `pnpm exec portless service status` and `pnpm exec portless doctor`.
 
 The service stores absolute paths to that checkout's portless and to the Node.js that pnpm downloaded. The service runs them as root, but your user can write to them, so anything running as you (such as a malicious package's postinstall) could change them and run as root at the next restart. Run `pnpm exec portless service install` again from the main checkout after a portless upgrade, a Node.js upgrade, or deleting `node_modules` (`pnpm monorepo:clean:hard`). When the service is down, a dev command in a terminal asks for your password ("Requesting sudo..."); without a terminal, or with Nx's terminal UI off, it fails with "Proxy is not running". On a very busy machine that error can appear although the service is up: if `pnpm exec portless service status` says it responds, run dev again instead of reinstalling.
 
@@ -148,7 +149,7 @@ sudo security remove-trusted-cert -d ~/.portless/ca.pem
 pnpm exec portless clean
 ```
 
-Then revert the change. `PORTLESS=0` is the immediate way out without a revert.
+Then revert the change. To use the URLs again instead, repeat the [one-time setup](#one-time-setup). `PORTLESS=0` is the immediate way out without a revert.
 
 ### External tools
 
