@@ -28,14 +28,14 @@ pnpm add @m0n0lab/react-hooks
 ## Usage
 
 ```typescript
-import { useDidMount, useWillUnmount } from "@m0n0lab/react-hooks";
+import { useMount, useUnmount } from "@m0n0lab/react-hooks";
 
 function MyComponent() {
-    useDidMount(() => {
+    useMount(() => {
         console.log("Component mounted");
     });
 
-    useWillUnmount(() => {
+    useUnmount(() => {
         console.log("Component will unmount");
     });
 
@@ -45,13 +45,17 @@ function MyComponent() {
 
 ## API
 
-### `useDidMount(callback: () => void): void`
+### `useMount(onMount: () => Promise<void> | void): void`
 
-Executes the callback once when the component mounts.
+Runs the callback once, after the component mounts. If it throws or rejects, the error is logged with `console.error`.
 
-### `useWillUnmount(callback: () => void): void`
+### `useUnmount(onUnmount: () => Promise<void> | void): void`
 
-Executes the callback when the component is about to unmount.
+Runs the callback once, when the component unmounts. A returned promise is not awaited. It is the callback of the first render, so it reads that render's props and state; read later values through a ref.
+
+### Deprecated names
+
+`useDidMount` and `useWillUnmount` are the former names of `useMount` and `useUnmount`, and work the same way. They are removed in the next major version.
 
 ## License
 

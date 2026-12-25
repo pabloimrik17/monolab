@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { useDidMount, useWillUnmount } from "@m0n0lab/react-hooks";
+import { useMount, useUnmount } from "@m0n0lab/react-hooks";
 import { BaseViewModel } from "./base.viewmodel.ts";
 import type { Nullable } from "@m0n0lab/ts-types";
 
@@ -22,11 +22,11 @@ export const useViewModel = <T extends BaseViewModel>(viewModel: () => T): T => 
         instanceRef.current = viewModel();
     }
 
-    useDidMount(async () => {
+    useMount(async () => {
         await instanceRef.current!.didMount?.();
     });
 
-    useWillUnmount(() => {
+    useUnmount(() => {
         instanceRef.current!.willUnmount();
     });
 

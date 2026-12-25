@@ -1,14 +1,14 @@
 import { describe, expectTypeOf, it } from "vitest";
-import { useDidMount, useWillUnmount } from "./index.ts";
+import { useMount, useUnmount } from "./index.ts";
 
 describe("lifecycle hook types", () => {
-    it("useDidMount accepts a synchronous or asynchronous callback and returns void", () => {
-        expectTypeOf(useDidMount).parameters.toEqualTypeOf<[() => Promise<void> | void]>();
-        expectTypeOf(useDidMount).returns.toBeVoid();
+    it("useMount accepts a synchronous or asynchronous callback and returns void", () => {
+        expectTypeOf(useMount).parameters.toEqualTypeOf<[() => Promise<void> | void]>();
+        expectTypeOf(useMount).returns.toBeVoid();
     });
 
-    it("useWillUnmount accepts a synchronous or asynchronous callback and returns void", () => {
-        expectTypeOf(useWillUnmount).parameters.toEqualTypeOf<[() => Promise<void> | void]>();
-        expectTypeOf(useWillUnmount).returns.toBeVoid();
+    it("useUnmount accepts a synchronous or asynchronous callback and returns void", () => {
+        expectTypeOf(useUnmount).parameters.toEqualTypeOf<[() => Promise<void> | void]>();
+        expectTypeOf(useUnmount).returns.toBeVoid();
     });
 });
