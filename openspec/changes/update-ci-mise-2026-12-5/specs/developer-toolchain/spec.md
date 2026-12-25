@@ -35,7 +35,7 @@ CI SHALL install mise at a version pinned in the workflow, through an action pin
 
 ### Requirement: Git hooks run External tools through mise
 
-The pre-commit and pre-push hooks SHALL run `mise install` in locked mode, then check every lock platform with `mise lock --check` and invoke the path returned by `mise which gitleaks`. A failed install, check or lookup SHALL stop the hook before the scan. OSV-Scanner SHALL run the same way; tools lint-staged starts SHALL use `mise x`. Each hook SHALL fail with a one-line hint to install mise when mise is missing. Developers SHALL need no setup step beyond installing mise: no `prepare` script and no trust step.
+The pre-commit and pre-push hooks SHALL run `mise install` in locked mode, then check every lock platform with `mise lock --check` and invoke the path returned by `mise which gitleaks`. A failed install, check or lookup SHALL stop the hook before the scan. OSV-Scanner SHALL run from its `mise which` path, and a failed lookup SHALL only warn; tools lint-staged starts SHALL use `mise x`. Each hook SHALL fail with a one-line hint to install mise when mise is missing. Developers SHALL need no setup step beyond installing mise: no `prepare` script and no trust step.
 
 #### Scenario: First push after cloning
 
