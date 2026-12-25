@@ -89,7 +89,7 @@ An external tool is a command-line program that a check runs and that is not an 
 
 External tools are managed with [mise](https://mise.jdx.dev/getting-started.html). Install mise 2026.11.15 or newer.
 
-Versions are pinned in `mise.toml` and checksums in `mise.lock`. Renovate keeps both current. The hooks check every lock platform with `mise lock --check`, run `mise install` in locked mode and resolve Gitleaks with `mise which gitleaks`. An installation or lookup failure blocks the commit or push. CI installs all pinned tools and caches only downloads keyed by OS, architecture and the hash of `mise.lock`.
+Versions are pinned in `mise.toml` and checksums in `mise.lock`. Renovate keeps both current. The hooks run `mise install` in locked mode, check every lock platform with `mise lock --check` and resolve Gitleaks with `mise which gitleaks`. A failed install, check or lookup blocks the commit or push. CI installs all pinned tools and caches only downloads keyed by OS, architecture and the hash of `mise.lock`.
 
 To run osv-scanner by hand:
 
@@ -106,7 +106,7 @@ gitleaks runs the Secret scan. It scans staged changes in the pre-commit hook, t
 To run it by hand:
 
 ```bash
-mise lock --check && mise install && gitleaks_bin="$(mise which gitleaks)" &&
+mise install && mise lock --check && gitleaks_bin="$(mise which gitleaks)" &&
     "$gitleaks_bin" git --redact -v --no-banner --ignore-gitleaks-allow --log-opts="--remerge-diff HEAD"
 ```
 
