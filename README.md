@@ -94,9 +94,8 @@ Versions are pinned in `mise.toml` and checksums in `mise.lock`. Renovate keeps 
 To run osv-scanner by hand:
 
 ```bash
-mise install || exit 1
-scanner="$(mise which osv-scanner)" || exit 1
-"$scanner" scan source -L pnpm-lock.yaml --config osv-scanner.toml
+mise install && scanner="$(mise which osv-scanner)" &&
+    "$scanner" scan source -L pnpm-lock.yaml --config osv-scanner.toml
 ```
 
 It exits with 1 when it finds advisories.
