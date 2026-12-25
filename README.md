@@ -140,7 +140,15 @@ Safari blocks that plain `ws://` socket from an HTTPS page, so qup-web has no ho
 
 #### Rollback
 
-`pnpm exec portless clean` stops the proxy, uninstalls the service, and removes the CA trust and the `/etc/hosts` block. Then revert the change. `PORTLESS=0` is the immediate way out without a revert.
+`pnpm exec portless clean` stops the proxy, uninstalls the service and removes the `/etc/hosts` block. On macOS, when it says it could not remove the CA from the trust store, the CA stays trusted until you run the second command; the third then deletes the CA files that were kept.
+
+```bash
+pnpm exec portless clean
+sudo security remove-trusted-cert -d ~/.portless/ca.pem
+pnpm exec portless clean
+```
+
+Then revert the change. `PORTLESS=0` is the immediate way out without a revert.
 
 ### External tools
 
