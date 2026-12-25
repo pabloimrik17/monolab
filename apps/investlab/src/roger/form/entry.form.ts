@@ -21,13 +21,13 @@ function toNumber(value: unknown): unknown {
     return typeof present === "string" ? Number(present) : present;
 }
 
-const text = <T extends z.ZodTypeAny>(schema: T) => z.preprocess(blankToUndefined, schema);
-const numeric = <T extends z.ZodTypeAny>(schema: T) => z.preprocess(toNumber, schema);
+const text = <T extends z.ZodType>(schema: T) => z.preprocess(blankToUndefined, schema);
+const numeric = <T extends z.ZodType>(schema: T) => z.preprocess(toNumber, schema);
 
 const edit = editEntryDtoSchema.shape;
 const newInstrument = newInstrumentDtoSchema.shape;
 
-const FIELD_SCHEMAS: Record<EntryField, z.ZodTypeAny> = {
+const FIELD_SCHEMAS: Record<EntryField, z.ZodType> = {
     entryPrice: numeric(edit.entryPrice),
     quantity: numeric(edit.quantity),
     buyCommission: numeric(edit.buyCommission),
@@ -38,13 +38,13 @@ const FIELD_SCHEMAS: Record<EntryField, z.ZodTypeAny> = {
 };
 
 type Raw = Record<string, FormDataEntryValue>;
-type FormSchema<T> = z.ZodType<T, z.ZodTypeDef, unknown>;
+type FormSchema<T> = z.ZodType<T>;
 
 function valuesShape(state: RogerState): z.ZodRawShape {
     return Object.fromEntries(fieldsOf(state).map((field) => [field, FIELD_SCHEMAS[field]]));
 }
 
-const stateSchema = z.nativeEnum(RogerState);
+const stateSchema = z.enum(RogerState);
 const id = z.string().min(1);
 const expectedUpdatedAt = text(edit.expectedUpdatedAt).transform((iso) => new Date(iso));
 
@@ -52,7 +52,7 @@ function withState<T>(
     raw: Raw,
     key: string,
     build: (state: RogerState) => FormSchema<T>,
-): z.SafeParseReturnType<unknown, T> {
+): z.ZodSafeParseSuccess<T> | z.ZodSafeParseError<unknown> {
     const state = z.object({ [key]: stateSchema }).safeParse(raw);
     return state.success ? build(stateSchema.parse(raw[key])).safeParse(raw) : state;
 }
@@ -67,7 +67,7 @@ function createSchema(state: RogerState): FormSchema<EntryCreateInput> {
     return z
         .object({
             state: z.literal(state),
-            instrumentId: text(z.string().uuid()).optional(),
+            instrumentId: text(z.uuid()).optional(),
             symbol: text(newInstrument.symbol).optional(),
             name: text(newInstrument.name).optional(),
             sector: text(newInstrument.sector),

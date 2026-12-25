@@ -7,9 +7,7 @@ import type { TickerRepository } from "#domain/repository/ticker.repository.ts";
 /** Key and format of the saved ticker lists; changing either drops saved watchlists. */
 export const TICKERS_STORAGE_KEY = "investlab-tickers";
 
-const storedTickersSchema = z.array(
-    z.object({ symbol: z.string(), addedAt: z.string().datetime() }),
-);
+const storedTickersSchema = z.array(z.object({ symbol: z.string(), addedAt: z.iso.datetime() }));
 
 @injectable()
 export class TickerStorageRepository implements TickerRepository {
