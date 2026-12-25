@@ -35,12 +35,17 @@ CI SHALL install mise at a version pinned in the workflow, through an action pin
 
 ### Requirement: Git hooks run External tools through mise
 
-The pre-commit and pre-push hooks SHALL run `mise install` in locked mode, then check every lock platform with `mise lock --check` and invoke the path returned by `mise which gitleaks`. A failed install, check or lookup SHALL stop the hook before the scan. Other External tools SHALL run through `mise x -- <tool>`. Each hook SHALL fail with a one-line hint to install mise when mise is missing. Developers SHALL need no setup step beyond installing mise: no `prepare` script and no trust step.
+The pre-commit and pre-push hooks SHALL run `mise install` in locked mode, then check every lock platform with `mise lock --check` and invoke the path returned by `mise which gitleaks`. A failed install, check or lookup SHALL stop the hook before the scan. OSV-Scanner SHALL run from its `mise which` path, and a failed lookup SHALL only warn; tools lint-staged starts SHALL use `mise x`. Each hook SHALL fail with a one-line hint to install mise when mise is missing. Developers SHALL need no setup step beyond installing mise: no `prepare` script and no trust step.
 
 #### Scenario: First push after cloning
 
 - **WHEN** a developer who has mise but never ran `mise install` pushes
 - **THEN** the hook installs the pinned osv-scanner and runs it
+
+#### Scenario: Advisories found on push
+
+- **WHEN** a push changes `pnpm-lock.yaml` and OSV-Scanner finds advisories or fails
+- **THEN** the hook prints a message and the push continues
 
 #### Scenario: Clone that mise does not trust yet
 
@@ -61,7 +66,7 @@ The pre-commit and pre-push hooks SHALL run `mise install` in locked mode, then 
 
 ### Requirement: CI checks mise.lock against mise.toml
 
-In every run of the CI workflow, CI SHALL run `mise lock --check` after installing mise, offline, and SHALL fail when a locked install on any platform in `lockfile_platforms` would reject `mise.lock`.
+In every run of the CI workflow, and in every CVE scan that runs the scanner, CI SHALL run `mise lock --check` after installing mise, offline, and SHALL fail when a locked install on any platform in `lockfile_platforms` would reject `mise.lock`.
 
 #### Scenario: Pin bumped without a lock update
 
