@@ -50,7 +50,10 @@ export class OrderStatusViewModel extends BaseViewModel {
             // `visibleUntil` rides along on the shared public projection and is deliberately
             // ignored: retention is a board concern, and a guest sees their own orders
             // however long ago they were served.
-            apply: (orders) => this._orders[1](orders),
+            apply: (orders) => {
+                this._orders[1](orders);
+                this._error[1]("");
+            },
             onError: (e) =>
                 this._error[1](e instanceof Error ? e.message : "Failed to load orders"),
         });
