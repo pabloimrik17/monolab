@@ -51,7 +51,7 @@ Runs the callback once, after the component mounts. If it throws or rejects, the
 
 ### `useUnmount(onUnmount: () => Promise<void> | void): void`
 
-Runs the callback once, when the component unmounts. A returned promise is not awaited.
+Runs the callback once, when the component unmounts. A returned promise is not awaited. It is the callback of the first render, so it reads that render's props and state; read later values through a ref.
 
 ### Deprecated names
 

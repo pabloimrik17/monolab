@@ -232,14 +232,14 @@ pnpm --filter @m0n0lab/react-hooks run test:integration
 **Unit Test Example:**
 
 ```typescript
-// src/hooks/use-did-mount.test.ts
+// src/hooks/use-mount.test.ts
 import { renderHook } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
-import { useDidMount } from "./use-did-mount.js";
+import { useMount } from "./use-mount.js";
 
 test("calls callback on mount", () => {
     const callback = vi.fn();
-    renderHook(() => useDidMount(callback));
+    renderHook(() => useMount(callback));
     expect(callback).toHaveBeenCalledTimes(1);
 });
 ```
@@ -247,18 +247,18 @@ test("calls callback on mount", () => {
 **Type Test Example:**
 
 ```typescript
-// src/hooks/use-did-mount.test-d.ts
+// src/hooks/use-mount.test-d.ts
 import { expectTypeOf } from "vitest";
-import { useDidMount } from "./use-did-mount.js";
+import { useMount } from "./use-mount.js";
 
-expectTypeOf(useDidMount).parameter(0).toBeFunction();
-expectTypeOf(useDidMount).returns.toBeVoid();
+expectTypeOf(useMount).parameter(0).toBeFunction();
+expectTypeOf(useMount).returns.toBeVoid();
 ```
 
 **Integration Test Example (React):**
 
 ```typescript
-// src/hooks/use-did-mount.integration.tsx
+// src/hooks/use-mount.integration.tsx
 import { render } from "@testing-library/react";
 import { expect, test } from "vitest";
 

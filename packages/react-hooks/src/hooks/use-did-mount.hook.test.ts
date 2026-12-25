@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { useDidMount } from "./use-did-mount.hook.ts";
-import { useMount } from "./use-mount.hook.ts";
+import { useDidMount, useMount } from "../index.ts";
 
 describe("useDidMount", () => {
     it("is the same function as useMount", () => {
