@@ -9,7 +9,7 @@ export interface KeyValueStorage {
     remove(key: string): void;
     getNumber(key: string): number | undefined;
     setNumber(key: string, value: number): void;
-    getObject<T>(key: string, schema: z.ZodType<T, z.ZodTypeDef, unknown>): T | undefined;
+    getObject<T>(key: string, schema: z.ZodType<T>): T | undefined;
     setObject(key: string, value: unknown): void;
 }
 
@@ -38,7 +38,7 @@ export abstract class BaseKeyValueStorage implements KeyValueStorage {
     }
 
     /** Missing, unparsable or schema-mismatched data reads as `undefined`. */
-    getObject<T>(key: string, schema: z.ZodType<T, z.ZodTypeDef, unknown>): T | undefined {
+    getObject<T>(key: string, schema: z.ZodType<T>): T | undefined {
         const text = this.get(key);
         if (text === undefined) return undefined;
 

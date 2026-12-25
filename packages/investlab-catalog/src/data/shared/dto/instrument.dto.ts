@@ -18,7 +18,7 @@ const sectorSchema = z.enum([
 ]);
 
 export const instrumentDtoSchema = z.object({
-    id: z.string().uuid(),
+    id: z.uuid(),
     symbol: z.string().min(1),
     name: z.string().min(1),
     type: instrumentTypeSchema,

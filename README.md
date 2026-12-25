@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Monorepo](https://img.shields.io/badge/Monorepo-Nx-blue)](https://nx.dev)
 [![Nx Cloud](https://img.shields.io/badge/Nx%20Cloud-Enabled-blue?logo=nx)](https://nx.app/)
-[![Node.js](https://img.shields.io/badge/Node.js-26.13.1-green?logo=node.js)](https://nodejs.org)
+[![Node.js](https://img.shields.io/badge/Node.js-26.15.1-green?logo=node.js)](https://nodejs.org)
 [![pnpm](https://img.shields.io/badge/pnpm-12.21.0-orange?logo=pnpm)](https://pnpm.io/)
 ![CodeRabbit Pull Request Reviews](https://img.shields.io/coderabbit/prs/github/pabloimrik17/monolab?utm_source=oss&utm_medium=github&utm_campaign=pabloimrik17%2Fmonolab&labelColor=171717&color=FF570A&link=https%3A%2F%2Fcoderabbit.ai&label=CodeRabbit+Reviews)
 [![Maintained with](https://img.shields.io/badge/Maintained%20with-❤️-red)](https://github.com/pabloimrik17/monolab)
@@ -57,17 +57,13 @@ npm install @m0n0lab/http-client
 
 ### Node.js Installation
 
-This project uses Node.js version 26.13.1. To install and use this specific version:
-
-1. Make sure you have [nvm (Node Version Manager)](https://github.com/nvm-sh/nvm) installed
-2. Clone the repository and navigate to the project directory
-3. Run the following command to install and use the correct Node.js version:
+Install [nvm (Node Version Manager)](https://github.com/nvm-sh/nvm), then run this command from the repository root.
 
 ```bash
-nvm use
+nvm install
 ```
 
-This will automatically read the `.nvmrc` file and switch to Node.js version 26.13.1.
+The command reads `.nvmrc`, installs Node.js 26.15.1 if needed and selects it for the current shell.
 
 ### Package Manager Setup
 
@@ -93,7 +89,7 @@ An external tool is a command-line program that a check runs and that is not an 
 
 External tools are managed with [mise](https://mise.jdx.dev/getting-started.html). Install mise 2026.11.15 or newer.
 
-Versions are pinned in `mise.toml` and checksums in `mise.lock`. Renovate keeps both current. The hooks check every lock platform with `mise lock --check`, run `mise install` in locked mode and resolve Gitleaks with `mise which gitleaks`. An installation or lookup failure blocks the commit or push. CI installs all pinned tools and caches only downloads keyed by OS, architecture and the hash of `mise.lock`.
+Versions are pinned in `mise.toml` and checksums in `mise.lock`. Renovate keeps both current. The hooks run `mise install` in locked mode, check every lock platform with `mise lock --check` and resolve Gitleaks with `mise which gitleaks`. A failed install, check or lookup blocks the commit or push. CI installs all pinned tools and caches only downloads keyed by OS, architecture and the hash of `mise.lock`.
 
 To run osv-scanner by hand:
 
@@ -110,7 +106,7 @@ gitleaks runs the Secret scan. It scans staged changes in the pre-commit hook, t
 To run it by hand:
 
 ```bash
-mise lock --check && mise install && gitleaks_bin="$(mise which gitleaks)" &&
+mise install && mise lock --check && gitleaks_bin="$(mise which gitleaks)" &&
     "$gitleaks_bin" git --redact -v --no-banner --ignore-gitleaks-allow --log-opts="--remerge-diff HEAD"
 ```
 

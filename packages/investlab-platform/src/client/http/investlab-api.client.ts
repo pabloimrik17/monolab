@@ -49,13 +49,13 @@ export class InvestlabApiClient {
     }
 
     /** A JSON success body, validated with `schema`; a body failing it is a `NetworkError`. */
-    json<S extends z.ZodTypeAny, E = never>(
+    json<S extends z.ZodType, E = never>(
         method: HttpMethod,
         path: string,
         schema: S,
         options: ApiCallOptions<E> = {},
     ): ResultAsync<z.infer<S>, E | RemotePortError> {
-        return this.exchange(method, path, options).andThen((body) => {
+        return this.exchange(method, path, options).andThen<z.output<S>, NetworkError>((body) => {
             const parsed = schema.safeParse(body);
             return parsed.success
                 ? ok<z.infer<S>>(parsed.data)

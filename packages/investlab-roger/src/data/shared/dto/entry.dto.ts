@@ -25,7 +25,7 @@ const commissionSchema = z
     .min(0)
     .max(99_999_999.99)
     .refine(hasAtMostDecimals(2), "At most 2 decimals");
-const quantitySchema = z.number().int().gt(0).max(2_147_483_647);
+const quantitySchema = z.int().gt(0).max(2_147_483_647);
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected YYYY-MM-DD");
 
 const entryValuesShape = {
@@ -39,14 +39,14 @@ const entryValuesShape = {
 };
 
 export const entryDtoSchema = z.object({
-    id: z.string().uuid(),
-    instrumentId: z.string().uuid(),
+    id: z.uuid(),
+    instrumentId: z.uuid(),
     state: rogerStateSchema,
     ...entryValuesShape,
     entryPrice: priceSchema,
-    stateSince: z.string().datetime(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime(),
+    stateSince: z.iso.datetime(),
+    createdAt: z.iso.datetime(),
+    updatedAt: z.iso.datetime(),
 });
 
 export type EntryDto = z.infer<typeof entryDtoSchema>;
@@ -74,17 +74,17 @@ export const createEntryDtoSchema = z
     .object({
         state: rogerStateSchema,
         ...entryValuesShape,
-        instrumentId: z.string().uuid().optional(),
+        instrumentId: z.uuid().optional(),
         newInstrument: newInstrumentDtoSchema.optional(),
     })
     .refine((dto) => (dto.instrumentId === undefined) !== (dto.newInstrument === undefined), {
-        message: "Give either instrumentId or newInstrument, not both or neither",
         path: ["instrumentId"],
+        error: "Give either instrumentId or newInstrument, not both or neither",
     });
 
 export type CreateEntryDto = z.infer<typeof createEntryDtoSchema>;
 
-const expectedUpdatedAtShape = { expectedUpdatedAt: z.string().datetime() };
+const expectedUpdatedAtShape = { expectedUpdatedAt: z.iso.datetime() };
 
 export const editEntryDtoSchema = z.object({
     ...entryValuesShape,

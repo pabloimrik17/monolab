@@ -19,6 +19,8 @@
         // tool-loaded (stryker resolves plugins at runtime)
         "@stryker-mutator/typescript-checker",
         "@stryker-mutator/vitest-runner",
+        // tool-loaded (stylelint resolves plugins at runtime)
+        "@stylistic/stylelint-plugin",
         // tool-loaded (injected by toolchain)
         "tslib",
         // loaded by eslint-plugin-boundaries through the `import/resolver` setting, never imported

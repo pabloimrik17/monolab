@@ -1,6 +1,7 @@
 command -v mise >/dev/null 2>&1 || { echo "pre-commit: install mise (https://mise.jdx.dev/getting-started.html) to run the git hooks"; exit 1; }
-mise lock --check || exit 1
+# Install first: it trusts mise.toml on a fresh clone, which mise lock --check does not.
 mise install || exit 1
+mise lock --check || exit 1
 # A detached HEAD (during a rebase, a bisect or a squash) has no branch name to validate.
 if git symbolic-ref -q HEAD >/dev/null; then
     validate-branch-name
