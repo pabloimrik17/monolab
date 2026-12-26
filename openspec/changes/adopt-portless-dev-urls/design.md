@@ -118,4 +118,4 @@ The change is scripts and dev-server config, and no CI job runs `dev`. A test wo
 
 1. Prove the uncertain parts (tasks.md, group 1) before changing every app.
 2. Merge. Each developer follows the README once.
-3. Rollback: `pnpm exec portless clean`, then revert the commit. `PORTLESS=0` is the immediate way out, with no revert.
+3. Rollback: follow the README "Rollback" section, then revert the commit. `pnpm exec portless clean` alone is not enough: on macOS the CA can stay trusted. `PORTLESS=0` is the immediate way out, with no revert.

@@ -49,7 +49,7 @@ None.
 
 - **Changed files:** root `package.json`, `pnpm-lock.yaml` and `README.md`; the `package.json` of the five apps; `apps/qup-web/app.config.ts`; comments in `apps/qup-web/.env.example` and `apps/investlab/.env.schema`.
 - **New files:** `portless.json` in each of the five apps, and `.config/wt.toml`.
-- **Developer machines:** a root service on port 443, a local certificate authority in the system trust store, and a portless block in `/etc/hosts`. `portless clean` removes all three.
+- **Developer machines:** a root service on port 443, a local certificate authority in the system trust store, and a portless block in `/etc/hosts`. `portless clean` alone is not enough: on macOS the CA can stay trusted. Full steps: README "Rollback" section.
 - **Phones on the LAN:** `*.localhost` only resolves on the developer's machine, so opening qup from a phone (or scanning its session QR) needs `PORTLESS=0`.
 - **Not affected:** CI (no job or e2e test runs `dev`), production builds, `start` scripts, published packages, exports and peer dependencies.
 - **Data:** worktrees keep sharing the local Postgres and Redis.
