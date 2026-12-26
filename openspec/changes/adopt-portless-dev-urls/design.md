@@ -7,7 +7,7 @@ See [proposal.md](proposal.md) for the motivation. The facts that shape the appr
 - **Nx runs `dev` from the app's directory.** portless reads `name` only from the directory it starts in. From the workspace root it inherits only the `worktree` options.
 - **qup-web does not run the workspace's Vite 8.** vinxi 0.5.11 brings Vite 6.4.6, and opens the hot-reload socket on a random port of its own, outside the proxy.
 - **qup-web's browser calls the API directly.** `src/services/sse-url.ts` uses `VITE_API_URL`, or else port 3001 on the page's host.
-- **`portless env` ignores `PORTLESS=0`.** It always prints the proxy URL.
+- **`portless run` gives its child `PORTLESS_URL`:** the app's own URL, worktree prefix included.
 - **Environment precedence:** Nx loads `apps/qup-*/.env` into the task, so `QUP_API_URL` is already set when `dev` starts. Varlock lets the process environment win over `.env.schema`, for both `PORT` and `INVESTLAB_API_URL` (checked by running it).
 - **Forms behind HTTPS:** React Router builds the request URL from `X-Forwarded-Proto`, which portless sends, so its origin check should pass. qup-web picks its cookie's `Secure` flag from the request protocol.
 
@@ -44,24 +44,23 @@ The root `portless.json` holds no names, only `{ "worktree": { "prefix": "branch
 
 Each app keeps one `dev` script: its original command prefixed with `portless run`, as portless's own docs show. Each app's `portless.json` holds only `name`, so no `script` key and no second script are needed: `portless run <cmd>` runs the command itself and does not call `dev` again.
 
-| App             | `dev`                                                                                                          |
-| --------------- | -------------------------------------------------------------------------------------------------------------- |
-| `investlab`     | `[ "$PORTLESS" = 0 ] \|\| eval "$(portless env INVESTLAB_API_URL=api.investlab)"; portless run react-router dev` |
-| `investlab-api` | `portless run tsx watch src/index.ts`                                                                          |
-| `qup-web`       | `[ "$PORTLESS" = 0 ] \|\| eval "$(portless env QUP_API_URL=api.qup VITE_API_URL=api.qup)"; portless run vinxi dev --host` |
-| `qup-api`       | `portless run tsx watch src/index.ts`                                                                          |
-| `green-beard`   | `portless run vite dev`                                                                                        |
+| App             | `dev`                                 |
+| --------------- | ------------------------------------- |
+| `investlab`     | `portless run react-router dev`       |
+| `investlab-api` | `portless run tsx watch src/index.ts` |
+| `qup-web`       | `portless run vinxi dev --host`       |
+| `qup-api`       | `portless run tsx watch src/index.ts` |
+| `green-beard`   | `portless run vite dev`               |
 
-- `portless env` adds the worktree prefix, so each web finds the API of its own worktree. It overrides the value Nx loaded from `.env`.
-- The guard is needed because `portless env` ignores `PORTLESS=0`. Without it the web would call a proxy URL that nobody serves. With it, `QUP_API_URL` comes from `.env` and `INVESTLAB_API_URL` from `.env.schema`, as today.
-- With `PORTLESS=0`, `portless run` runs the command directly, without the proxy.
+- Each web derives its API's URL from `PORTLESS_URL`, by putting `api.` before the product name, so it keeps the worktree prefix. `apps/investlab/vite.config.ts` sets `INVESTLAB_API_URL` before importing the varlock plugin, which copies `process.env` on import. `apps/qup-web/app.config.ts` sets `QUP_API_URL` and `VITE_API_URL`, over the value Nx loaded from `.env`.
+- With `PORTLESS=0`, `portless run` runs the command directly, without the proxy or `PORTLESS_URL`, so `QUP_API_URL` comes from `.env` and `INVESTLAB_API_URL` from `.env.schema`, as today.
 - portless adds the port flags to `react-router dev` and `vite dev`. It does not know vinxi or tsx, but qup-web and both APIs read `PORT`.
 - portless gives its child `NODE_EXTRA_CA_CERTS`, so server-side calls trust the certificate.
 - Nx config does not change: `dev` keeps `^build`, and qup-api keeps `dev:migrate`.
 
 ### 3. qup-web's event stream uses `VITE_API_URL`
 
-`sse-url.ts` already supports it, so it does not change. Without it the browser would open `https://qup.localhost:3001`, where nothing speaks HTTPS. qup-api already allows any origin. With `PORTLESS=0` the variable is unset and the fallback keeps working for phones.
+`sse-url.ts` already supports it, so it does not change. `app.config.ts` sets it under portless. Without it the browser would open `https://qup.localhost:3001`, where nothing speaks HTTPS. qup-api already allows any origin. With `PORTLESS=0`, `app.config.ts` leaves it alone, so the fallback keeps working for phones.
 
 ### 4. qup-web's hot reload connects straight to its port
 
@@ -111,6 +110,7 @@ The portless setup is scripts and dev-server config, and no CI job runs `dev`. A
 
 - **One script per app.** The human decided, after a first look, that the `dev`/`dev:app` split was unconvincing. Each app has one `dev` script, its original command prefixed with `portless run`, as portless's docs show. This departs from the epic's `dev:app` convention. Each app's `portless.json` keeps only `name`.
 - **Whole branch as the worktree prefix.** A root `portless.json` sets `worktree.prefix: "branch"` instead of portless's default.
+- **API URL from `PORTLESS_URL`, not `portless env`.** The first design ran `eval "$(portless env ...)"` in the web dev scripts. The config files derive the URL instead: no shell syntax, so the dev scripts work in any shell, and the URL is right even when `dev` is what starts the proxy.
 - **qup-web's event stream reopens itself.** An error answer, such as the proxy's while the API is stopped, closes the browser's `EventSource` for good. `services/live-stream.ts`, used by the three order view models, retries it. It is not limited to portless: it ships in production and applies with `PORTLESS=0`.
 - **qup-web hot reload is blocked in Safari.** WebKit blocks `ws://localhost` from an HTTPS page. The design listed this as a risk. It is documented in the README. Firefox is untested.
 - **`experiments` plugin.json reformatted.** Formatting only: `keywords` went from one item per line to one line. The human decided it, because `pnpm lint:oxfmt` (a check in tasks.md) fails without it. This change does not otherwise touch that plugin.
