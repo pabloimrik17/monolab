@@ -26,6 +26,15 @@ export default mergeConfig(
                     statements: 60,
                 }),
             },
+            projects: [
+                { test: { name: "unit" } },
+                {
+                    test: {
+                        name: "types",
+                        typecheck: { enabled: true, only: true, tsconfig: "./tsconfig.test.json" },
+                    },
+                },
+            ],
         },
     }),
 );
