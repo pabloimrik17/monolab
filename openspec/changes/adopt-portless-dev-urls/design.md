@@ -16,7 +16,7 @@ See [proposal.md](proposal.md) for the motivation. The facts that shape the appr
 **Goals:**
 
 - No port in any script or config.
-- `PORTLESS=0` gives exactly today's behaviour.
+- `PORTLESS=0` gives today's ports and URLs.
 
 **Non-Goals:**
 
@@ -61,7 +61,7 @@ Each app keeps one `dev` script: its original command prefixed with `portless ru
 
 ### 3. qup-web's event stream uses `VITE_API_URL`
 
-`sse-url.ts` already supports it, so no source changes. Without it the browser would open `https://qup.localhost:3001`, where nothing speaks HTTPS. qup-api already allows any origin. With `PORTLESS=0` the variable is unset and the fallback keeps working for phones.
+`sse-url.ts` already supports it, so it does not change. Without it the browser would open `https://qup.localhost:3001`, where nothing speaks HTTPS. qup-api already allows any origin. With `PORTLESS=0` the variable is unset and the fallback keeps working for phones.
 
 ### 4. qup-web's hot reload connects straight to its port
 
@@ -95,7 +95,7 @@ It goes in `.config/wt.toml`, so it comes with the repository. Worktrunk asks fo
 
 ### 7. No automated tests
 
-The change is scripts and dev-server config, and no CI job runs `dev`. A test would have to fake the proxy, the trust store and `/etc/hosts`. Verification is manual, against the spec's scenarios.
+The portless setup is scripts and dev-server config, and no CI job runs `dev`. A test would have to fake the proxy, the trust store and `/etc/hosts`. The event stream fix is runtime code that ships in production, but qup-web has no UI test harness yet (follow-up agentic-task-vdxkx). Verification is manual, against the spec's scenarios.
 
 ## Risks / Trade-offs
 
@@ -111,6 +111,7 @@ The change is scripts and dev-server config, and no CI job runs `dev`. A test wo
 
 - **One script per app.** The human decided, after a first look, that the `dev`/`dev:app` split was unconvincing. Each app has one `dev` script, its original command prefixed with `portless run`, as portless's docs show. This departs from the epic's `dev:app` convention. Each app's `portless.json` keeps only `name`.
 - **Whole branch as the worktree prefix.** A root `portless.json` sets `worktree.prefix: "branch"` instead of portless's default.
+- **qup-web's event stream reopens itself.** An error answer, such as the proxy's while the API is stopped, closes the browser's `EventSource` for good. `services/live-stream.ts`, used by the three order view models, retries it. It is not limited to portless: it ships in production and applies with `PORTLESS=0`.
 - **qup-web hot reload is blocked in Safari.** WebKit blocks `ws://localhost` from an HTTPS page. The design listed this as a risk. It is documented in the README. Firefox is untested.
 - **`experiments` plugin.json reformatted.** Formatting only: `keywords` went from one item per line to one line. The human decided it, because `pnpm lint:oxfmt` (a check in tasks.md) fails without it. This change does not otherwise touch that plugin.
 - **Two README notes not in the plan:** `portless prune` clears routes left by killed runs, and prefixes over 63 characters are cut with a hash.
