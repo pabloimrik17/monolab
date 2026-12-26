@@ -22,10 +22,13 @@
         "test:changed": "vitest run --changed",
         "test:coverage": "vitest run --coverage",
         "test:watch": "vitest",
-        "test:unit": "vitest run",
-        "test:unit:changed": "vitest run --changed",
-        "test:unit:watch": "vitest",
-        "test:unit:coverage": "vitest run --coverage"
+        "test:types": "vitest run --project types",
+        "test:types:changed": "vitest run --project types --changed",
+        "test:types:watch": "vitest --project types",
+        "test:unit": "vitest run --project unit",
+        "test:unit:changed": "vitest run --project unit --changed",
+        "test:unit:watch": "vitest --project unit",
+        "test:unit:coverage": "vitest run --project unit --coverage"
     },
     "dependencies": {
         "zod": "4.6.7"

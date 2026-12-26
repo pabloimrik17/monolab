@@ -2,16 +2,16 @@
 
 ## 1. Type tests in `packages/investlab-core`
 
-- [ ] 1.1 Before editing, build (`nx run-many -t build --projects='packages/*'`) and run the audit script of the grill-me stage summary (comment on `WebstormProjects-curt.1`) from outside the repository; record files and gaps as the baseline, and the Vitest rule findings (suppressed included) by rule and severity from an ESLint run.
-- [ ] 1.2 In `vitest.config.ts`, add `unit` and `types` projects as in `packages/http-client`, thresholds untouched; verify `nx run @m0n0lab/investlab-core:test` runs both.
-- [ ] 1.3 In `package.json`, add `test:types`, `test:types:changed`, `test:types:watch` and `--project unit` to the four `test:unit*` scripts; verify `nx run @m0n0lab/investlab-core:test:types` runs only the two `*.test-d.ts` files and `test:unit` none of them.
-- [ ] 1.4 Plant a type error in one `*.test-d.ts`, verify `test:types` fails, remove it and verify `git diff` shows no trace.
-- [ ] 1.5 Verify `lint:eslint`, `test`, `test:coverage` and `typecheck` pass for `@m0n0lab/investlab-core`.
+- [x] 1.1 Before editing, build (`nx run-many -t build --projects='packages/*'`) and run the audit script of the grill-me stage summary (comment on `WebstormProjects-curt.1`) from outside the repository; record files and gaps as the baseline, and the Vitest rule findings (suppressed included) by rule and severity from an ESLint run.
+- [x] 1.2 In `vitest.config.ts`, add `unit` and `types` projects as in `packages/http-client`, thresholds untouched; verify `nx run @m0n0lab/investlab-core:test` runs both.
+- [x] 1.3 In `package.json`, add `test:types`, `test:types:changed`, `test:types:watch` and `--project unit` to the four `test:unit*` scripts; verify `nx run @m0n0lab/investlab-core:test:types` runs only the two `*.test-d.ts` files and `test:unit` none of them.
+- [x] 1.4 Plant a type error in one `*.test-d.ts`, verify `test:types` fails, remove it and verify `git diff` shows no trace.
+- [x] 1.5 Verify `lint:eslint`, `test`, `test:coverage` and `typecheck` pass for `@m0n0lab/investlab-core`.
 
 ## 2. Audit evidence
 
-- [ ] 2.1 Re-run the audit: baseline plus the two type tests (151 if the suites have not changed), 0 gaps.
-- [ ] 2.2 Run it with an omission on purpose (`no-plugin` control) and verify it reports the gaps; leave nothing in the repository.
+- [x] 2.1 Re-run the audit: baseline plus the two type tests (151 if the suites have not changed), 0 gaps.
+- [x] 2.2 Run it with an omission on purpose (`no-plugin` control) and verify it reports the gaps; leave nothing in the repository.
 
 ## 3. Tracker (no repository files)
 
