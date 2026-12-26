@@ -19,6 +19,8 @@ export interface LiveStreamOptions {
 
 // What browsers wait by default before their own retry.
 const RETRY_MS = 3000;
+// Comfortably above a slow healthy answer.
+const STATUS_TIMEOUT_MS = 10_000;
 
 export function createLiveStream(options: LiveStreamOptions): LiveStream {
     const stopped = new AbortController();
@@ -70,13 +72,20 @@ export function createLiveStream(options: LiveStreamOptions): LiveStream {
     };
 }
 
-/** The status `url` answers with, its body dropped; 0 when there is no readable answer. */
-async function fetchStatus(url: string, signal: AbortSignal): Promise<number> {
+/** The status `url` answers with, its body dropped; 0 when there is no readable answer in time. */
+async function fetchStatus(url: string, stop: AbortSignal): Promise<number> {
+    const request = new AbortController();
+    const abort = (): void => request.abort();
+    stop.addEventListener("abort", abort);
+    const deadline = setTimeout(abort, STATUS_TIMEOUT_MS);
     try {
-        const res = await fetch(url, { signal });
+        const res = await fetch(url, { signal: request.signal });
         void res.body?.cancel().catch(() => {});
         return res.status;
     } catch {
         return 0;
+    } finally {
+        clearTimeout(deadline);
+        stop.removeEventListener("abort", abort);
     }
 }
