@@ -1,10 +1,15 @@
-import { defineConfig, mergeConfig } from "vitest/config";
+import { configDefaults, defineConfig, mergeConfig } from "vitest/config";
 import { coverageThresholds, sharedConfig } from "@m0n0lab/vitest-config";
 
 export default mergeConfig(
     sharedConfig,
     defineConfig({
         test: {
+            // `import type` is erased from the import graph, so `--changed` misses type-only edits in src.
+            forceRerunTriggers: [
+                ...configDefaults.forceRerunTriggers,
+                "**/packages/investlab-core/src/**/*.ts",
+            ],
             reporters: ["default", "junit"],
             outputFile: {
                 junit: "./test-results.junit.xml",
