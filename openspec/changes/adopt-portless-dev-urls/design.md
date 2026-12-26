@@ -34,7 +34,7 @@ See [proposal.md](proposal.md) for the motivation. The facts that shape the appr
 
 The definition asked for one root `portless.json` with an `apps` map. portless reads that map only when it is started from the workspace root. Under Nx it would be ignored: the names would fall back to the package names (`qup-web.localhost`).
 
-No root file is added, because it would hold only defaults.
+The root `portless.json` holds no names, only `{ "worktree": { "prefix": "branch" } }`: the prefix is the whole branch name, so `feature/same` and `fix/same` do not share a URL.
 
 - **Root portless run:** the map would work, but it bypasses Nx and its `^build`. The human rejected this in the grill.
 - **`"portless"` key in `package.json`:** works the same. A separate file matches the epic's choice and keeps tool config out of `package.json`.
@@ -42,7 +42,7 @@ No root file is added, because it would hold only defaults.
 
 ### 2. The dev scripts
 
-Each app keeps one `dev` script: its original command prefixed with `portless run`, as portless's own docs show. `portless.json` holds only `name`, so no `script` key and no second script are needed: `portless run <cmd>` runs the command itself and does not call `dev` again.
+Each app keeps one `dev` script: its original command prefixed with `portless run`, as portless's own docs show. Each app's `portless.json` holds only `name`, so no `script` key and no second script are needed: `portless run <cmd>` runs the command itself and does not call `dev` again.
 
 | App             | `dev`                                                                                                          |
 | --------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -101,7 +101,7 @@ The change is scripts and dev-server config, and no CI job runs `dev`. A test wo
 
 - **The service runs, as root, code from a folder the user can write to** → Accepted by the human in the grill.
 - **A Renovate bump of Node or portless breaks the service after the next `pnpm install` in the main checkout** → The README lists when to reinstall. The symptom is `dev` failing because the proxy is not running.
-- **Two branches with the same last segment (`feature/x`, `fix/x`) share a URL** → portless refuses the second one. `worktree.prefix: "branch"` is the way out if it happens.
+- **Two branches whose names become the same as a hostname label (`fix/a-b`, `fix/a/b`) share a URL** → portless refuses the second one. A branch named just `api` takes the main checkout's API hostnames. README notes both.
 - **A linked worktree on a detached HEAD gets no prefix and competes for the plain URL** → README note: create a branch, or set `PORTLESS_PREFIX`.
 - **Phones cannot open the HTTPS URLs, and the session QR carries one** → Run with `PORTLESS=0` for phones.
 - **Safari may block `ws://localhost` from an HTTPS page** → Only qup-web's hot reload would be affected. Check it, and document the result.
@@ -109,7 +109,8 @@ The change is scripts and dev-server config, and no CI job runs `dev`. A test wo
 
 ## Deviations found during implementation
 
-- **One script per app.** The human decided, after a first look, that the `dev`/`dev:app` split was unconvincing. Each app has one `dev` script, its original command prefixed with `portless run`, as portless's docs show. This departs from the epic's `dev:app` convention. `portless.json` keeps only `name`.
+- **One script per app.** The human decided, after a first look, that the `dev`/`dev:app` split was unconvincing. Each app has one `dev` script, its original command prefixed with `portless run`, as portless's docs show. This departs from the epic's `dev:app` convention. Each app's `portless.json` keeps only `name`.
+- **Whole branch as the worktree prefix.** A root `portless.json` sets `worktree.prefix: "branch"` instead of portless's default.
 - **qup-web hot reload is blocked in Safari.** WebKit blocks `ws://localhost` from an HTTPS page. The design listed this as a risk. It is documented in the README. Firefox is untested.
 - **`experiments` plugin.json reformatted.** Formatting only: `keywords` went from one item per line to one line. The human decided it, because `pnpm lint:oxfmt` (a check in tasks.md) fails without it. This change does not otherwise touch that plugin.
 - **Two README notes not in the plan:** `portless prune` clears routes left by killed runs, and prefixes over 63 characters are cut with a hash.

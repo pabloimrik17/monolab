@@ -39,7 +39,7 @@ Each app's `dev` target SHALL keep running through Nx, which builds the app's wo
 
 ### Requirement: Each worktree has its own URLs
 
-In a linked worktree, each app's URL SHALL carry the last segment of the branch in front of its name, with no per-worktree configuration. The main checkout SHALL use the plain URLs. Ports SHALL be assigned automatically.
+In a linked worktree, each app's URL SHALL carry the whole branch name, converted to a hostname label, in front of its name (a prefix over 63 characters is cut and ends in a short hash), with no per-worktree configuration. The main checkout SHALL use the plain URLs. Ports SHALL be assigned automatically.
 
 #### Scenario: Same product in three checkouts
 
@@ -50,7 +50,7 @@ In a linked worktree, each app's URL SHALL carry the last segment of the branch 
 #### Scenario: Worktree created with plain git
 
 - **WHEN** a worktree on branch `feature/new-form` was created with `git worktree add`, without Worktrunk
-- **THEN** its investlab web is served at `https://new-form.investlab.localhost`
+- **THEN** its investlab web is served at `https://feature-new-form.investlab.localhost`
 
 ### Requirement: A web talks to the API of its own worktree
 
