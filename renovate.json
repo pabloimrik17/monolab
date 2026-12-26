@@ -72,6 +72,11 @@
             "groupName": "fallow"
         },
         {
+            "description": "Update the pnpm packageManager pin and the pnpm image together",
+            "matchPackageNames": ["pnpm", "ghcr.io/pnpm/pnpm"],
+            "groupName": "pnpm"
+        },
+        {
             "matchDatasources": ["npm"],
             "matchPackageNames": ["markdownlint", "markdownlint-cli"],
             "groupName": "markdownlint engine, CLI and schema",
