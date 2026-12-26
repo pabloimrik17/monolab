@@ -4,9 +4,11 @@ import { createStore, reconcile } from "solid-js/store";
 import { BaseViewModel } from "@m0n0lab/solid-clean";
 import { getPublicOrderBoard } from "../server/data.ts";
 import { createCoalescingRefetch } from "../services/coalescing-refetch.ts";
+import { createLiveStream } from "../services/live-stream.ts";
 import { boardEventsUrl } from "../services/sse-url.ts";
 import type { PublicOrderBoardResult } from "../server/data.ts";
 import type { CoalescingRefetch } from "../services/coalescing-refetch.ts";
+import type { LiveStream } from "../services/live-stream.ts";
 import type { PublicOrderBoardDto, PublicOrderSummaryDto } from "@m0n0lab/qup-shared";
 
 export type BoardState = "loading" | "ready" | "not-found" | "ended" | "error";
@@ -38,7 +40,7 @@ export class OrderBoardViewModel extends BaseViewModel {
     private _requestedCode = "";
     private _expiryTimer: ReturnType<typeof setTimeout> | undefined;
     private _refetch: CoalescingRefetch | null = null;
-    private _signals: EventSource | null = null;
+    private _signals: LiveStream | null = null;
     private _wakeLock: WakeLockSentinel | null = null;
     // Ids seen in the last snapshot, so the next one can tell who's new.
     private _knownOrderIds = new Set<string>();
@@ -101,6 +103,8 @@ export class OrderBoardViewModel extends BaseViewModel {
             onError: (e) => this.applyFailure(e),
         });
         this.addCleanup(() => this._refetch?.stop());
+        this._signals = this.createSignals();
+        this.addCleanup(() => this._signals?.stop());
 
         await this._refetch.trigger();
 
@@ -108,7 +112,7 @@ export class OrderBoardViewModel extends BaseViewModel {
         // missing or closed session only 404s or 409s, which would show `Reconnecting…`
         // underneath a `Session not found` the board is never going to recover from.
         if (this._state[0]() === "ready") {
-            this.listenForSignals();
+            this._signals.open(boardEventsUrl(this._requestedCode));
             this.enterSharedDisplayMode();
         }
     }
@@ -165,33 +169,21 @@ export class OrderBoardViewModel extends BaseViewModel {
 
     // Signals carry nothing, so they only ever mean "refetch". Coalescing keeps a burst of
     // them — a host advancing several orders at once — down to one extra request.
-    private listenForSignals(): void {
-        const signals = new EventSource(boardEventsUrl(this._requestedCode));
-
-        signals.addEventListener("board:changed", () => void this._refetch?.trigger());
-        signals.addEventListener("session:closed", () => this.freeze());
-
-        signals.onopen = () => {
-            if (!this._reconnecting[0]()) return;
-            // Signals that arrived while the stream was down were missed entirely, so the
-            // snapshot is the only way back to the truth.
-            this._reconnecting[1](false);
-            void this._refetch?.trigger();
-        };
-        signals.onerror = () => {
-            // EventSource retries on its own; the board keeps its last known cards and
-            // just says so. A frozen board has nothing left to reconnect for.
-            if (this._sessionEnded[0]()) return;
-            this._reconnecting[1](true);
-        };
-
-        this._signals = signals;
-        this.addCleanup(() => this.stopListening());
-    }
-
-    private stopListening(): void {
-        this._signals?.close();
-        this._signals = null;
+    private createSignals(): LiveStream {
+        return createLiveStream({
+            listeners: {
+                "board:changed": () => void this._refetch?.trigger(),
+                "session:closed": () => this.freeze(),
+            },
+            // The board keeps its last known cards and just says so.
+            onLost: () => this._reconnecting[1](true),
+            onReconnect: () => {
+                this._reconnecting[1](false);
+                void this._refetch?.trigger();
+            },
+            // The session closed while the stream was down, so its signal never got here.
+            onEnded: () => this.freeze(),
+        });
     }
 
     // Closure is terminal: the cards on screen stay exactly as they are, and the board
@@ -200,7 +192,7 @@ export class OrderBoardViewModel extends BaseViewModel {
         this._sessionEnded[1](true);
         this._reconnecting[1](false);
         this._refetch?.stop();
-        this.stopListening();
+        this._signals?.stop();
         // Frozen means frozen: without this the expiry timer keeps firing and the board
         // goes on dropping cards as their deadlines pass, after it stopped refetching.
         this.clearExpiryTimer();

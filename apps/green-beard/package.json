@@ -7,7 +7,7 @@
         "#lib/*": "./src/lib/*"
     },
     "scripts": {
-        "dev": "vite dev",
+        "dev": "portless run vite dev",
         "build": "vite build",
         "preview": "vite preview",
         "prepare": "svelte-kit sync",

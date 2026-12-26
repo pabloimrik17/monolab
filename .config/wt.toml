@@ -1,0 +1,3 @@
+# Project aliases.
+[aliases]
+urls = "pnpm exec portless list"

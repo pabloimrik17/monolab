@@ -5,7 +5,7 @@
     "type": "module",
     "scripts": {
         "build": "vinxi build",
-        "dev": "vinxi dev --host",
+        "dev": "portless run vinxi dev --host",
         "lint:stylelint": "stylelint 'src/**/*.css'",
         "lint:stylelint:fix": "stylelint --fix 'src/**/*.css'",
         "start": "vinxi start",
