@@ -15,7 +15,7 @@
 
 ## 3. Tracker (no repository files)
 
-- [ ] 3.1 On the epic `WebstormProjects-curt`, record: script, commands, baseline and findings by rule and severity, limits, adaptation to separate app and library configs, rollout rule, and that nothing warns when a new test family misses ESLint. Verify with `bd show`.
-- [ ] 3.2 Update title, description and acceptance criteria of `WebstormProjects-curt.2`, `.3`, `.4`, `.5`, `.8`, `.9`, `.10` and `.11` with the rollout rule and each repository's differences; verify each keeps `grill-me`.
-- [ ] 3.3 Remove the dependency of `WebstormProjects-curt.6` on the pilot and note it is coordinated with `.5`; verify it keeps `grill-me`.
-- [ ] 3.4 State in `agentic-task-uy93.6` that it adds the lint scripts of the four packages without one, and in `agentic-task-uy93.10` that it keeps the layout, root files and `scripts/`; verify neither claims the other's work.
+- [x] 3.1 On the epic `WebstormProjects-curt`, record: script, commands, baseline and findings by rule and severity, limits, adaptation to separate app and library configs, rollout rule, and that nothing warns when a new test family misses ESLint. Verify with `bd show`.
+- [x] 3.2 Update title, description and acceptance criteria of `WebstormProjects-curt.2`, `.3`, `.4`, `.5`, `.8`, `.9`, `.10` and `.11` with the rollout rule and each repository's differences; verify each keeps `grill-me`.
+- [x] 3.3 Remove the dependency of `WebstormProjects-curt.6` on the pilot and note it is coordinated with `.5`; verify it keeps `grill-me`.
+- [x] 3.4 State in `agentic-task-uy93.6` that it adds the lint scripts of the four packages without one, and in `agentic-task-uy93.10` that it keeps the layout, root files and `scripts/`; verify neither claims the other's work.

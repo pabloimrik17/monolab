@@ -23,6 +23,12 @@ See proposal.md - Why. `packages/http-client` and `packages/ts-types` already ha
 - The epic record and task updates are made in the implement stage, with `bd`.
 - The audit count to expect is the baseline on the same tree plus the two type tests (151 at `e41ebfab`), since other changes may add test files.
 - The audit fits repositories with separate app and library configs; it has run only in this one.
+- The `bd` edits of section 3 are work of the implement stage, authorised by the approved definition and the workspace tracker rules; none of them waited for a further go-ahead.
+- "A family omitted on purpose" is covered by two controls: the script's `no-plugin` run, and a scratch copy that drops `*.integration.*` from the Vitest block in memory.
+- `develop` was not merged into the branch, so the audit counts before and after compare on the same tree.
+- A gap is a file Vitest runs that ESLint ignores, that has no lint target, or that lacks a rule its repository already configures. Where a repository configures no Vitest rule, turning rules on stays with its ESLint task.
+- Rollout tasks carry only recorded evidence, dated and to be verified again; contradictions in that evidence are stated in the task, not settled.
+- `curt.6` and `uy93.10` had their old text rewritten rather than appended to, since the old sentences contradicted the new ones.
 
 ## Risks / Trade-offs
 
