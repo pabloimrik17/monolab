@@ -8,9 +8,9 @@
 
 ## 2. Lint
 
-- [ ] 2.1 Add the scoped `no-restricted-syntax` entry to `eslint.config.ts` and the `lint:eslint` / `lint:eslint:fix` scripts to `apps/qup-web/package.json`; remove the unnecessary type assertion in `menu.tsx`; verify `pnpm nx run @m0n0lab/qup-web:lint:eslint` reports no errors or warnings
-- [ ] 2.2 Plant a template-literal `class`, verify `pnpm nx run @m0n0lab/qup-web:lint:eslint` fails on it, then remove it
-- [ ] 2.3 Verify `pnpm nx run @m0n0lab/investlab:lint:eslint` still passes
+- [x] 2.1 Add the scoped `no-restricted-syntax` entry to `eslint.config.ts` and the `lint:eslint` / `lint:eslint:fix` scripts to `apps/qup-web/package.json`; remove the unnecessary type assertion in `menu.tsx`; verify `pnpm nx run @m0n0lab/qup-web:lint:eslint` reports no errors or warnings
+- [x] 2.2 Plant a template-literal `class`, verify `pnpm nx run @m0n0lab/qup-web:lint:eslint` fails on it, then remove it
+- [x] 2.3 Verify `pnpm nx run @m0n0lab/investlab:lint:eslint` still passes
 
 ## 3. Integration checks
 

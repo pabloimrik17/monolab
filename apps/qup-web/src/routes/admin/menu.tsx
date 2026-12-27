@@ -51,9 +51,7 @@ export default function MenuPage() {
                     />
                     <select
                         value={vm.formCategory()}
-                        onChange={(e) =>
-                            vm.setFormCategory(e.currentTarget.value as (typeof CATEGORIES)[number])
-                        }
+                        onChange={(e) => vm.setFormCategory(e.currentTarget.value)}
                         class="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
                     >
                         <For each={CATEGORIES}>{(cat) => <option value={cat}>{cat}</option>}</For>

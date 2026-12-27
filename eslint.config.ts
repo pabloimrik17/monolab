@@ -880,5 +880,19 @@ export default tseslint.config(
             "vitest/no-disabled-tests": "warn",
         },
     },
+    // qup-web composes every dynamic class with `cn` (its src/cn.ts).
+    {
+        files: ["apps/qup-web/**/*.tsx"],
+        rules: {
+            "no-restricted-syntax": [
+                "error",
+                {
+                    selector:
+                        "JSXAttribute[name.name=/^class(Name)?$/] > JSXExpressionContainer > :matches(TemplateLiteral[expressions.length>0], ConditionalExpression, LogicalExpression, BinaryExpression)",
+                    message: "Compose dynamic classes with cn (src/cn.ts).",
+                },
+            ],
+        },
+    },
     ...cleanArchitectureLint(investlabLayout),
 );
