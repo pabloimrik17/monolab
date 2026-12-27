@@ -64,6 +64,12 @@ Taken without the owner (autonomous proposal):
 3. The rule's `files` is `*.tsx` only: JSX lives nowhere else.
 4. Version 0.5.2, the latest, older than the workspace's 24 h release age.
 
+Taken during implement:
+
+5. "Screens look unchanged" means identical class tokens per element before and after, on seeded data, for board, guest status, admin queue and admin menu, plus a look at the screenshots. No route renders a cancelled or highlighted card at `screen` scale; the throwaway comparison of 28 combinations covers those.
+6. The note on `agentic-task-uy93.6` is a tracker write the workspace instructions authorize agents to make, so it needed no human.
+7. `investlab` typecheck and build are checked in the repository's CI mode (`CI=true`, placeholder env): development mode asks 1Password for a token.
+
 ## Deviations (implement)
 
 - `.fallowrc.json` declares `apps/qup-web/src/routes/**/*.tsx` as entries. The Claude Code commit gate runs whichever `fallow` is on PATH; below 3.42.0 it has no `solid-start` plugin, so it sees qup-web as unreachable and failed on the new `src/cn.ts`. The pinned 3.42.0 passes without the entry and notes it as redundant: drop it once no gate runs an older `fallow`. Assumption: declaring the real entry points is better than a suppression in `cn.ts`, which the other repositories copy.

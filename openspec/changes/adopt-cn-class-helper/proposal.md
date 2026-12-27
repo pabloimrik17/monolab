@@ -29,5 +29,5 @@ None.
 
 - Code: `apps/qup-web/src/cn.ts` (new), `components/order-status-badge.tsx`, `components/public-order-card.tsx`, `routes/admin/menu.tsx`.
 - Dependencies: `cn` 0.5.2 in `apps/qup-web`; `pnpm-lock.yaml`.
-- Tooling: one entry in the root `eslint.config.ts`; two scripts in `apps/qup-web/package.json`. No CI or hook file changes.
+- Tooling: one entry in the root `eslint.config.ts`; two scripts in `apps/qup-web/package.json`; qup-web routes declared as entries in `.fallowrc.json` (design.md - Deviations). No CI or hook file changes.
 - No published package or public export changes.

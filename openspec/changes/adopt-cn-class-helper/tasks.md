@@ -14,6 +14,6 @@
 
 ## 3. Integration checks
 
-- [ ] 3.1 Verify `pnpm nx run @m0n0lab/qup-web:test`, `:build` and `pnpm run lint:knip` pass
-- [ ] 3.2 In a browser, check the board, a guest status screen, the admin queue and the admin menu look unchanged
-- [ ] 3.3 Verify `WebstormProjects-og4mx` and its eight blocked tasks describe the `cn` design, not cnfast; note on `agentic-task-uy93.6` that qup-web now has its lint scripts
+- [x] 3.1 Verify `pnpm nx run @m0n0lab/qup-web:test`, `:build` and `pnpm run lint:knip` pass
+- [x] 3.2 In a browser, check the board, a guest status screen, the admin queue and the admin menu look unchanged
+- [x] 3.3 Verify `WebstormProjects-og4mx` and its eight blocked tasks describe the `cn` design, not cnfast; note on `agentic-task-uy93.6` that qup-web now has its lint scripts
