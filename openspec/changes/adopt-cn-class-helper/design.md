@@ -64,6 +64,10 @@ Taken without the owner (autonomous proposal):
 3. The rule's `files` is `*.tsx` only: JSX lives nowhere else.
 4. Version 0.5.2, the latest, older than the workspace's 24 h release age.
 
+## Deviations (implement)
+
+- `.fallowrc.json` declares `apps/qup-web/src/routes/**/*.tsx` as entries. The Claude Code commit gate runs whichever `fallow` is on PATH; below 3.42.0 it has no `solid-start` plugin, so it sees qup-web as unreachable and failed on the new `src/cn.ts`. The pinned 3.42.0 passes without the entry and notes it as redundant: drop it once no gate runs an older `fallow`. Assumption: declaring the real entry points is better than a suppression in `cn.ts`, which the other repositories copy.
+
 ## Risks / Trade-offs
 
 - [The lint misses classes from calls, lookups or `classList`] → review covers them.
