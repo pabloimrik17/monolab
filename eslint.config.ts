@@ -785,6 +785,7 @@ export default tseslint.config(
             "**/.react-router/**",
             "**/.vinxi/**",
             "**/.output/**",
+            "**/app.config.timestamp_*.js",
             "**/.nx/**",
             "**/.svelte-kit/**",
             "**/.vercel/**",
