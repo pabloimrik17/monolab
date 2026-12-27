@@ -6,6 +6,7 @@ export default mergeConfig(
     defineConfig({
         test: {
             // `import type` is erased from the import graph, so `--changed` misses type-only edits in src.
+            // Accepted cost: any src edit reruns all of this package's tests, under `--changed` and in watch mode.
             forceRerunTriggers: [
                 ...configDefaults.forceRerunTriggers,
                 "**/packages/investlab-core/src/**/*.ts",
