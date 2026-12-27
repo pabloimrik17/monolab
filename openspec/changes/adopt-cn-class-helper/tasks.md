@@ -2,7 +2,7 @@
 
 ## 1. Helper and call sites
 
-- [ ] 1.1 Merge `origin/develop` into the branch; verify `pnpm install --frozen-lockfile` passes
+- [x] 1.1 Merge `origin/develop` into the branch; verify `pnpm install --frozen-lockfile` passes
 - [ ] 1.2 Add `cn` `0.5.2` (exact) to `apps/qup-web` `dependencies` and create `src/cn.ts` re-exporting it; verify only that file imports `cn`
 - [ ] 1.3 Use `cn` in `order-status-badge.tsx`, `public-order-card.tsx` (`cardClass`, guest name, `scale().item`, `scale().more`) and `routes/admin/menu.tsx` (two sites); verify with a throwaway script that every combination gives the same classes as before, then `pnpm nx run @m0n0lab/qup-web:typecheck`
 

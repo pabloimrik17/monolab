@@ -83,21 +83,84 @@ pnpm --version
 
 The output should be `12.21.0`.
 
+### Dev URLs
+
+The dev servers are served over HTTPS at stable `.localhost` URLs by [portless](https://github.com/vercel-labs/portless), not on fixed ports.
+
+| App           | URL                               | Start with                             |
+| ------------- | --------------------------------- | -------------------------------------- |
+| investlab     | `https://investlab.localhost`     | `pnpm investlab:dev`                   |
+| investlab-api | `https://api.investlab.localhost` | `pnpm investlab:dev`                   |
+| qup-web       | `https://qup.localhost`           | `pnpm qup:dev`                         |
+| qup-api       | `https://api.qup.localhost`       | `pnpm qup:dev`                         |
+| green-beard   | `https://green-beard.localhost`   | `pnpm nx run @m0n0lab/green-beard:dev` |
+
+Each app's `dev` script runs its command through `portless run`.
+
+#### One-time setup
+
+Run these commands from the main checkout, not from a worktree that may be deleted. `pnpm install` brings portless itself, so run it first in a checkout that does not have it yet.
+
+```bash
+pnpm install
+pnpm exec portless service install
+pnpm exec portless trust
+```
+
+`service install` asks for your sudo password, installs the proxy as a system service on port 443 and trusts its local certificate authority. `trust` trusts that authority if it is not already trusted. Check both with `pnpm exec portless service status` and `pnpm exec portless doctor`.
+
+The service stores absolute paths to that checkout's portless and to the Node.js that pnpm downloaded. The service runs them as root, but your user can write to them, so anything running as you (such as a malicious package's postinstall) could change them and run as root at the next restart. The private key of the local certificate authority, `~/.portless/ca-key.pem`, also belongs to your user, and the authority is not limited to `.localhost`, so anything running as you could use it, without any restart, to issue certificates that this Mac trusts for any website. Run `pnpm exec portless service install` again from the main checkout after a portless upgrade, a Node.js upgrade, or deleting `node_modules` (`pnpm monorepo:clean:hard`). When the service is down, a dev command in a terminal asks for your password ("Requesting sudo..."); without a terminal, or with Nx's terminal UI off, it fails with "Proxy is not running". On a very busy machine that error can appear although the service is up: if `pnpm exec portless service status` says it responds, run dev again instead of reinstalling.
+
+#### Worktrees
+
+A linked worktree gets its whole branch name in front of each URL, so that `feature/same` and `fix/same` do not share one. The name is lowercased, other characters than letters, digits and hyphens become hyphens, and repeated or outer hyphens are dropped. Branch `feature/foo` is served at `https://feature-foo.investlab.localhost`. The main checkout gets the plain URLs. This works with or without Worktrunk and needs no per-worktree configuration.
+
+- A linked worktree on a detached HEAD, or on a branch named `main` or `master`, gets no prefix and competes for the plain URL. Use another branch or set `PORTLESS_PREFIX`.
+- Two branches clash only when their names become the same after that conversion, such as `fix/a-b` and `fix/a/b`. A branch named just `api` takes the main checkout's API hostnames (`api.investlab.localhost`).
+- A prefix longer than 63 characters, the DNS label limit, is cut to at most 63, ending in a short hash, so the URL still works but is harder to read.
+- A dev run that was killed can leave its routes behind. `pnpm exec portless prune` removes them.
+- `wt urls` lists the active URLs. Worktrunk asks you to approve the alias the first time. Without Worktrunk, run `pnpm exec portless list`.
+
+#### Without the proxy
+
+`PORTLESS=0 pnpm qup:dev` and `PORTLESS=0 pnpm investlab:dev` run without the proxy, on the ports used before portless: qup web 3000, qup-api 3001, investlab web 5173, investlab-api 3002.
+
+qup-web then reads `QUP_API_URL` from `apps/qup-web/.env` (default `http://localhost:3001`). investlab reads `INVESTLAB_API_URL` from its `.env.schema` (`http://localhost:3002`). qup-web's event stream falls back to port 3001 on the page's host.
+
+A phone on the LAN cannot open `*.localhost` URLs, including the qup session QR code. Use `PORTLESS=0` for phone testing.
+
+#### Hot reload
+
+Hot reload works through the URLs. Under portless, qup-web's hot-reload socket connects straight to `ws://localhost:<port>`.
+
+Safari blocks that plain `ws://` socket from an HTTPS page, so qup-web has no hot reload in Safari. Use Chrome, or `PORTLESS=0`. investlab and green-beard hot reload works in Chrome and Safari. Firefox was not tested.
+
+#### Rollback
+
+`pnpm exec portless clean` stops the proxy, uninstalls the service and removes the `/etc/hosts` block. On macOS, when it says it could not remove the CA from the trust store, the CA stays trusted until you run the second command; the third then deletes the CA files that were kept.
+
+```bash
+pnpm exec portless clean
+sudo security remove-trusted-cert -d ~/.portless/ca.pem
+pnpm exec portless clean
+```
+
+Then revert the change. To use the URLs again instead, repeat the [one-time setup](#one-time-setup). `PORTLESS=0` is the immediate way out without a revert.
+
 ### External tools
 
 An external tool is a command-line program that a check runs and that is not an npm package. Node.js and pnpm are not external tools: they stay on `.nvmrc` and `packageManager`.
 
-External tools are managed with [mise](https://mise.jdx.dev/getting-started.html). Install mise 2026.10.0 or newer.
+External tools are managed with [mise](https://mise.jdx.dev/getting-started.html). Install mise 2026.11.15 or newer.
 
-Versions are pinned in `mise.toml` and checksums in `mise.lock`. Renovate keeps both current. Git hooks install the tools on first use, so there is no setup step.
+Versions are pinned in `mise.toml` and checksums in `mise.lock`. Renovate keeps both current. The hooks run `mise install` in locked mode, check every lock platform with `mise lock --check` and resolve Gitleaks with `mise which gitleaks`. A failed install, check or lookup blocks the commit or push. CI installs all pinned tools and caches only downloads keyed by OS, architecture and the hash of `mise.lock`.
 
 To run osv-scanner by hand:
 
 ```bash
-mise x -- osv-scanner scan source -L pnpm-lock.yaml --config osv-scanner.toml
+mise install && scanner="$(mise which osv-scanner)" &&
+    "$scanner" scan source -L pnpm-lock.yaml --config osv-scanner.toml
 ```
-
-If you have turned mise's auto-install off, run `mise install` first; otherwise `mise x` runs whichever `osv-scanner` is on your PATH.
 
 It exits with 1 when it finds advisories.
 
@@ -106,7 +169,8 @@ gitleaks runs the Secret scan. It scans staged changes in the pre-commit hook, t
 To run it by hand:
 
 ```bash
-mise x -- gitleaks git --redact -v --log-opts="--remerge-diff HEAD"
+mise install && mise lock --check && gitleaks_bin="$(mise which gitleaks)" &&
+    "$gitleaks_bin" git --redact -v --no-banner --ignore-gitleaks-allow --log-opts="--remerge-diff HEAD"
 ```
 
 To tell a False positive from a real credential, look at the matched line without `--redact`. A live token or key is a real credential. An identifier or test value that only fits the rule's pattern is a False positive. When in doubt, treat it as real.
@@ -232,14 +296,14 @@ pnpm --filter @m0n0lab/react-hooks run test:integration
 **Unit Test Example:**
 
 ```typescript
-// src/hooks/use-did-mount.test.ts
+// src/hooks/use-mount.test.ts
 import { renderHook } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
-import { useDidMount } from "./use-did-mount.js";
+import { useMount } from "./use-mount.js";
 
 test("calls callback on mount", () => {
     const callback = vi.fn();
-    renderHook(() => useDidMount(callback));
+    renderHook(() => useMount(callback));
     expect(callback).toHaveBeenCalledTimes(1);
 });
 ```
@@ -247,18 +311,18 @@ test("calls callback on mount", () => {
 **Type Test Example:**
 
 ```typescript
-// src/hooks/use-did-mount.test-d.ts
+// src/hooks/use-mount.test-d.ts
 import { expectTypeOf } from "vitest";
-import { useDidMount } from "./use-did-mount.js";
+import { useMount } from "./use-mount.js";
 
-expectTypeOf(useDidMount).parameter(0).toBeFunction();
-expectTypeOf(useDidMount).returns.toBeVoid();
+expectTypeOf(useMount).parameter(0).toBeFunction();
+expectTypeOf(useMount).returns.toBeVoid();
 ```
 
 **Integration Test Example (React):**
 
 ```typescript
-// src/hooks/use-did-mount.integration.tsx
+// src/hooks/use-mount.integration.tsx
 import { render } from "@testing-library/react";
 import { expect, test } from "vitest";
 

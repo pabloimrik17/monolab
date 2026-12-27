@@ -4,25 +4,24 @@ import { BaseViewModel } from "@m0n0lab/solid-clean";
 import { getSession, getSessionOrders } from "../server/host-data.ts";
 import { cancelOrder, updateOrderStatus } from "../server/mutations.ts";
 import { createCoalescingRefetch } from "../services/coalescing-refetch.ts";
+import { createLiveStream } from "../services/live-stream.ts";
 import { SESSION_ORDER_EVENTS, sessionEventsUrl } from "../services/sse-url.ts";
 import type { CoalescingRefetch } from "../services/coalescing-refetch.ts";
+import type { LiveStream } from "../services/live-stream.ts";
 import type { OrderDto, SessionDto, UpdateOrderStatusRequest } from "@m0n0lab/qup-shared";
 
 @injectable()
 export class OrderQueueViewModel extends BaseViewModel {
     private readonly _loading = createSignal(false);
     private readonly _error = createSignal("");
+    private readonly _streamLost = createSignal(false);
     private readonly _session = createSignal<SessionDto | undefined>(undefined);
     private readonly _orders = createSignal<OrderDto[]>([]);
     private _sessionId = "";
     private _refetch: CoalescingRefetch | null = null;
-    private _eventSource: EventSource | null = null;
 
     get loading() {
         return this._loading[0];
-    }
-    get error() {
-        return this._error[0];
     }
     get session() {
         return this._session[0];
@@ -30,6 +29,9 @@ export class OrderQueueViewModel extends BaseViewModel {
     get orders() {
         return this._orders[0];
     }
+
+    readonly error = (): string =>
+        this._error[0]() || (this._streamLost[0]() ? "Lost connection to live updates" : "");
 
     setSessionId(id: string): void {
         this._sessionId = id;
@@ -44,6 +46,8 @@ export class OrderQueueViewModel extends BaseViewModel {
                 this._error[1](e instanceof Error ? e.message : "Failed to load orders"),
         });
         this.addCleanup(() => this._refetch?.stop());
+        const stream = this.createStream();
+        this.addCleanup(() => stream.stop());
 
         try {
             // The first load goes through the helper too, so there is only ever one path
@@ -53,7 +57,7 @@ export class OrderQueueViewModel extends BaseViewModel {
                 this._refetch.trigger(),
             ]);
             this._session[1](session);
-            this.connectSSE(session.code);
+            stream.open(sessionEventsUrl(session.code));
         } catch (e) {
             this._error[1](e instanceof Error ? e.message : "Failed to load session");
         } finally {
@@ -90,28 +94,17 @@ export class OrderQueueViewModel extends BaseViewModel {
         this._orders[1]((prev) => prev.map((o) => (o.id === orderId ? { ...o, ...changes } : o)));
     }
 
-    private connectSSE(sessionCode: string): void {
-        const es = new EventSource(sessionEventsUrl(sessionCode));
-
-        // The API sends named SSE events, which never reach `onmessage`. The refetch reads the
-        // protected snapshot: the stream is public, so the notes and customizations this
-        // screen shows exist only there.
-        for (const event of SESSION_ORDER_EVENTS) {
-            es.addEventListener(event, () => void this._refetch?.trigger());
-        }
-
-        es.onerror = () => {
-            this._error[1]("Lost connection to live updates");
-        };
-
-        this._eventSource = es;
-        this.addCleanup(() => this.disconnectSSE());
-    }
-
-    private disconnectSSE(): void {
-        if (this._eventSource) {
-            this._eventSource.close();
-            this._eventSource = null;
-        }
+    private createStream(): LiveStream {
+        // The refetch reads the protected snapshot: the stream is public, so the notes and
+        // customizations this screen shows exist only there.
+        const refetch = () => void this._refetch?.trigger();
+        return createLiveStream({
+            listeners: Object.fromEntries(SESSION_ORDER_EVENTS.map((event) => [event, refetch])),
+            onLost: () => this._streamLost[1](true),
+            onReconnect: () => {
+                this._streamLost[1](false);
+                refetch();
+            },
+        });
     }
 }

@@ -457,11 +457,17 @@ jobs:
                   fetch-depth: 0
                   persist-credentials: false
 
-            - name: Install mise and External tools
-              uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
+            - name: Cache mise downloads
+              uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
               with:
-                  version: 2026.11.2
-                  install_args: gitleaks
+                  path: ~/.cache/mise/downloads-cas
+                  key: mise-downloads-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.lock') }}
+
+            - name: Install mise and the pinned tools
+              uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+              with:
+                  version: 2026.12.5
+                  cache: false
 
             - name: Scan history for secrets
               run: gitleaks git --redact -v --no-banner --ignore-gitleaks-allow --log-opts="--remerge-diff HEAD"
@@ -476,13 +482,24 @@ jobs:
               with:
                   persist-credentials: false
 
-            - name: Install mise and External tools
-              uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
+            - name: Cache mise downloads
+              uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
               with:
-                  version: 2026.11.2
-                  install_args: zizmor aqua:rhysd/actionlint shellcheck
+                  path: ~/.cache/mise/downloads-cas
+                  key: mise-downloads-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.lock') }}
+
+            - name: Install mise and the pinned tools
+              uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+              with:
+                  version: 2026.12.5
+                  cache: false
+
+            # Offline; covers every platform in lockfile_platforms.
+            - name: Check mise.lock against mise.toml
+              run: mise lock --check
 
             - name: Lint workflows
+              if: ${{ !cancelled() }}
               run: actionlint -pyflakes= -format '{{range .}}::error file={{.Filepath}},line={{.Line}},col={{.Column}},title=actionlint [{{.Kind}}]::{{.Message}}\n{{end}}'
 
             - name: Audit workflows

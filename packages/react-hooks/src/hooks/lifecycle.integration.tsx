@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
-import { useDidMount, useWillUnmount } from "../index.ts";
+import { useMount, useUnmount } from "../index.ts";
 import type { FC } from "react";
 
 interface LifecycleProps {
@@ -10,8 +10,8 @@ interface LifecycleProps {
 }
 
 const Lifecycle: FC<LifecycleProps> = ({ label, onMount, onUnmount }) => {
-    useDidMount(onMount);
-    useWillUnmount(onUnmount);
+    useMount(onMount);
+    useUnmount(onUnmount);
     return <p>{label}</p>;
 };
 
