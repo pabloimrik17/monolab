@@ -19,6 +19,7 @@ const IMPORT_SOURCE = /^(?:import|export)\s[^"';]*?\sfrom\s+["']([^"']+)["']/gm;
 /**
  * `--changed` follows the transformed imports, where `import type` is already erased, so it misses the type tests of
  * an edited type. Repeating each import for its side effects keeps it. Only safe here: this project never runs the code.
+ * Unresolvable ones are skipped: types-only subpaths and packages have no runtime file and would fail the run.
  */
 function keepTypeImports(): Plugin {
     return {
@@ -26,11 +27,14 @@ function keepTypeImports(): Plugin {
         enforce: "pre",
         transform: {
             filter: { id: /\.tsx?$/ },
-            handler(code) {
-                const imports = Array.from(
-                    code.matchAll(IMPORT_SOURCE),
-                    ([, source]) => `import "${source}";`,
+            async handler(code, id) {
+                const resolved = await Promise.all(
+                    Array.from(code.matchAll(IMPORT_SOURCE), async ([, source = ""]) => {
+                        const found = await this.resolve(source, id).catch(() => null);
+                        return found ? `import "${source}";` : undefined;
+                    }),
                 );
+                const imports = resolved.filter(Boolean);
                 return imports.length > 0
                     ? { code: `${code}\n${imports.join("\n")}`, map: null }
                     : undefined;
