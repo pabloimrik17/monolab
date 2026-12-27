@@ -1,13 +1,10 @@
 import { defineConfig, mergeConfig } from "vitest/config";
-import { coverageThresholds, sharedConfig } from "@m0n0lab/vitest-config";
+import { coverageThresholds, sharedConfig, typesProject } from "@m0n0lab/vitest-config";
 
 export default mergeConfig(
     sharedConfig,
     defineConfig({
         test: {
-            // `--changed` misses type-only edits, since `import type` never reaches the module graph. With recorded
-            // dependencies it always runs the type tests, which have no record, and only the affected unit tests.
-            experimental: { recordDependencies: true },
             reporters: ["default", "junit"],
             outputFile: {
                 junit: "./test-results.junit.xml",
@@ -29,15 +26,7 @@ export default mergeConfig(
                     statements: 60,
                 }),
             },
-            projects: [
-                { test: { name: "unit" } },
-                {
-                    test: {
-                        name: "types",
-                        typecheck: { enabled: true, only: true, tsconfig: "./tsconfig.test.json" },
-                    },
-                },
-            ],
+            projects: [{ test: { name: "unit" } }, typesProject()],
         },
     }),
 );

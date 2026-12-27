@@ -277,6 +277,7 @@ test("hook executes in real browser", () => {
   `unstubEnvs`, `unstubGlobals`, `maxConcurrency: 10`), merged into every
   config with `mergeConfig(sharedConfig, ...)`
 - **Browser mode**: `headlessChromium()` from `@m0n0lab/vitest-config/browser`
+- **Type tests**: `typesProject()` from `@m0n0lab/vitest-config`
 
 ### CI Testing
 

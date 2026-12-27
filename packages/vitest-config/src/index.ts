@@ -16,3 +16,4 @@ export const sharedConfig: ViteUserConfig = {
 
 export { coverageThresholds } from "./coverage-thresholds.ts";
 export type { CoverageThresholds } from "./coverage-thresholds.ts";
+export { typesProject } from "./types-project.ts";
