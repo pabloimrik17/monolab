@@ -881,7 +881,8 @@ export default tseslint.config(
             "vitest/no-disabled-tests": "warn",
         },
     },
-    // qup-web composes every dynamic class with `cn` (its src/cn.ts).
+    // qup-web composes dynamic classes written inline with `cn` (src/cn.ts). The rest,
+    // such as variables, lookups, calls and `classList`, is left to review.
     {
         files: ["apps/qup-web/**/*.tsx"],
         rules: {
