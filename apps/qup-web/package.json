@@ -11,6 +11,8 @@
         "start": "vinxi start",
         "test": "vitest run",
         "test:changed": "vitest run --changed",
+        "test:last-failed": "vitest run --last-failed",
+        "test:since-last-run": "vitest run --since-last-run",
         "test:coverage": "vitest run --coverage",
         "test:watch": "vitest"
     },
