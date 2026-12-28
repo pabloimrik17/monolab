@@ -36,7 +36,7 @@ const coveredConfigs = (workspaceRoot, projectRoot) => {
  */
 const checkCommand = (config) => {
     const { dir, name } = path.posix.parse(config);
-    const buildInfo = path.posix.join(dir, "out-tsc/ts7", `${name}.tsbuildinfo`);
+    const buildInfo = path.posix.join(dir, "node_modules/.cache/ts7", `${name}.tsbuildinfo`);
     return `${TSC} -p ${config} --noEmit --incremental --tsBuildInfoFile ${buildInfo}`;
 };
 
