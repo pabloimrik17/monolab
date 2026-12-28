@@ -57,6 +57,7 @@
             "inputs": [
                 "default",
                 "^production",
+                "{workspaceRoot}/eslint.clean-architecture.ts",
                 "{workspaceRoot}/eslint.config.ts",
                 "{workspaceRoot}/tsconfig.eslint.json"
             ]
@@ -70,6 +71,7 @@
             "inputs": [
                 "default",
                 "^production",
+                "{workspaceRoot}/eslint.clean-architecture.ts",
                 "{workspaceRoot}/eslint.config.ts",
                 "{workspaceRoot}/tsconfig.eslint.json"
             ]
@@ -318,7 +320,11 @@
         ],
         "lint:eslint:config-check": {
             "cache": true,
-            "inputs": ["default", "{workspaceRoot}/eslint.config.ts"]
+            "inputs": [
+                "default",
+                "{workspaceRoot}/eslint.clean-architecture.ts",
+                "{workspaceRoot}/eslint.config.ts"
+            ]
         }
     },
     "sync": {
