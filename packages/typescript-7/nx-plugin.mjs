@@ -7,7 +7,9 @@ const TSC = "node packages/typescript-7/node_modules/typescript/bin/tsc";
 const SVELTE_CONFIG = "apps/green-beard/tsconfig.json";
 
 /**
- * The configs of a project that its `typecheck` target covers.
+ * The configs that hold every source the project's `typecheck` target reads. A referenced
+ * tsconfig.test.json owns the sources that tsconfig.json also includes, so tsconfig.json alone
+ * reads none of them: TypeScript 6 reports TS6305 there, TypeScript 7 passes.
  *
  * @param {string} workspaceRoot
  * @param {string} projectRoot
@@ -15,10 +17,12 @@ const SVELTE_CONFIG = "apps/green-beard/tsconfig.json";
 const coveredConfigs = (workspaceRoot, projectRoot) => {
     const main = readFileSync(path.join(workspaceRoot, projectRoot, "tsconfig.json"), "utf8");
     const hasTooling = existsSync(path.join(workspaceRoot, projectRoot, "tsconfig.node.json"));
+    const sources = main.includes('"./tsconfig.test.json"')
+        ? "tsconfig.test.json"
+        : "tsconfig.json";
     return [
-        ...(main.includes('"files": []') ? [] : ["tsconfig.json"]),
+        ...(main.includes('"files": []') ? [] : [sources]),
         ...(hasTooling ? ["tsconfig.node.json"] : []),
-        ...(main.includes('"./tsconfig.test.json"') ? ["tsconfig.test.json"] : []),
     ]
         .map((name) => path.posix.join(projectRoot, name))
         .filter((config) => config !== SVELTE_CONFIG);
