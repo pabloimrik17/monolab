@@ -66,7 +66,7 @@ describe("StringKeyOf", () => {
     });
 
     it("should work with empty objects", () => {
-        type Empty = {};
+        interface Empty {}
 
         type EmptyKeys = StringKeyOf<Empty>;
         expectTypeOf<EmptyKeys>().toEqualTypeOf<never>();

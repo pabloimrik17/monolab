@@ -5,8 +5,9 @@ import { defineConfig } from "vitest/config";
  * package and plugin vitest config becomes a project with its own settings. Nx runs those
  * configs directly instead.
  *
- * Root test options never reach file-based projects; shared settings live in
- * @m0n0lab/vitest-config, which each project merges itself.
+ * File-based projects ignore root test options, except run-wide ones such as
+ * `coverage`; shared settings live in @m0n0lab/vitest-config, which each project
+ * merges itself.
  */
 export default defineConfig({
     test: {

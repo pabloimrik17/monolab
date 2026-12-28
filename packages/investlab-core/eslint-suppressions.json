@@ -1,0 +1,7 @@
+{
+  "src/domain/error/domain.error.ts": {
+    "@typescript-eslint/no-unnecessary-type-parameters": {
+      "count": 1
+    }
+  }
+}

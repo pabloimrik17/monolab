@@ -2,7 +2,8 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { defineConfig } from "lint-staged/config";
 
-const ESLINT_MAX_WARNINGS = 40;
+/** Written by .husky/pre-commit. lint-staged stages every tracked file a task changes, so ESLint lowers the counts in this copy. */
+const SUPPRESSIONS_COPY = "node_modules/.cache/eslint-suppressions.json";
 
 const MARKDOWN_FILES = /\.(?:md|markdown)$/;
 const FALLOW_FILES = /\.(?:ts|tsx|js|jsx|mjs|cjs|json|jsonc)$/;
@@ -13,18 +14,14 @@ function toRelativePath(filename: string): string {
     return path.relative(process.cwd(), filename).replaceAll("\\", "/");
 }
 
-/** lint-staged splits commands with string-argv, which has no escapes: quote with the character the path lacks. */
+/** lint-staged splits commands with string-argv, which has no escapes: a ' in a path is written '"'"'. */
 function quoted(filename: string): string {
     if (!existsSync(filename)) {
         throw new Error(
             String.raw`lint-staged passed a path that does not exist (it rewrites "\" in names): ${filename}`,
         );
     }
-    const quote = filename.includes("'") ? '"' : "'";
-    if (filename.includes(quote)) {
-        throw new Error(`Cannot pass a path containing both ' and " to lint-staged: ${filename}`);
-    }
-    return `${quote}${filename}${quote}`;
+    return `'${filename.replaceAll("'", `'"'"'`)}'`;
 }
 
 /** `command` with the matching staged files appended as absolute paths (never read as options), or no task when none match. */
@@ -36,7 +33,7 @@ function forStaged(pattern: RegExp, command: string, filenames: readonly string[
 
 /** nx affected takes the staged files as one CSV list, so it cannot be a plain string command. */
 function affected(target: string, filenames: readonly string[]): string {
-    return `nx affected --files=${filenames.map(toRelativePath).join(",")} -t ${target}`;
+    return `nx affected --files=${filenames.map(toRelativePath).map(quoted).join(",")} -t ${target}`;
 }
 
 /** `command` once, without file arguments, when any staged file matches. */
@@ -49,7 +46,10 @@ export default defineConfig({
     "**/*": [
         "oxfmt --no-error-on-unmatched-pattern",
         (filenames: readonly string[]): string =>
-            `${affected("lint:eslint:fix", filenames)} -- --max-warnings=${ESLINT_MAX_WARNINGS}`,
+            // Revisit when no eslint-suppressions.json records a hit: then delete those files,
+            // their copy in .husky/pre-commit, --prune-suppressions and --suppressions-location
+            // here and in the lint scripts, and CI's recorded-counts step.
+            `${affected("lint:eslint:fix", filenames)} -- --suppressions-location=${SUPPRESSIONS_COPY}`,
         // Each fixer writes only its own file type, so they can run together.
         (filenames: readonly string[]): string[] => [
             ...forStaged(

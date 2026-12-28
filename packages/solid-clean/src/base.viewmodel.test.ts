@@ -30,7 +30,9 @@ describe("BaseViewModel", () => {
 
     it("should handle willUnmount with no cleanups", () => {
         const vm = new TestViewModel();
-        expect(() => vm.willUnmount()).not.toThrow();
+        expect(() => {
+            vm.willUnmount();
+        }).not.toThrow();
     });
 
     it("should run every cleanup and throw the failures together", () => {
@@ -52,16 +54,19 @@ describe("BaseViewModel", () => {
         const thrown = (() => {
             try {
                 vm.willUnmount();
-            } catch (e) {
-                return e;
+            } catch (error) {
+                return error;
             }
+            return undefined;
         })();
 
         expect(thrown).toBeInstanceOf(AggregateError);
         expect((thrown as AggregateError).message).toBe("Errors during cleanup");
         expect((thrown as AggregateError).errors).toEqual([boom1, boom2]);
         expect(after).toHaveBeenCalledOnce();
-        expect(() => vm.willUnmount()).not.toThrow();
+        expect(() => {
+            vm.willUnmount();
+        }).not.toThrow();
     });
 
     it("should call didMount with owner", async () => {

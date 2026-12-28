@@ -102,13 +102,11 @@ export async function action({ request }: Route.ActionArgs): Promise<PortfolioAc
     return handler ? handler(formData) : { error: `Unknown intent: ${intent}` };
 }
 
-const PortfolioRoute: FC<Route.ComponentProps> = ({ loaderData }) => {
-    return (
-        <PortfolioPage
-            items={loaderData.items}
-            instruments={loaderData.instruments}
-        />
-    );
-};
+const PortfolioRoute: FC<Route.ComponentProps> = ({ loaderData }) => (
+    <PortfolioPage
+        items={loaderData.items}
+        instruments={loaderData.instruments}
+    />
+);
 
 export default PortfolioRoute;

@@ -52,13 +52,29 @@
         },
         "lint:eslint": {
             "cache": true,
+            "outputs": ["{projectRoot}/eslint-suppressions.json"],
             "dependsOn": ["^build", "^lint:eslint"],
-            "inputs": ["default", "{workspaceRoot}/eslint.config.ts"],
-            "outputs": ["{projectRoot}/.eslintcache"]
+            "inputs": [
+                "default",
+                "^production",
+                "{workspaceRoot}/eslint.clean-architecture.ts",
+                "{workspaceRoot}/eslint.config.ts",
+                "{workspaceRoot}/tsconfig.eslint.json"
+            ]
         },
         "lint:eslint:fix": {
-            "dependsOn": ["^build", "^lint:eslint:fix"],
-            "inputs": ["default", "{workspaceRoot}/eslint.config.ts"]
+            "cache": false,
+            "dependsOn": [
+                "^build",
+                { "dependencies": true, "target": "lint:eslint:fix", "params": "forward" }
+            ],
+            "inputs": [
+                "default",
+                "^production",
+                "{workspaceRoot}/eslint.clean-architecture.ts",
+                "{workspaceRoot}/eslint.config.ts",
+                "{workspaceRoot}/tsconfig.eslint.json"
+            ]
         },
         "lint:fallow": {
             "cache": false
@@ -142,7 +158,23 @@
         "test:changed": {
             "dependsOn": ["^build"]
         },
+        "test:last-failed": {
+            "cache": false,
+            "dependsOn": ["^build"]
+        },
+        "test:since-last-run": {
+            "cache": false,
+            "dependsOn": ["^build"]
+        },
         "test:unit:changed": {
+            "dependsOn": ["^build"]
+        },
+        "test:unit:last-failed": {
+            "cache": false,
+            "dependsOn": ["^build"]
+        },
+        "test:unit:since-last-run": {
+            "cache": false,
             "dependsOn": ["^build"]
         },
         "test:types:changed": {
@@ -160,6 +192,14 @@
             "outputs": ["{projectRoot}/html", "{projectRoot}/test-results.junit.xml"]
         },
         "test:integration:changed": {
+            "dependsOn": ["^build"]
+        },
+        "test:integration:last-failed": {
+            "cache": false,
+            "dependsOn": ["^build"]
+        },
+        "test:integration:since-last-run": {
+            "cache": false,
             "dependsOn": ["^build"]
         },
         "test:integration:coverage": {
@@ -273,6 +313,14 @@
         "test:integration-platform:changed": {
             "dependsOn": ["^build"]
         },
+        "test:integration-platform:last-failed": {
+            "cache": false,
+            "dependsOn": ["^build"]
+        },
+        "test:integration-platform:since-last-run": {
+            "cache": false,
+            "dependsOn": ["^build"]
+        },
         "test:mutation": {
             "cache": true,
             "dependsOn": ["^build", "build"],
@@ -304,7 +352,11 @@
         ],
         "lint:eslint:config-check": {
             "cache": true,
-            "inputs": ["default", "{workspaceRoot}/eslint.config.ts"]
+            "inputs": [
+                "default",
+                "{workspaceRoot}/eslint.clean-architecture.ts",
+                "{workspaceRoot}/eslint.config.ts"
+            ]
         }
     },
     "sync": {

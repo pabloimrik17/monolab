@@ -1,5 +1,5 @@
 import { inject, injectable } from "inversify";
-import { type ResultAsync, errAsync } from "neverthrow";
+import { errAsync, type ResultAsync } from "neverthrow";
 import { OrderNotFoundError as OrderNotFoundErrorClass } from "../errors.ts";
 import { TOKENS } from "../tokens.ts";
 import type { InvalidTransitionError, OrderNotFoundError, PersistenceError } from "../errors.ts";

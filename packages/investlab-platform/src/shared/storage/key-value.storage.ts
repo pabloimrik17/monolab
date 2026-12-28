@@ -4,13 +4,13 @@ import type { z } from "zod";
 
 /** Text storage by key; the typed reads return no value when the key is missing or unreadable. */
 export interface KeyValueStorage {
-    get(key: string): string | undefined;
-    set(key: string, value: string): void;
-    remove(key: string): void;
-    getNumber(key: string): number | undefined;
-    setNumber(key: string, value: number): void;
-    getObject<T>(key: string, schema: z.ZodType<T>): T | undefined;
-    setObject(key: string, value: unknown): void;
+    get: (key: string) => string | undefined;
+    set: (key: string, value: string) => void;
+    remove: (key: string) => void;
+    getNumber: (key: string) => number | undefined;
+    setNumber: (key: string, value: number) => void;
+    getObject: <T>(key: string, schema: z.ZodType<T>) => T | undefined;
+    setObject: (key: string, value: unknown) => void;
 }
 
 const parseJson = Result.fromThrowable(
@@ -40,14 +40,14 @@ export abstract class BaseKeyValueStorage implements KeyValueStorage {
     /** Missing, unparsable or schema-mismatched data reads as `undefined`. */
     getObject<T>(key: string, schema: z.ZodType<T>): T | undefined {
         const text = this.get(key);
-        if (text === undefined) return undefined;
-
-        return parseJson(text)
-            .map((json) => schema.safeParse(json))
-            .match(
-                (parsed) => (parsed.success ? parsed.data : undefined),
-                () => undefined,
-            );
+        return text === undefined
+            ? undefined
+            : parseJson(text)
+                  .map((json) => schema.safeParse(json))
+                  .match(
+                      (parsed) => (parsed.success ? parsed.data : undefined),
+                      () => undefined,
+                  );
     }
 
     setObject(key: string, value: unknown): void {

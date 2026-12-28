@@ -30,9 +30,9 @@ export const TransitionForm: FC<TransitionFormProps> = ({ form, onDone }) => {
                         inputs={form.inputs}
                         values={values}
                         errors={errors}
-                        onChange={(field, value) =>
-                            setValues((current) => ({ ...current, [field]: value }))
-                        }
+                        onChange={(field, value) => {
+                            setValues((current) => ({ ...current, [field]: value }));
+                        }}
                     />
                 </>
             )}

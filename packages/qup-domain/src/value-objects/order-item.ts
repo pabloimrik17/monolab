@@ -36,9 +36,8 @@ export class OrderItem {
         quantity: number;
         customization?: string;
     }): Result<OrderItem, ValidationError> {
-        if (props.quantity <= 0) {
-            return err(new ValidationError("Quantity must be greater than 0"));
-        }
-        return ok(new OrderItem(props));
+        return props.quantity <= 0
+            ? err(new ValidationError("Quantity must be greater than 0"))
+            : ok(new OrderItem(props));
     }
 }

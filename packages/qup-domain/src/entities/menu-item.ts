@@ -1,6 +1,6 @@
 import { err, ok, type Result } from "neverthrow";
 import { ValidationError } from "../errors.ts";
-import { Category } from "../value-objects/category.ts";
+import type { Category } from "../value-objects/category.ts";
 
 export interface MenuItemProps {
     id: string;

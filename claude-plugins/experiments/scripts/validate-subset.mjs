@@ -39,10 +39,10 @@ export function tokenizeSelection(selection) {
     }
     const tokens = [];
     let current = "";
-    let inQuotes = false;
+    let isInQuotes = false;
     for (const ch of String(selection)) {
-        if (ch === '"') inQuotes = !inQuotes;
-        else if (ch === "," && !inQuotes) {
+        if (ch === '"') isInQuotes = !isInQuotes;
+        else if (ch === "," && !isInQuotes) {
             tokens.push(current.trim());
             current = "";
         } else current += ch;
@@ -87,18 +87,18 @@ function main() {
     }
     let raw;
     try {
-        raw = inputPath ? readFileSync(inputPath, "utf8") : readFileSync(0, "utf8");
-    } catch (err) {
-        fail(`cannot read input: ${err.message}`);
+        raw = readFileSync(inputPath ? inputPath : 0, "utf8");
+    } catch (error) {
+        fail(`cannot read input: ${error.message}`);
     }
     let input;
     try {
         input = JSON.parse(raw);
-    } catch (err) {
-        fail(`input is not valid JSON: ${err.message}`);
+    } catch (error) {
+        fail(`input is not valid JSON: ${error.message}`);
     }
     const result = validateSubset(input);
-    process.stdout.write(JSON.stringify(result, null, 2) + "\n");
+    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
     process.exit(result.ok ? 0 : 1);
 }
 

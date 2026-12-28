@@ -66,7 +66,7 @@ const fieldLabels: Record<FormFieldName, (view: Locator) => Locator> = {
 };
 
 export class PortfolioPageHarness extends WebHarness {
-    static launch({
+    static async launch({
         items = [],
         instruments = [],
         loadFails,
@@ -119,11 +119,15 @@ export class PortfolioPageHarness extends WebHarness {
     }
 
     async openAddForm(): Promise<void> {
-        await this.interact(() => this.view.getByRole("button", { name: "Add item" }).click());
+        await this.interact(async () =>
+            this.view.getByRole("button", { name: "Add item" }).click(),
+        );
     }
 
     async openEditForm(symbol: string): Promise<void> {
-        await this.interact(() => this.row(symbol).getByRole("button", { name: "Edit" }).click());
+        await this.interact(async () =>
+            this.row(symbol).getByRole("button", { name: "Edit" }).click(),
+        );
     }
 
     async fillForm(entry: ItemFormEntry): Promise<void> {
@@ -146,14 +150,16 @@ export class PortfolioPageHarness extends WebHarness {
     }
 
     async submitForm(): Promise<void> {
-        await this.interact(() =>
+        await this.interact(async () =>
             this.view.getByRole("button", { name: /^(Add item|Save changes)$/ }).click(),
         );
     }
 
     async deleteItem(symbol: string, { confirmed = true } = {}): Promise<void> {
         const button = this.row(symbol).getByRole("button", { name: "Delete" });
-        await this.interact(() => this.answeringConfirm(confirmed, () => button.click()));
+        await this.interact(async () =>
+            this.answeringConfirm(confirmed, async () => button.click()),
+        );
     }
 
     listedSymbols(): string[] {
@@ -168,23 +174,23 @@ export class PortfolioPageHarness extends WebHarness {
             .filter((cells) => cells.length > 0)
             .map(
                 ([
-                    name,
-                    symbol,
-                    type,
-                    assetClass,
-                    broker,
-                    targetWeight,
-                    currentValue,
-                    replicates,
+                    name = "",
+                    symbol = "",
+                    type = "",
+                    assetClass = "",
+                    broker = "",
+                    targetWeight = "",
+                    currentValue = "",
+                    replicates = "",
                 ]) => ({
-                    name: name ?? "",
-                    symbol: symbol ?? "",
-                    type: type ?? "",
-                    assetClass: assetClass ?? "",
-                    broker: broker ?? "",
-                    targetWeight: targetWeight ?? "",
-                    currentValue: currentValue ?? "",
-                    replicates: replicates ?? "",
+                    name: name,
+                    symbol: symbol,
+                    type: type,
+                    assetClass: assetClass,
+                    broker: broker,
+                    targetWeight: targetWeight,
+                    currentValue: currentValue,
+                    replicates: replicates,
                 }),
             );
     }
