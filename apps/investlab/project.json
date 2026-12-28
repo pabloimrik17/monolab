@@ -13,6 +13,9 @@
                 "{projectRoot}/tsconfig*.tsbuildinfo"
             ]
         },
+        "typecheck:ts7": {
+            "dependsOn": ["^build", "typecheck"]
+        },
         "lint:eslint": {
             "dependsOn": ["^build", "^lint:eslint", "typecheck"]
         },

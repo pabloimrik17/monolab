@@ -1,0 +1,17 @@
+{
+    "name": "@m0n0lab/typescript-7",
+    "version": "0.0.0",
+    "private": true,
+    "description": "Infers the typecheck:ts7 target and keeps its compiler away from every other project's `typescript` and `tsc`.",
+    "type": "module",
+    "exports": "./nx-plugin.mjs",
+    "scripts": {
+        "lint:eslint": "eslint --concurrency=auto --max-warnings 40 --prune-suppressions .",
+        "lint:eslint:fix": "eslint --concurrency=auto --max-warnings 40 --fix --prune-suppressions .",
+        "lint:oxfmt": "oxfmt --check .",
+        "lint:oxfmt:fix": "oxfmt ."
+    },
+    "devDependencies": {
+        "typescript": "7.1.2"
+    }
+}

@@ -344,7 +344,8 @@
                     "watchDepsName": "watch-deps"
                 }
             }
-        }
+        },
+        "./packages/typescript-7/nx-plugin.mjs"
     ],
     "analytics": false,
     "maxCacheSize": "1GB",
