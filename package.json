@@ -70,7 +70,7 @@
         "@swc/core": "1.16.32",
         "@swc/helpers": "0.5.23",
         "@types/node": "catalog:",
-        "@vitest/browser": "5.1.0",
+        "@vitest/browser": "5.1.2",
         "@vitest/browser-playwright": "catalog:",
         "@vitest/coverage-v8": "catalog:",
         "@vitest/eslint-plugin": "catalog:",
