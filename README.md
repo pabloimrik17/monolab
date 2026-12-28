@@ -340,7 +340,7 @@ test("hook executes in real browser", () => {
 ### Configuration
 
 - **Project configs**: `packages/*/vitest.config.ts`, `apps/*/vitest.config.ts`
-- **Shared settings**: `@m0n0lab/vitest-config` (`clearMocks`, `restoreMocks`,
+- **Shared settings**: `@m0n0lab/vitest-config` (`restoreMocks`,
   `unstubEnvs`, `unstubGlobals`, `maxConcurrency: 10`), merged into every
   config with `mergeConfig(sharedConfig, ...)`
 - **Browser mode**: `headlessChromium()` from `@m0n0lab/vitest-config/browser`
