@@ -12,9 +12,13 @@
         "start": "node dist/index.mjs",
         "test": "vitest run",
         "test:changed": "vitest run --changed",
+        "test:last-failed": "vitest run --last-failed --passWithNoTests",
+        "test:since-last-run": "vitest run --since-last-run",
         "test:coverage": "vitest run --coverage",
         "test:integration-platform": "vitest run --project integration-platform",
         "test:integration-platform:changed": "vitest run --project integration-platform --changed",
+        "test:integration-platform:last-failed": "vitest run --project integration-platform --last-failed --passWithNoTests",
+        "test:integration-platform:since-last-run": "vitest run --project integration-platform --since-last-run",
         "test:integration-platform:coverage": "vitest run --project integration-platform --coverage",
         "test:integration-platform:watch": "vitest --project integration-platform",
         "test:watch": "vitest"
