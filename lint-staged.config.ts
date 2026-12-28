@@ -1,8 +1,16 @@
+import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { defineConfig } from "lint-staged/config";
 
 const ESLINT_MAX_WARNINGS = 40;
+
+/** Git's own list of repository-local variables (GIT_INDEX_FILE, GIT_DIR among them), which it exports to hooks: stripped so a git subprocess of Nx (the daemon's AI-config clone) does not act on the commit's repository and index. */
+const UNSET_GIT_ENV = execFileSync("git", ["rev-parse", "--local-env-vars"], { encoding: "utf8" })
+    .split("\n")
+    .filter(Boolean)
+    .map((name) => `-u ${name}`)
+    .join(" ");
 
 const MARKDOWN_FILES = /\.(?:md|markdown)$/;
 const FALLOW_FILES = /\.(?:ts|tsx|js|jsx|mjs|cjs|json|jsonc)$/;
@@ -34,9 +42,9 @@ function forStaged(pattern: RegExp, command: string, filenames: readonly string[
     return [`${command} ${matched.map(quoted).join(" ")}`];
 }
 
-/** nx affected takes the staged files as one CSV list, so it cannot be a plain string command. */
+/** nx affected takes the staged files as one CSV list, so it cannot be a plain string command; it runs without git's repository-local env. */
 function affected(target: string, filenames: readonly string[]): string {
-    return `nx affected --files=${filenames.map(toRelativePath).join(",")} -t ${target}`;
+    return `env ${UNSET_GIT_ENV} nx affected --files=${filenames.map(toRelativePath).join(",")} -t ${target}`;
 }
 
 /** `command` once, without file arguments, when any staged file matches. */
