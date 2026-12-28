@@ -80,7 +80,7 @@
         "eslint": "10.17.0",
         "eslint-config-prettier": "10.2.0",
         "eslint-import-resolver-typescript": "4.4.5",
-        "eslint-plugin-boundaries": "7.4.2",
+        "eslint-plugin-boundaries": "7.4.5",
         "eslint-plugin-perfectionist": "5.11.0",
         "eslint-plugin-react-hooks": "7.1.1",
         "eslint-plugin-regexp": "3.3.3",
