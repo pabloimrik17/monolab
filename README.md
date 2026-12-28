@@ -286,7 +286,7 @@ uncommitted changes) and `:watch` variants, plus `:coverage` when it runs code
 `test:coverage` and `test:watch` run every test type of the package at once.
 
 - `:last-failed` reruns the tests that failed last, except type tests; exit 0 can mean no test ran.
-- `:since-last-run` reruns the test files affected since they last ran; react-hooks and react-clean lack it (browser and type tests always rerun), so `pnpm run test:since-last-run` skips both.
+- `:since-last-run` reruns the test files affected since they last ran. Browser and type tests always rerun, so react-hooks and react-clean have only the all-kinds `test:since-last-run`.
 
 ```bash
 pnpm --filter @m0n0lab/react-hooks run test
