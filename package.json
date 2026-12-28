@@ -76,7 +76,7 @@
         "@vitest/eslint-plugin": "catalog:",
         "@vitest/ui": "catalog:",
         "eslint": "10.17.0",
-        "eslint-config-prettier": "10.1.8",
+        "eslint-config-prettier": "10.2.0",
         "eslint-import-resolver-typescript": "4.4.5",
         "eslint-plugin-boundaries": "7.4.2",
         "eslint-plugin-perfectionist": "5.11.0",
