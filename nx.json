@@ -7,10 +7,14 @@
         "sharedGlobals": [
             "{workspaceRoot}/package.json",
             "{workspaceRoot}/pnpm-lock.yaml",
+            "{workspaceRoot}/.gitignore",
+            "{workspaceRoot}/.nxignore",
+            "{workspaceRoot}/tsconfig.json",
             "{workspaceRoot}/tsconfig.base.json",
             "{workspaceRoot}/packages/ts-configs/tsconfig.base.json",
             "{workspaceRoot}/packages/ts-configs/tsconfig.test.json",
             "{workspaceRoot}/packages/ts-configs/tsconfig.node.*.json",
+            "{workspaceRoot}/packages/ts-configs/tsconfig.node24.json",
             "{workspaceRoot}/packages/ts-configs/tsconfig.web.*.json",
             "{workspaceRoot}/nx.json",
             "{workspaceRoot}/.github/workflows/ci.yml"
@@ -53,12 +57,12 @@
         "lint:eslint": {
             "cache": true,
             "dependsOn": ["^build", "^lint:eslint"],
-            "inputs": ["default", "{workspaceRoot}/eslint.config.ts"],
+            "inputs": ["default", "^production", "{workspaceRoot}/eslint.config.ts"],
             "outputs": ["{projectRoot}/.eslintcache"]
         },
         "lint:eslint:fix": {
             "dependsOn": ["^build", "^lint:eslint:fix"],
-            "inputs": ["default", "{workspaceRoot}/eslint.config.ts"]
+            "inputs": ["default", "^production", "{workspaceRoot}/eslint.config.ts"]
         },
         "lint:fallow": {
             "cache": false
@@ -327,8 +331,5 @@
         }
     ],
     "analytics": false,
-    "maxCacheSize": "1GB",
-    "affected": {
-        "legacy": true
-    }
+    "maxCacheSize": "1GB"
 }
