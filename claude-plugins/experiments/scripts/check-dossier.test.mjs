@@ -162,7 +162,7 @@ describe("check-dossier", () => {
             mode: "single-project",
             cacheRoot: root,
         });
-        assert.ok(!covered.violations.some((v) => v.rule === "cache-coverage"));
+        assert.ok(covered.violations.every((v) => v.rule !== "cache-coverage"));
     });
 
     test("verbatim H2 headings inside changelog bodies do not truncate ## Changelogs", () => {

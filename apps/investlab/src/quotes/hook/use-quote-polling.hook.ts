@@ -1,4 +1,4 @@
-import { ResultAsync, errAsync, okAsync } from "neverthrow";
+import { errAsync, okAsync, ResultAsync } from "neverthrow";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { QuotesRequestError } from "#quotes/error/quotes-request.error";
@@ -20,22 +20,22 @@ interface QuotePollerOptions {
 }
 
 export interface QuotePoller {
-    start(tickers: string[]): void;
-    stop(): void;
-    setInterval(ms: number): void;
-    setTickers(tickers: string[]): void;
-    isPolling(): boolean;
+    start: (tickers: string[]) => void;
+    stop: () => void;
+    setInterval: (ms: number) => void;
+    setTickers: (tickers: string[]) => void;
+    isPolling: () => boolean;
 }
 
 export interface QuoteSource {
-    getQuotes(symbols: string[]): ResultAsync<Map<string, Quote>, QuotesRequestError>;
+    getQuotes: (symbols: string[]) => ResultAsync<Map<string, Quote>, QuotesRequestError>;
 }
 
 export function createQuotePoller(client: QuoteSource, options: QuotePollerOptions): QuotePoller {
     let interval = clampInterval(options.interval ?? DEFAULT_INTERVAL);
     let tickers: string[] = [];
     let timerId: ReturnType<typeof setTimeout> | null = null;
-    let polling = false;
+    let isPolling = false;
     let generation = 0;
 
     const { onUpdate, onError } = options;
@@ -45,7 +45,7 @@ export function createQuotePoller(client: QuoteSource, options: QuotePollerOptio
     }
 
     async function poll(pollGeneration: number): Promise<void> {
-        const isCurrent = () => polling && pollGeneration === generation;
+        const isCurrent = () => isPolling && pollGeneration === generation;
 
         const result = tickers.length > 0 ? await client.getQuotes(tickers) : null;
 
@@ -66,25 +66,27 @@ export function createQuotePoller(client: QuoteSource, options: QuotePollerOptio
 
     return {
         start(initialTickers: string[]): void {
-            if (polling) {
+            if (isPolling) {
                 return;
             }
 
             generation++;
             tickers = initialTickers.map((t) => t.toUpperCase());
-            polling = true;
+            isPolling = true;
 
             void poll(generation);
         },
 
         stop(): void {
-            polling = false;
+            isPolling = false;
             generation++;
 
-            if (timerId !== null) {
-                clearTimeout(timerId);
-                timerId = null;
+            if (timerId === null) {
+                return;
             }
+
+            clearTimeout(timerId);
+            timerId = null;
         },
 
         setInterval(ms: number): void {
@@ -95,9 +97,7 @@ export function createQuotePoller(client: QuoteSource, options: QuotePollerOptio
             tickers = newTickers.map((t) => t.toUpperCase());
         },
 
-        isPolling(): boolean {
-            return polling;
-        },
+        isPolling: (): boolean => isPolling,
     };
 }
 
@@ -115,17 +115,16 @@ export function createRouteQuoteSource(fetchFn: typeof fetch = fetch): QuoteSour
         const query = new URLSearchParams({ symbols: symbols.join(",") });
 
         return request(`${QUOTES_ROUTE}?${query}`)
-            .andThen((response) => {
-                if (!response.ok) {
-                    return errAsync(
-                        new QuotesRequestError(`Quotes request failed: HTTP ${response.status}`),
-                    );
-                }
-                return ResultAsync.fromPromise(
-                    response.json() as Promise<unknown>,
-                    (cause) => new QuotesRequestError("Quotes response is not JSON", cause),
-                );
-            })
+            .andThen((response) =>
+                response.ok
+                    ? ResultAsync.fromPromise(
+                          response.json() as Promise<unknown>,
+                          (cause) => new QuotesRequestError("Quotes response is not JSON", cause),
+                      )
+                    : errAsync(
+                          new QuotesRequestError(`Quotes request failed: HTTP ${response.status}`),
+                      ),
+            )
             .andThen((body) => {
                 const parsed = quoteListSchema.safeParse(body);
                 return parsed.success

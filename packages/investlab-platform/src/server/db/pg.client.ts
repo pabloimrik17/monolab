@@ -11,15 +11,15 @@ const closers = new WeakMap<Db, () => Promise<void>>();
 /** The pool connects on the first query, not here. */
 export function createDb(url: string): Db {
     const pool = new pg.Pool({ connectionString: url });
-    const db = wrap(drizzle(pool), { toError: (cause) => new PersistenceError(cause) });
-    closers.set(db, closer(pool));
+    const database = wrap(drizzle(pool), { toError: (cause) => new PersistenceError(cause) });
+    closers.set(database, closer(pool));
 
-    return db;
+    return database;
 }
 
 /** Resolves once every connection is closed. */
-export async function closeDb(db: Db): Promise<void> {
-    await closers.get(db)?.();
+export async function closeDb(database: Db): Promise<void> {
+    await closers.get(database)?.();
 }
 
 /**

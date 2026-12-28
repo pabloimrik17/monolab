@@ -6,13 +6,13 @@ import {
     instrumentToUpdateDto,
 } from "#data/client/mapper/instrument-dto.mapper.ts";
 import { instrumentDtoSchema } from "#data/shared/dto/instrument.dto.ts";
-import { type CatalogRemoteError } from "#domain/error/catalog-remote.error.ts";
 import {
     InstrumentAlreadyExistsError,
     InstrumentInUseError,
     InstrumentNotFoundError,
 } from "#domain/error/instrument.error.ts";
 import { PLATFORM, type InvestlabApiClient } from "@m0n0lab/investlab-platform/client";
+import type { CatalogRemoteError } from "#domain/error/catalog-remote.error.ts";
 import type { Instrument } from "#domain/model/instrument.model.ts";
 import type { InstrumentRepository } from "#domain/repository/instrument.repository.ts";
 import type { ResultAsync } from "neverthrow";

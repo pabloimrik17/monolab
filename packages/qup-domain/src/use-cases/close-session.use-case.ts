@@ -1,5 +1,5 @@
 import { inject, injectable } from "inversify";
-import { type ResultAsync, errAsync } from "neverthrow";
+import { errAsync, type ResultAsync } from "neverthrow";
 import { SessionNotFoundError as SessionNotFoundErrorClass } from "../errors.ts";
 import { TOKENS } from "../tokens.ts";
 import type {

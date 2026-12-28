@@ -25,12 +25,15 @@ const CANCELLED_RETENTION_MS = 2 * 60 * 1000;
 
 function retentionWindowMs(status: string): number | null {
     switch (status) {
-        case "DONE":
+        case "DONE": {
             return DONE_RETENTION_MS;
-        case "CANCELLED":
+        }
+        case "CANCELLED": {
             return CANCELLED_RETENTION_MS;
-        default:
+        }
+        default: {
             return null;
+        }
     }
 }
 

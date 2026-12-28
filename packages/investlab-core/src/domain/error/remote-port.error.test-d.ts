@@ -4,6 +4,7 @@ import type { KernelError } from "./kernel.error.ts";
 import type { RemotePortError } from "./remote-port.error.ts";
 
 class ModuleError extends DomainError<"MODULE_ERROR"> {
+    override name = "ModuleError";
     readonly code = "MODULE_ERROR";
 }
 

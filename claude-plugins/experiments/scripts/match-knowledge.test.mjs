@@ -10,14 +10,13 @@ import {
     writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { describe, test } from "vitest";
 import { copyRunKnowledge } from "./copy-run-knowledge.mjs";
 import { appendPreimageMarker, stripPreimageMarker } from "./lib/knowledge.mjs";
 import { matchKnowledge, recallAgainstRoot } from "./match-knowledge.mjs";
 
-const HERE = dirname(fileURLToPath(import.meta.url));
+const HERE = import.meta.dirname;
 const FIXTURES = join(HERE, "fixtures", "knowledge");
 
 function nxRange(overrides = {}) {
@@ -249,7 +248,7 @@ describe("match-knowledge", () => {
     });
 
     test("recallAgainstRoot: resolves the root itself when omitted, absent-base shape names it", () => {
-        const prevEnv = process.env.KNOWLEDGE_ROOT;
+        const previousEnv = process.env.KNOWLEDGE_ROOT;
         const root = join(mkdtempSync(join(tmpdir(), "match-env-absent-root-")), "vault");
         process.env.KNOWLEDGE_ROOT = root;
         try {
@@ -260,20 +259,22 @@ describe("match-knowledge", () => {
             assert.equal(result.root, root);
             assert.equal(result.baseAbsent, true);
         } finally {
-            if (prevEnv === undefined) delete process.env.KNOWLEDGE_ROOT;
-            else process.env.KNOWLEDGE_ROOT = prevEnv;
+            if (previousEnv === undefined) delete process.env.KNOWLEDGE_ROOT;
+            else process.env.KNOWLEDGE_ROOT = previousEnv;
         }
     });
 
     test("recallAgainstRoot: rebuilds a missing index before matching a persisted vault", () => {
-        const dest = join(
+        const destination = join(
             mkdtempSync(join(tmpdir(), "match-run-")),
             "commander-deep-minor-minor-1784387463",
         );
-        cpSync(join(FIXTURES, "commander-deep-minor-minor-1784387463"), dest, { recursive: true });
+        cpSync(join(FIXTURES, "commander-deep-minor-minor-1784387463"), destination, {
+            recursive: true,
+        });
         const root = join(mkdtempSync(join(tmpdir(), "match-vault-")), "vault");
         copyRunKnowledge({
-            runDir: dest,
+            runDir: destination,
             outcome: {
                 runId: "commander-deep-minor-minor-1784387463",
                 level: "minor",
@@ -324,7 +325,7 @@ describe("match-knowledge", () => {
         assert.equal(readFileSync(hubPath, "utf8"), staleHub);
         const rebuiltIndex = JSON.parse(readFileSync(indexPath, "utf8"));
         const rebuiltRange = rebuiltIndex.packages
-            .find((pkg) => pkg.name === "@nx/js")
+            .find((package_) => package_.name === "@nx/js")
             .ranges.find((range) => range.runId === result.hits[0].runId);
         assert.equal(rebuiltRange.supersededBy, null);
 
@@ -339,14 +340,16 @@ describe("match-knowledge", () => {
     });
 
     test("CLI: --groups - reads the groups object from stdin", () => {
-        const dest = join(
+        const destination = join(
             mkdtempSync(join(tmpdir(), "match-run-")),
             "commander-deep-minor-minor-1784387463",
         );
-        cpSync(join(FIXTURES, "commander-deep-minor-minor-1784387463"), dest, { recursive: true });
+        cpSync(join(FIXTURES, "commander-deep-minor-minor-1784387463"), destination, {
+            recursive: true,
+        });
         const root = join(mkdtempSync(join(tmpdir(), "match-vault-")), "vault");
         copyRunKnowledge({
-            runDir: dest,
+            runDir: destination,
             outcome: {
                 runId: "commander-deep-minor-minor-1784387463",
                 level: "minor",

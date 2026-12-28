@@ -11,17 +11,20 @@
  */
 
 export type {
-    HttpCredentialsMode,
-    HttpErrorStatusCode,
-    HttpHeaders,
-    HttpMethod,
-    HttpResponseType,
-    HttpStatusCode,
-} from "./contracts/types.js";
+    CacheEntry,
+    HttpCache,
+    HttpCacheConfig,
+    HttpCacheInvalidationPattern,
+    HttpCacheKeyGenerator,
+} from "./contracts/cache.js";
 
-export type { HttpRequestBody, HttpRequestConfig } from "./contracts/request.js";
+export type { HttpClient } from "./contracts/client.js";
 
-export type { HttpResponse } from "./contracts/response.js";
+export type {
+    DeduplicationKey,
+    HttpDeduplicationConfig,
+    HttpDeduplicationKeyGenerator,
+} from "./contracts/deduplication.js";
 
 export {
     HttpAbortError,
@@ -41,12 +44,22 @@ export {
 } from "./contracts/errors.js";
 
 export type {
+    HttpClientFactory,
+    HttpClientOptions,
+    HttpInterceptors,
+} from "./contracts/factory.js";
+
+export type {
     InterceptorHandle,
     RequestOnFulfilled,
     RequestOnRejected,
     ResponseOnFulfilled,
     ResponseOnRejected,
 } from "./contracts/interceptors.js";
+
+export type { HttpRequestBody, HttpRequestConfig } from "./contracts/request.js";
+
+export type { HttpResponse } from "./contracts/response.js";
 
 export type {
     HttpRetryCondition,
@@ -59,23 +72,10 @@ export type {
 export { exponentialBackoff, jitterBackoff, linearBackoff } from "./contracts/retry.js";
 
 export type {
-    DeduplicationKey,
-    HttpDeduplicationConfig,
-    HttpDeduplicationKeyGenerator,
-} from "./contracts/deduplication.js";
-
-export type {
-    CacheEntry,
-    HttpCache,
-    HttpCacheConfig,
-    HttpCacheInvalidationPattern,
-    HttpCacheKeyGenerator,
-} from "./contracts/cache.js";
-
-export type { HttpClient } from "./contracts/client.js";
-
-export type {
-    HttpClientFactory,
-    HttpClientOptions,
-    HttpInterceptors,
-} from "./contracts/factory.js";
+    HttpCredentialsMode,
+    HttpErrorStatusCode,
+    HttpHeaders,
+    HttpMethod,
+    HttpResponseType,
+    HttpStatusCode,
+} from "./contracts/types.js";

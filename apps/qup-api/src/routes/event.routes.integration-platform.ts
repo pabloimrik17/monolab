@@ -93,7 +93,7 @@ describe("eventRoutes", () => {
             events.close();
             await expect.poll(() => api.subscriptions()).toBe(0);
             // A second covers fetch's own sub-second housekeeping timer; a ping waits 30.
-            await vi.advanceTimersByTimeAsync(1_000);
+            await vi.advanceTimersByTimeAsync(1000);
 
             expect(vi.getTimerCount()).toBe(0);
         });
@@ -172,7 +172,7 @@ describe("eventRoutes", () => {
             board.close();
             await expect.poll(() => api.subscriptions()).toBe(0);
             // A second covers fetch's own sub-second housekeeping timer; a ping waits 30.
-            await vi.advanceTimersByTimeAsync(1_000);
+            await vi.advanceTimersByTimeAsync(1000);
 
             expect(vi.getTimerCount()).toBe(0);
         });

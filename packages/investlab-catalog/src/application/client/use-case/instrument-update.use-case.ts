@@ -1,8 +1,8 @@
 import { inject, injectable } from "inversify";
 import { errAsync, type ResultAsync } from "neverthrow";
 import { CATALOG_PORTS } from "#application/client/tokens.ts";
-import { type CatalogRemoteError } from "#domain/error/catalog-remote.error.ts";
 import { InstrumentNotFoundError } from "#domain/error/instrument.error.ts";
+import type { CatalogRemoteError } from "#domain/error/catalog-remote.error.ts";
 import type { Instrument, InstrumentChanges } from "#domain/model/instrument.model.ts";
 import type { InstrumentRepository } from "#domain/repository/instrument.repository.ts";
 
@@ -26,11 +26,9 @@ export class InstrumentUpdateUseCase {
             }
 
             const updateResult = instrument.update(changes);
-            if (updateResult.isErr()) {
-                return errAsync(updateResult.error);
-            }
-
-            return this.instrumentRepo.update(instrument);
+            return updateResult.isErr()
+                ? errAsync(updateResult.error)
+                : this.instrumentRepo.update(instrument);
         });
     }
 }

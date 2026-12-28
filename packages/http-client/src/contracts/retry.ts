@@ -170,7 +170,7 @@ export interface HttpRetryConfig {
  */
 export function exponentialBackoff(baseDelay: number, maxDelay?: number): HttpRetryDelay {
     return (attempt: number): number => {
-        const delay = baseDelay * Math.pow(2, attempt - 1);
+        const delay = baseDelay * 2 ** (attempt - 1);
         return maxDelay ? Math.min(delay, maxDelay) : delay;
     };
 }
@@ -212,7 +212,7 @@ export function linearBackoff(baseDelay: number): HttpRetryDelay {
  */
 export function jitterBackoff(baseDelay: number, maxDelay?: number): HttpRetryDelay {
     return (attempt: number): number => {
-        const exponentialDelay = baseDelay * Math.pow(2, attempt - 1);
+        const exponentialDelay = baseDelay * 2 ** (attempt - 1);
         const cappedDelay = maxDelay ? Math.min(exponentialDelay, maxDelay) : exponentialDelay;
         return Math.random() * cappedDelay;
     };

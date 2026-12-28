@@ -4,9 +4,9 @@ import { renderToPipeableStream } from "react-dom/server";
 import { ServerRouter } from "react-router";
 import type { EntryContext, RouterContextProvider } from "react-router";
 
-const ABORT_DELAY = 5_000;
+const ABORT_DELAY = 5000;
 
-export default function handleRequest(
+export default async function handleRequest(
     request: Request,
     responseStatusCode: number,
     responseHeaders: Headers,
@@ -14,7 +14,7 @@ export default function handleRequest(
     _loadContext: RouterContextProvider,
 ) {
     return new Promise((resolve, reject) => {
-        let shellRendered = false;
+        let isShellRendered = false;
         const { pipe, abort } = renderToPipeableStream(
             <ServerRouter
                 context={routerContext}
@@ -22,7 +22,7 @@ export default function handleRequest(
             />,
             {
                 onShellReady() {
-                    shellRendered = true;
+                    isShellRendered = true;
                     const body = new PassThrough();
                     const stream = createReadableStreamFromReadable(body);
                     responseHeaders.set("Content-Type", "text/html");
@@ -39,7 +39,7 @@ export default function handleRequest(
                 },
                 onError(error: unknown) {
                     responseStatusCode = 500;
-                    if (shellRendered) {
+                    if (isShellRendered) {
                         console.error(error);
                     }
                 },

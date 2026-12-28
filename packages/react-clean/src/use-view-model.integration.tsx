@@ -1,5 +1,5 @@
 import { useState, type FC } from "react";
-import { type Observable, Subject } from "rxjs";
+import { Subject, type Observable } from "rxjs";
 import { describe, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { BaseViewModel, useViewModel } from "./index.ts";

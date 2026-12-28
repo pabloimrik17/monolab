@@ -190,8 +190,7 @@ function checkHeadings(content, file) {
 
 function checkPreimage(content, file) {
     const result = verifyPreimage(content);
-    if (result.ok) return [];
-    return [{ rule: "edited-outside-slot", file, message: result.reason }];
+    return result.ok ? [] : [{ rule: "edited-outside-slot", file, message: result.reason }];
 }
 
 export function checkKnowledgeNote(file, content) {
@@ -259,9 +258,9 @@ const invokedDirectly =
 if (invokedDirectly) {
     try {
         main();
-    } catch (err) {
+    } catch (error) {
         // Configuration errors return one line, never a stack trace.
-        process.stderr.write(`Error: ${err?.message ?? err}\n`);
+        process.stderr.write(`Error: ${error?.message ?? error}\n`);
         process.exit(2);
     }
 }

@@ -48,9 +48,15 @@ function apiError(statusCode: number, code: ApiErrorDto["code"], message = "fail
 }
 
 describe("InvestlabApiClient", () => {
-    beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
-    afterEach(() => server.resetHandlers());
-    afterAll(() => server.close());
+    beforeAll(() => {
+        server.listen({ onUnhandledFrame: "error" });
+    });
+    afterEach(() => {
+        server.resetHandlers();
+    });
+    afterAll(() => {
+        server.close();
+    });
 
     it("returns the success body validated by the caller's schema", async () => {
         fakeApi("get", "/things/1", () => HttpResponse.json({ id: "1" }));

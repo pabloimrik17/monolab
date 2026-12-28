@@ -5,7 +5,8 @@ import { defineConfig, type PluginOption } from "vite";
 
 // Under portless, call the API of the same worktree. The varlock plugin copies process.env when it is imported, so set the URL before that.
 const portlessUrl = process.env["PORTLESS_URL"];
-if (portlessUrl != null) {
+if (portlessUrl !== undefined) {
+    // eslint-disable-next-line unicorn/no-top-level-side-effects -- the varlock plugin reads the URL when it is imported below.
     process.env["INVESTLAB_API_URL"] = portlessUrl.replace(
         "investlab.localhost",
         "api.investlab.localhost",

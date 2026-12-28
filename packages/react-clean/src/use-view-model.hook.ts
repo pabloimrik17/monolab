@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { useMount, useUnmount } from "@m0n0lab/react-hooks";
-import { BaseViewModel } from "./base.viewmodel.ts";
+import type { BaseViewModel } from "./base.viewmodel.ts";
 import type { Nullable } from "@m0n0lab/ts-types";
 
 /**
