@@ -5,7 +5,7 @@
     "type": "module",
     "scripts": {
         "build": "react-router build",
-        "dev": "react-router dev",
+        "dev": "portless run react-router dev",
         "lint:eslint": "eslint --concurrency=auto --max-warnings 160 --prune-suppressions .",
         "lint:eslint:fix": "eslint --concurrency=auto --max-warnings 160 --fix --prune-suppressions .",
         "lint:knip": "knip --max-issues 60 --exclude catalogReferences",

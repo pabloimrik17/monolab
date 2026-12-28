@@ -1,3 +1,12 @@
+# CVE gate over `osv-scanner --format json` output. One rule, three outputs:
+#   jq -e -f osv-gate.jq                        exit 0 passes, exit 1 blocks
+#   jq -r --arg output annotations -f ...       workflow commands, one per group
+#   jq -r --arg output summary -f ...           Markdown table of every group
+#
+# A group blocks when its max_severity (a CVSS score, as a string) is 7.0 or
+# more. An unscored group passes only when it names at least one advisory and
+# every advisory it names is labelled LOW or MODERATE.
+
 def blocks($advisories):
   (.max_severity // "") as $score
   | if $score == "" then
@@ -26,10 +35,10 @@ elif $ARGS.named.output == "summary" then
   | sort_by((if .blocks then 0 else 1 end), -((.max_severity // "") | tonumber? // 0))
   | "## CVE gate",
     "",
-    "\(length) findings, \(map(select(.blocks)) | length) blocking (CVSS >= 7.0, or unscored and not LOW/MODERATE).",
+    "\(length) finding groups, \(map(select(.blocks)) | length) blocking (CVSS >= 7.0, or unscored and not all LOW/MODERATE).",
     if length > 0 then
       "",
-      "| Advisory | Package | Severity | Blocks |",
+      "| Advisories | Package | Score | Blocks |",
       "| --- | --- | --- | --- |",
       (.[] | "| \(.ids | join(", ")) | `\(.package.name)@\(.package.version)` | \(.max_severity // "" | if . == "" then "unscored" else . end) | \(if .blocks then "yes" else "no" end) |")
     else empty end

@@ -1,33 +1,33 @@
 import { useState, type FC } from "react";
 import { beforeAll, describe, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
-import { useDidMount } from "./use-did-mount.hook.ts";
+import { useMount } from "./use-mount.hook.ts";
 
-describe("useDidMount", () => {
+describe("useMount", () => {
     beforeAll(() => {
         expect(typeof window).toBe("object");
         expect(typeof document).toBe("object");
     });
 
     interface TestComponentProps {
-        onMount: () => void;
+        onMount: () => Promise<void> | void;
     }
 
     const TestComponent: FC<TestComponentProps> = ({ onMount }) => {
         const [mounted, setMounted] = useState(false);
 
-        useDidMount(() => {
+        useMount(() => {
             setMounted(true);
-            onMount();
+            void onMount();
         });
 
         return <div data-testid="status">{mounted ? "mounted" : "not-mounted"}</div>;
     };
 
-    test("useDidMount executes callback once after mount in real browser", async () => {
+    test("useMount executes callback once after mount in real browser", async () => {
         let callCount = 0;
-        const onMount = () => {
-            callCount++;
+        const onMount = (): void => {
+            callCount += 1;
         };
 
         const screen = await render(<TestComponent onMount={onMount} />);
@@ -36,10 +36,12 @@ describe("useDidMount", () => {
         expect(callCount).toBe(1);
     });
 
-    test("useDidMount with async callback in browser", async () => {
+    test("useMount with async callback in browser", async () => {
         let isResolved = false;
-        const asyncOnMount = async () => {
-            await new Promise((resolve) => setTimeout(resolve, 10));
+        const asyncOnMount = async (): Promise<void> => {
+            await new Promise((resolve) => {
+                setTimeout(resolve, 10);
+            });
             isResolved = true;
         };
 
