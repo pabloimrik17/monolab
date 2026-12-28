@@ -35,6 +35,8 @@
         "test": "nx run-many --target=test",
         "test:affected": "nx affected --target=test",
         "test:changed": "nx run-many --target=test:changed",
+        "test:last-failed": "nx run-many --target=test:last-failed",
+        "test:since-last-run": "nx run-many --target=test:since-last-run",
         "test:coverage": "nx run-many --target=test:coverage",
         "test:integration": "nx run-many --target=test:integration",
         "test:integration:affected": "nx affected --target=test:integration",
