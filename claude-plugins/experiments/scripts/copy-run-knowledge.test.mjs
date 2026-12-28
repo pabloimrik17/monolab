@@ -337,6 +337,136 @@ describe("copy-run-knowledge", () => {
         assert.doesNotMatch(applied, /\/Users\/someone/);
     });
 
+    test("copyRunKnowledge: hub keeps the researched range and shows grouped entries and the installed version", () => {
+        const runDir = cloneFixture("commander-deep-minor-minor-1784387463");
+        writeFileSync(
+            join(runDir, "changesets", "monolab", "changeset.md"),
+            [
+                "# Changeset: monolab (deep-minor, round 2)",
+                "",
+                "## Applicable (2)",
+                "",
+                "### Migration edits",
+                "",
+                "#### @nx/js: move the build target to the inferred plugin",
+                "- **File**: /workspace/monolab/apps/api/project.json",
+                "",
+                "##### apps/api/project.json",
+                "",
+                "### Improvements",
+                "",
+                "#### [@nx/js 23] 2. [own: round rule] pnpm — drop the stale age-gate exclusion",
+                "",
+                "## Inapplicable (3)",
+                "",
+                "### @nx/js (2)",
+                "",
+                "- @nx/js: drops Node 20. The repo runs Node 26.",
+                "- [release notes @nx/js 23.1.2] Faster graph hashing. Automatic.",
+                "- @commitlint/cli — resolve-extends handles ESM presets. Not used.",
+                "",
+            ].join("\n"),
+        );
+        const root = tempRoot();
+        copyRunKnowledge({ runDir, outcome: CROSS_OUTCOME, root });
+        const landed = {
+            ...CROSS_OUTCOME,
+            projects: CROSS_OUTCOME.projects.map((p) =>
+                p.projectName === "monolab"
+                    ? {
+                          ...p,
+                          bumps: {
+                              ...p.bumps,
+                              appliedGeneric: [{ name: "@nx/js", version: "23.1.2" }],
+                          },
+                      }
+                    : p,
+            ),
+        };
+        copyRunKnowledge({ runDir, outcome: landed, root });
+
+        const hub = readFileSync(join(root, "packages", "@nx__js.md"), "utf8");
+        assert.equal(hub.match(/^## /gm)?.length, 1);
+        assert.match(hub, /^## 23\.0\.2 → 23\.1\.0$/m);
+        assert.match(hub, /^ranges: \["23\.0\.2\.\.23\.1\.0"\]$/m);
+        assert.match(hub, /^latest: 23\.1\.0$/m);
+        const applied = hub.split("### Applied")[1].split("### Summary")[0];
+        assert.match(applied, /^#### monolab\n\n- changeset: approved\n- installed: 23\.1\.2\n/m);
+        assert.match(
+            applied,
+            /^- applicable: @nx\/js: move the build target to the inferred plugin; \[@nx\/js 23\] 2\. \[own: round rule\] pnpm — drop the stale age-gate exclusion$/m,
+        );
+        assert.match(applied, /^- inapplicable: 2 title\(s\)$/m);
+
+        const runNote = readFileSync(
+            join(root, "runs", "commander-deep-minor-minor-1784387463.md"),
+            "utf8",
+        );
+        assert.ok(runNote.includes('"@nx/js@23.0.2..23.1.0"'));
+        assert.ok(runNote.includes("[[packages/@nx__js#23.0.2 → 23.1.0]]"));
+    });
+
+    test("copyRunKnowledge: every round's changeset reaches the raw copy and one block per project", () => {
+        const runDir = cloneFixture("commander-deep-minor-minor-1784387463");
+        const monolabDir = join(runDir, "changesets", "monolab");
+        const writeChangeset = (dir, heading, applicable, inapplicable) => {
+            mkdirSync(join(monolabDir, dir), { recursive: true });
+            writeFileSync(
+                join(monolabDir, dir, "changeset.md"),
+                [
+                    `# Changeset: monolab (${heading})`,
+                    `## Applicable (${applicable.length})`,
+                    ...applicable.map((title) => `### ${title}`),
+                    `## Inapplicable (${inapplicable.length})`,
+                    ...inapplicable.map((title) => `- ${title}`),
+                    "",
+                ].join("\n"),
+            );
+        };
+        writeChangeset("r2", "deep-minor, round 2", ["@nx/js — B"], ["@nx/js — b. Unused."]);
+        writeChangeset("r10", "deep-minor, round 10", ["@nx/js — C", "@commitlint/cli — D"], []);
+        writeChangeset("r3-logs", "deep-minor", ["@nx/js — not a round"], []);
+        const root = tempRoot();
+        const persist = (outcome) => {
+            copyRunKnowledge({ runDir, outcome, root });
+            return ["@nx__js.md", "@commitlint__cli.md"].map((hub) =>
+                readFileSync(join(root, "packages", hub), "utf8"),
+            );
+        };
+        const monolabBlock = (hub) => {
+            const blocks = hub.split("### Summary")[0].split("#### monolab\n\n");
+            assert.equal(blocks.length, 2);
+            return blocks[1].trim().split("\n");
+        };
+
+        writeChangeset(".", "deep-minor, round 12", [], ["@nx/js — e. Unused.", "@nx/js — f. No."]);
+        const [nxHub, commitlintHub] = persist(CROSS_OUTCOME);
+        assert.deepEqual(monolabBlock(nxHub), [
+            "- changeset: approved",
+            "- applicable: @nx/js — B (r2); @nx/js — C (r10)",
+            "- inapplicable: 3 title(s) (r2, r12)",
+        ]);
+        assert.deepEqual(monolabBlock(commitlintHub), [
+            "- changeset: approved",
+            "- applicable: @commitlint/cli — D",
+            "- inapplicable: none",
+        ]);
+        assert.deepEqual(persist(CROSS_OUTCOME), [nxHub, commitlintHub]);
+        const copied = join(root, "runs", CROSS_OUTCOME.runId, "changesets", "monolab");
+        assert.ok(existsSync(join(copied, "r2", "changeset.md")));
+        assert.ok(existsSync(join(copied, "r10", "changeset.md")));
+        assert.ok(!existsSync(join(copied, "r3-logs")));
+
+        writeChangeset(".", "deep-minor", ["@nx/js — E"], []);
+        assert.match(persist(CROSS_OUTCOME)[0], /; @nx\/js — C \(r10\); @nx\/js — E \(latest\)$/m);
+
+        const { projects } = reconstructOutcome(runDir, { mode: "cross-project" });
+        assert.deepEqual(
+            projects.map((p) => p.changeset.path),
+            ["changesets/dotfiles/changeset.md", "changesets/monolab/changeset.md"],
+        );
+    });
+
     test("copyRunKnowledge: changeset titles match the exact package name", () => {
         const runDir = cloneFixture("dryrun-alpha-minor-1783854242");
         const changesetPath = join(runDir, "changesets", "changeset.md");

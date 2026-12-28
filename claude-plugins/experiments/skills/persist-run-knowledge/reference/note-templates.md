@@ -121,6 +121,7 @@ tags: [package]
 #### monolab
 
 - changeset: approved
+- installed: 21.2.1
 - applicable: Adopt the new `--no-color` flag in the lint script
 - inapplicable: 55 title(s)
 
@@ -159,10 +160,21 @@ Then, in this order:
 | --------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `> [!info] Source:` callout | script                                                                  | Wikilink to the run note, plus level, mode, `createdAt`.                                                                        |
 | `### Universal`             | script-copied, or **subagent** when the slot carries `<!-- distill -->` | `<!-- slot:universal -->` … `<!-- /slot -->`, holding the run's `(universal)` research findings. No line cap.                   |
-| `### Applied`               | script                                                                  | Built from `outcome.json` and copied changesets: project gate status and applicable/inapplicable titles, or `no changeset`.     |
+| `### Applied`               | script                                                                  | Built from `outcome.json` and changesets: gate status, installed version, applicable/inapplicable titles, or `no changeset`.    |
 | `### Summary`               | **subagent**, one slot                                                  | `<!-- slot:summary -->` … `<!-- /slot -->`. At most 5 lines: what the range brings, who should care, what earlier projects did. |
 
 Re-persisting a run replaces the section carrying its marker in place — never appends a second one. Persisting a range the package does not yet hold appends a new `##` section and extends `ranges` and `runs`.
+
+**Researched range, installed version.** `<from>` and `<to>` are the range the run researched, from the group's `_meta.json`. The section heading, `ranges`, `latest`, the run note's `packages` and its `## Packages` rows all carry that range, and recall treats it as research coverage. What a project actually installed can differ from `<to>`. It appears only as `- installed: <version>` in that project's `### Applied` block: the highest version the project landed according to `outcome.json`, from an `appliedGeneric` or `appliedOverrides` entry or an applied engine's `resolvedTargets` value. The line is omitted when `outcome.json` records no version for the package. Recall never reads it as coverage.
+
+**One block per project, whatever the number of rounds.** A project's changesets are `changesets/<project>/changeset.md`, its latest round, and the earlier rounds archived as `changesets/<project>/r<N>/changeset.md`. The block joins the applicable titles of all of them and adds up their inapplicable entries; the status and the installed version come from the project's `outcome.json` entry. When more than one round has findings for the package, each title and the inapplicable count name their rounds. The latest round takes its number from the `round <N>` of its changeset's first line, or reads `latest` without one:
+
+```text
+- applicable: Adopt the new `--no-color` flag in the lint script (r1); Drop the removed `--quiet` flag (r3)
+- inapplicable: 58 title(s) (r1, r2, r3)
+```
+
+A changeset entry counts toward a package's `### Applied` block when its title names the package: `<pkg> — …` or `<pkg>: …`, several packages joined by `,`, `+`, `/` or `and`, after any leading `[tag]`, ordinal (`1.`, `M1.`) or ID label (`B4 — <pkg>: …`). An entry that names none of the run's packages falls back to the packages its leading tags name, then to its enclosing heading's. In `## Applicable` the entries are the outermost headings that name a package (a group heading such as `### Migration edits` names none, so its `####` children are the entries), or the top-level list items when no heading names one; `## Inapplicable` prefers the list items.
 
 ---
 
