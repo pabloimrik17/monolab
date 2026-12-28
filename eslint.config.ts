@@ -691,4 +691,17 @@ export default defineConfig(
         files: [globs.jsts],
         extends: [eslintConfigPrettier],
     },
+    {
+        files: [
+            "**/*.{test,spec}.{ts,tsx,mts,cts,svelte.ts,js,jsx,mjs,cjs}",
+            "**/*.{test,spec}-d.{ts,tsx,mts,cts}",
+            "**/*.integration.{ts,tsx}",
+            "**/*.integration-platform.{ts,tsx}",
+        ],
+        rules: {
+            // Revisit if they clash with oxfmt: the formatter wins, drop them.
+            "vitest/padding-around-describe-blocks": "warn",
+            "vitest/padding-around-test-blocks": "warn",
+        },
+    },
 );
