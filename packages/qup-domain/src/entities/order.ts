@@ -1,12 +1,8 @@
 import { err, ok, type Result } from "neverthrow";
-import {
-    EmptyOrderError,
-    InvalidTransitionError,
-    OrderNotCancellableError,
-    ValidationError,
-} from "../errors.ts";
-import { OrderItem } from "../value-objects/order-item.ts";
+import { EmptyOrderError, OrderNotCancellableError, ValidationError } from "../errors.ts";
 import { OrderStatus } from "../value-objects/order-status.ts";
+import type { InvalidTransitionError } from "../errors.ts";
+import type { OrderItem } from "../value-objects/order-item.ts";
 
 export interface OrderProps {
     id: string;

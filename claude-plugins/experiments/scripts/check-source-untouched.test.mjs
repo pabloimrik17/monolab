@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { describe, test } from "vitest";
 import { captureState, diffStates } from "./check-source-untouched.mjs";
 
-function initRepo() {
+function initRepository() {
     const dir = mkdtempSync(join(tmpdir(), "pregate-"));
     const git = (...args) =>
         execFileSync("git", ["-C", dir, ...args], {
@@ -28,13 +28,13 @@ function initRepo() {
 
 describe("check-source-untouched", () => {
     test("untouched tree diffs clean", () => {
-        const dir = initRepo();
+        const dir = initRepository();
         const baseline = captureState(dir);
         assert.deepEqual(diffStates(baseline, captureState(dir)), []);
     });
 
     test("editing a tracked file is detected", () => {
-        const dir = initRepo();
+        const dir = initRepository();
         const baseline = captureState(dir);
         writeFileSync(join(dir, "package.json"), '{ "name": "tampered" }\n');
         const changed = diffStates(baseline, captureState(dir));
@@ -45,7 +45,7 @@ describe("check-source-untouched", () => {
     });
 
     test("new untracked file is detected", () => {
-        const dir = initRepo();
+        const dir = initRepository();
         const baseline = captureState(dir);
         writeFileSync(join(dir, "sneaky.ts"), "export {};\n");
         const changed = diffStates(baseline, captureState(dir));
@@ -53,7 +53,7 @@ describe("check-source-untouched", () => {
     });
 
     test("edit to an already-dirty file is detected via content hash", () => {
-        const dir = initRepo();
+        const dir = initRepository();
         writeFileSync(join(dir, "wip.txt"), "dirty before teammate\n");
         const baseline = captureState(dir);
         writeFileSync(join(dir, "wip.txt"), "teammate edited this\n");
@@ -62,7 +62,7 @@ describe("check-source-untouched", () => {
     });
 
     test("removing a previously-dirty file is detected", () => {
-        const dir = initRepo();
+        const dir = initRepository();
         writeFileSync(join(dir, "wip.txt"), "dirty\n");
         const baseline = captureState(dir);
         rmSync(join(dir, "wip.txt"));
@@ -71,7 +71,7 @@ describe("check-source-untouched", () => {
     });
 
     test("new file inside an already-untracked directory is detected", () => {
-        const dir = initRepo();
+        const dir = initRepository();
         mkdirSync(join(dir, "untracked-dir"));
         writeFileSync(join(dir, "untracked-dir", "a.txt"), "a\n");
         const baseline = captureState(dir);

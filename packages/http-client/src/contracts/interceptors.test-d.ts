@@ -30,9 +30,7 @@ describe("interceptors", () => {
         test("RequestOnFulfilled can be async", () => {
             const onFulfilled: RequestOnFulfilled = async (
                 config: HttpRequestConfig,
-            ): Promise<HttpRequestConfig> => {
-                return config;
-            };
+            ): Promise<HttpRequestConfig> => config;
 
             expectTypeOf(onFulfilled).toMatchTypeOf<RequestOnFulfilled>();
         });

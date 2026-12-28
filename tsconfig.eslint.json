@@ -1,0 +1,26 @@
+{
+    "extends": "./tsconfig.base.json",
+    "compilerOptions": {
+        "module": "preserve",
+        "moduleResolution": "bundler",
+        "lib": ["ES2025", "ESNext.Disposable", "DOM", "DOM.Iterable"],
+        "jsx": "react-jsx",
+        "types": ["node"],
+        "experimentalDecorators": true,
+        "emitDecoratorMetadata": true,
+        "composite": false,
+        "declarationMap": false,
+        "emitDeclarationOnly": false,
+        "incremental": false,
+        "noEmit": true
+    },
+    "include": [
+        "packages/drizzle-neverthrow/src",
+        "packages/http-client/src",
+        "packages/qup-domain/src",
+        "packages/react-clean/src",
+        "packages/react-hooks/src",
+        "packages/solid-clean/src",
+        "packages/ts-types/src"
+    ]
+}

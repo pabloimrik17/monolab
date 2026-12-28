@@ -39,19 +39,19 @@ export class InstrumentRouteHarness extends ApiHarness {
         return this.fake(CATALOG.InstrumentDelete, errAsync(error));
     }
 
-    listInstruments() {
+    async listInstruments() {
         return this.reply(this.request("/instruments"), instrumentDtoSchema.array());
     }
 
-    createInstrument(body: unknown) {
+    async createInstrument(body: unknown) {
         return this.reply(this.json("/instruments", "POST", body), instrumentDtoSchema);
     }
 
-    updateInstrument(id: string, body: unknown) {
+    async updateInstrument(id: string, body: unknown) {
         return this.reply(this.json(`/instruments/${id}`, "PUT", body), instrumentDtoSchema);
     }
 
-    updateInstrumentAs(contentType: string, id: string, body: unknown) {
+    async updateInstrumentAs(contentType: string, id: string, body: unknown) {
         const response = this.request(`/instruments/${id}`, {
             method: "PUT",
             headers: { "Content-Type": contentType },
@@ -60,7 +60,7 @@ export class InstrumentRouteHarness extends ApiHarness {
         return this.reply(response, instrumentDtoSchema);
     }
 
-    deleteInstrument(id: string) {
+    async deleteInstrument(id: string) {
         return this.reply(this.request(`/instruments/${id}`, { method: "DELETE" }), z.undefined());
     }
 }

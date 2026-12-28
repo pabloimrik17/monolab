@@ -120,7 +120,9 @@ describe("use-quote-polling.hook", () => {
             const onUpdate = vi.fn();
             const poller = createQuotePoller(client, { onUpdate });
 
-            expect(() => poller.stop()).not.toThrow();
+            expect(() => {
+                poller.stop();
+            }).not.toThrow();
         });
 
         it("prevents subsequent fetches", async () => {
@@ -128,7 +130,7 @@ describe("use-quote-polling.hook", () => {
             const onUpdate = vi.fn();
             const poller = createQuotePoller(client, {
                 onUpdate,
-                interval: 15000,
+                interval: 15_000,
             });
 
             poller.start(["AAPL"]);
@@ -136,7 +138,7 @@ describe("use-quote-polling.hook", () => {
             poller.stop();
 
             client.getQuotes.mockClear();
-            await vi.advanceTimersByTimeAsync(30000);
+            await vi.advanceTimersByTimeAsync(30_000);
 
             expect(client.getQuotes).not.toHaveBeenCalled();
         });
@@ -144,9 +146,11 @@ describe("use-quote-polling.hook", () => {
         it("invalidates in-flight poll when stop then start is called", async () => {
             const client = createMockClient();
             let resolveFirst: (value: Map<string, Quote>) => void;
-            const firstCall: ResultAsync<Map<string, Quote>, QuotesRequestError> = new ResultAsync(
+            const firstCall = new ResultAsync<Map<string, Quote>, QuotesRequestError>(
                 new Promise((r) => {
-                    resolveFirst = (quotes) => r(ok(quotes));
+                    resolveFirst = (quotes) => {
+                        r(ok(quotes));
+                    };
                 }),
             );
 
@@ -156,7 +160,7 @@ describe("use-quote-polling.hook", () => {
             const onUpdate = vi.fn();
             const poller = createQuotePoller(client, {
                 onUpdate,
-                interval: 15000,
+                interval: 15_000,
             });
 
             poller.start(["AAPL"]);
@@ -178,20 +182,20 @@ describe("use-quote-polling.hook", () => {
             const onUpdate = vi.fn();
             const poller = createQuotePoller(client, {
                 onUpdate,
-                interval: 30000,
+                interval: 30_000,
             });
 
             poller.start(["AAPL"]);
             await vi.advanceTimersByTimeAsync(0);
             client.getQuotes.mockClear();
 
-            poller.setInterval(20000);
+            poller.setInterval(20_000);
             // the in-flight timer was armed with the old 30s interval
-            await vi.advanceTimersByTimeAsync(30000);
+            await vi.advanceTimersByTimeAsync(30_000);
             expect(client.getQuotes).toHaveBeenCalledTimes(1);
 
             client.getQuotes.mockClear();
-            await vi.advanceTimersByTimeAsync(20000);
+            await vi.advanceTimersByTimeAsync(20_000);
             expect(client.getQuotes).toHaveBeenCalledTimes(1);
             poller.stop();
         });
@@ -206,7 +210,7 @@ describe("use-quote-polling.hook", () => {
             await vi.advanceTimersByTimeAsync(0);
             client.getQuotes.mockClear();
 
-            await vi.advanceTimersByTimeAsync(14999);
+            await vi.advanceTimersByTimeAsync(14_999);
             expect(client.getQuotes).not.toHaveBeenCalled();
 
             await vi.advanceTimersByTimeAsync(1);
@@ -219,15 +223,15 @@ describe("use-quote-polling.hook", () => {
             const onUpdate = vi.fn();
             const poller = createQuotePoller(client, { onUpdate });
 
-            poller.setInterval(120000);
+            poller.setInterval(120_000);
             poller.start(["AAPL"]);
             await vi.advanceTimersByTimeAsync(0);
             client.getQuotes.mockClear();
 
-            await vi.advanceTimersByTimeAsync(60000);
+            await vi.advanceTimersByTimeAsync(60_000);
             expect(client.getQuotes).toHaveBeenCalledTimes(1);
 
-            await vi.advanceTimersByTimeAsync(60000);
+            await vi.advanceTimersByTimeAsync(60_000);
             expect(client.getQuotes).toHaveBeenCalledTimes(2);
         });
 
@@ -236,14 +240,14 @@ describe("use-quote-polling.hook", () => {
             const onUpdate = vi.fn();
             const poller = createQuotePoller(client, {
                 onUpdate,
-                interval: 15000,
+                interval: 15_000,
             });
 
             poller.start(["AAPL"]);
             await vi.advanceTimersByTimeAsync(0);
 
             poller.setTickers(["GOOGL", "TSLA"]);
-            await vi.advanceTimersByTimeAsync(15000);
+            await vi.advanceTimersByTimeAsync(15_000);
 
             expect(client.getQuotes).toHaveBeenLastCalledWith(["GOOGL", "TSLA"]);
         });
@@ -253,14 +257,14 @@ describe("use-quote-polling.hook", () => {
             const onUpdate = vi.fn();
             const poller = createQuotePoller(client, {
                 onUpdate,
-                interval: 15000,
+                interval: 15_000,
             });
 
             poller.start(["AAPL"]);
             await vi.advanceTimersByTimeAsync(0);
 
             poller.setTickers(["googl", "tsla"]);
-            await vi.advanceTimersByTimeAsync(15000);
+            await vi.advanceTimersByTimeAsync(15_000);
 
             expect(client.getQuotes).toHaveBeenLastCalledWith(["GOOGL", "TSLA"]);
         });
@@ -270,7 +274,7 @@ describe("use-quote-polling.hook", () => {
             const onUpdate = vi.fn();
             const poller = createQuotePoller(client, {
                 onUpdate,
-                interval: 15000,
+                interval: 15_000,
             });
 
             poller.start(["AAPL"]);
@@ -279,13 +283,13 @@ describe("use-quote-polling.hook", () => {
 
             poller.setTickers([]);
             client.getQuotes.mockClear();
-            await vi.advanceTimersByTimeAsync(15000);
+            await vi.advanceTimersByTimeAsync(15_000);
 
             expect(client.getQuotes).not.toHaveBeenCalled();
             expect(poller.isPolling()).toBe(true);
 
             poller.setTickers(["MSFT"]);
-            await vi.advanceTimersByTimeAsync(15000);
+            await vi.advanceTimersByTimeAsync(15_000);
 
             expect(client.getQuotes).toHaveBeenCalledWith(["MSFT"]);
             poller.stop();
@@ -318,7 +322,7 @@ describe("use-quote-polling.hook", () => {
             const poller = createQuotePoller(client, {
                 onUpdate,
                 onError,
-                interval: 15000,
+                interval: 15_000,
             });
 
             poller.start(["AAPL"]);
@@ -327,7 +331,7 @@ describe("use-quote-polling.hook", () => {
             expect(onError).toHaveBeenCalledTimes(1);
             expect(poller.isPolling()).toBe(true);
 
-            await vi.advanceTimersByTimeAsync(15000);
+            await vi.advanceTimersByTimeAsync(15_000);
             expect(onUpdate).toHaveBeenCalled();
         });
 
@@ -340,13 +344,13 @@ describe("use-quote-polling.hook", () => {
                     throw new Error("render failed");
                 })
                 .mockImplementation(() => {});
-            const poller = createQuotePoller(client, { onUpdate, interval: 15000 });
+            const poller = createQuotePoller(client, { onUpdate, interval: 15_000 });
             const unhandled = vi.fn();
             process.on("unhandledRejection", unhandled);
 
             poller.start(["AAPL"]);
             await vi.advanceTimersByTimeAsync(0);
-            await vi.advanceTimersByTimeAsync(15000);
+            await vi.advanceTimersByTimeAsync(15_000);
             process.off("unhandledRejection", unhandled);
 
             expect(onUpdate).toHaveBeenCalledTimes(2);
@@ -359,7 +363,9 @@ describe("use-quote-polling.hook", () => {
             client.getQuotes.mockReturnValueOnce(
                 new ResultAsync(
                     new Promise<Result<never, QuotesRequestError>>((r) => {
-                        reject = () => r(err(new QuotesRequestError("late")));
+                        reject = () => {
+                            r(err(new QuotesRequestError("late")));
+                        };
                     }),
                 ),
             );
@@ -408,17 +414,17 @@ describe("use-quote-polling.hook", () => {
             const onUpdate = vi.fn();
             const poller = createQuotePoller(client, {
                 onUpdate,
-                interval: 20000,
+                interval: 20_000,
             });
 
             poller.start(["AAPL"]);
             await vi.advanceTimersByTimeAsync(0);
             expect(client.getQuotes).toHaveBeenCalledTimes(1);
 
-            await vi.advanceTimersByTimeAsync(20000);
+            await vi.advanceTimersByTimeAsync(20_000);
             expect(client.getQuotes).toHaveBeenCalledTimes(2);
 
-            await vi.advanceTimersByTimeAsync(20000);
+            await vi.advanceTimersByTimeAsync(20_000);
             expect(client.getQuotes).toHaveBeenCalledTimes(3);
         });
 
@@ -431,7 +437,7 @@ describe("use-quote-polling.hook", () => {
             await vi.advanceTimersByTimeAsync(0);
             client.getQuotes.mockClear();
 
-            await vi.advanceTimersByTimeAsync(29999);
+            await vi.advanceTimersByTimeAsync(29_999);
             expect(client.getQuotes).not.toHaveBeenCalled();
 
             await vi.advanceTimersByTimeAsync(1);

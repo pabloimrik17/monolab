@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "vitest";
-import { nodeVersionsFromDistIndex } from "./engines.mjs";
+import { nodeVersionsFromDistIndex as nodeVersionsFromDistributionIndex } from "./engines.mjs";
 import {
     packageBasename,
     parseGithubRepository,
@@ -58,7 +58,7 @@ describe("github", () => {
     });
 
     test("nodeVersionsFromDistIndex strips v and sorts stable ascending", () => {
-        const versions = nodeVersionsFromDistIndex([
+        const versions = nodeVersionsFromDistributionIndex([
             { version: "v22.11.0" },
             { version: "v22.9.0" },
             { version: "v23.0.0" },

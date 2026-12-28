@@ -31,11 +31,7 @@ export const validateJsonBody = <T extends ZodType>(schema: T) => {
 
         // Hono caches the parsed body, so the validator below does not read it twice.
         const parsed = await ResultAsync.fromPromise(c.req.json(), () => null);
-        if (parsed.isErr()) {
-            return rejectBody(c, "Body must be valid JSON");
-        }
-
-        return validator(c, next);
+        return parsed.isErr() ? rejectBody(c, "Body must be valid JSON") : validator(c, next);
     };
 
     return guarded;

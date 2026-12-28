@@ -73,9 +73,14 @@ export function givenCatalog(...instruments: InstrumentDto[]): void {
 
     investlabApi.use(
         http.post(`${API_URL}/portfolio-items`, async ({ request }) => {
-            const { instrumentId, broker, targetWeight, currentValue, notes } =
-                createPortfolioItemDtoSchema.parse(await request.json());
-            if (!instruments.some((instrument) => instrument.id === instrumentId)) {
+            const {
+                instrumentId,
+                broker,
+                targetWeight,
+                currentValue = 0,
+                notes,
+            } = createPortfolioItemDtoSchema.parse(await request.json());
+            if (instruments.every((instrument) => instrument.id !== instrumentId)) {
                 return failure(404, "INSTRUMENT_NOT_FOUND", "Instrument not found");
             }
             const now = new Date().toISOString();
@@ -84,7 +89,7 @@ export function givenCatalog(...instruments: InstrumentDto[]): void {
                 instrumentId,
                 broker,
                 targetWeight,
-                currentValue: currentValue ?? 0,
+                currentValue: currentValue,
                 ...(notes !== undefined && { notes }),
                 createdAt: now,
                 updatedAt: now,

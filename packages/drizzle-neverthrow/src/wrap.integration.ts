@@ -21,12 +21,12 @@ class PersistenceError extends Error {
 describe("wrap", () => {
     let container: StartedPostgreSqlContainer;
     let pool: Pool;
-    let db: NodePgDatabase;
+    let database: NodePgDatabase;
 
     beforeAll(async () => {
         container = await new PostgreSqlContainer("postgres:17-alpine").start();
         pool = new Pool({ connectionString: container.getConnectionUri() });
-        db = drizzle(pool);
+        database = drizzle(pool);
     });
 
     afterAll(async () => {
@@ -39,7 +39,7 @@ describe("wrap", () => {
         await pool.query("CREATE TABLE items (id serial PRIMARY KEY, name text NOT NULL UNIQUE)");
     });
 
-    const client = () => wrap(db, { toError: (cause) => new PersistenceError(cause) });
+    const client = () => wrap(database, { toError: (cause) => new PersistenceError(cause) });
 
     it("inserts with returning", async () => {
         const result = await client().insert((tx) =>
@@ -50,7 +50,7 @@ describe("wrap", () => {
     });
 
     it("selects rows", async () => {
-        await db.insert(items).values([{ name: "alpha" }, { name: "beta" }]);
+        await database.insert(items).values([{ name: "alpha" }, { name: "beta" }]);
 
         const result = await client().select((tx) => tx.select().from(items).orderBy(items.id));
 
@@ -61,7 +61,7 @@ describe("wrap", () => {
     });
 
     it("selects distinct rows", async () => {
-        await db.insert(items).values([{ name: "alpha" }, { name: "beta" }]);
+        await database.insert(items).values([{ name: "alpha" }, { name: "beta" }]);
 
         const result = await client().select((tx) =>
             tx.selectDistinct({ name: items.name }).from(items).orderBy(items.name),
@@ -71,7 +71,7 @@ describe("wrap", () => {
     });
 
     it("updates with returning", async () => {
-        await db.insert(items).values({ name: "alpha" });
+        await database.insert(items).values({ name: "alpha" });
 
         const result = await client().update((tx) =>
             tx.update(items).set({ name: "omega" }).where(eq(items.name, "alpha")).returning(),
@@ -81,18 +81,18 @@ describe("wrap", () => {
     });
 
     it("deletes with returning", async () => {
-        await db.insert(items).values({ name: "alpha" });
+        await database.insert(items).values({ name: "alpha" });
 
         const result = await client().delete((tx) =>
             tx.delete(items).where(eq(items.name, "alpha")).returning(),
         );
 
         expect(result._unsafeUnwrap()).toEqual([{ id: 1, name: "alpha" }]);
-        expect(await db.select().from(items)).toEqual([]);
+        expect(await database.select().from(items)).toEqual([]);
     });
 
     it("maps a database error through the error factory", async () => {
-        await db.insert(items).values({ name: "alpha" });
+        await database.insert(items).values({ name: "alpha" });
 
         const result = await client().insert((tx) =>
             tx.insert(items).values({ name: "alpha" }).returning(),

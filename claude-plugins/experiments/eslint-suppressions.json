@@ -1,0 +1,395 @@
+{
+  "scripts/assemble-chronology.mjs": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 2
+    },
+    "no-plusplus": {
+      "count": 5
+    },
+    "unicorn/no-array-sort": {
+      "count": 2
+    },
+    "unicorn/no-break-in-nested-loop": {
+      "count": 5
+    },
+    "unicorn/prefer-iterator-to-array": {
+      "count": 1
+    }
+  },
+  "scripts/assemble-chronology.test.mjs": {
+    "unicorn/import-style": {
+      "count": 1
+    }
+  },
+  "scripts/build-knowledge-index.mjs": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 7
+    },
+    "no-plusplus": {
+      "count": 1
+    },
+    "unicorn/import-style": {
+      "count": 1
+    },
+    "unicorn/no-duplicate-loops": {
+      "count": 1
+    },
+    "unicorn/no-exports-in-scripts": {
+      "count": 2
+    },
+    "unicorn/no-unsafe-string-replacement": {
+      "count": 1
+    },
+    "unicorn/prefer-iterator-to-array": {
+      "count": 1
+    },
+    "unicorn/prefer-options-parameter": {
+      "count": 1
+    }
+  },
+  "scripts/build-knowledge-index.test.mjs": {
+    "unicorn/import-style": {
+      "count": 1
+    },
+    "unicorn/text-encoding-identifier-case": {
+      "count": 1
+    }
+  },
+  "scripts/check-dossier.mjs": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 3
+    },
+    "no-plusplus": {
+      "count": 6
+    },
+    "unicorn/no-break-in-nested-loop": {
+      "count": 6
+    },
+    "unicorn/no-exports-in-scripts": {
+      "count": 2
+    },
+    "unicorn/prefer-continue": {
+      "count": 1
+    },
+    "unicorn/prefer-iterator-to-array": {
+      "count": 1
+    },
+    "unicorn/prefer-string-raw": {
+      "count": 4
+    }
+  },
+  "scripts/check-dossier.test.mjs": {
+    "unicorn/import-style": {
+      "count": 1
+    },
+    "unicorn/no-unsafe-string-replacement": {
+      "count": 5
+    }
+  },
+  "scripts/check-knowledge-note.mjs": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 6
+    },
+    "no-plusplus": {
+      "count": 1
+    },
+    "unicorn/import-style": {
+      "count": 1
+    },
+    "unicorn/no-computed-property-existence-check": {
+      "count": 3
+    },
+    "unicorn/no-exports-in-scripts": {
+      "count": 2
+    },
+    "unicorn/prefer-continue": {
+      "count": 1
+    },
+    "unicorn/prefer-single-call": {
+      "count": 2
+    }
+  },
+  "scripts/check-knowledge-note.test.mjs": {
+    "unicorn/import-style": {
+      "count": 1
+    },
+    "unicorn/no-unnecessary-parameters": {
+      "count": 2
+    },
+    "unicorn/no-unsafe-string-replacement": {
+      "count": 2
+    }
+  },
+  "scripts/check-source-untouched.mjs": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 9
+    },
+    "no-plusplus": {
+      "count": 4
+    },
+    "unicorn/import-style": {
+      "count": 1
+    },
+    "unicorn/no-exports-in-scripts": {
+      "count": 2
+    },
+    "unicorn/prefer-switch": {
+      "count": 1
+    }
+  },
+  "scripts/check-source-untouched.test.mjs": {
+    "unicorn/import-style": {
+      "count": 1
+    }
+  },
+  "scripts/copy-run-knowledge.mjs": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 8
+    },
+    "@typescript-eslint/no-use-before-define": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "no-plusplus": {
+      "count": 4
+    },
+    "unicorn/import-style": {
+      "count": 1
+    },
+    "unicorn/no-array-callback-reference": {
+      "count": 1
+    },
+    "unicorn/no-array-reduce": {
+      "count": 1
+    },
+    "unicorn/no-array-sort": {
+      "count": 4
+    },
+    "unicorn/no-break-in-nested-loop": {
+      "count": 5
+    },
+    "unicorn/no-exports-in-scripts": {
+      "count": 3
+    },
+    "unicorn/prefer-iterator-to-array": {
+      "count": 1
+    },
+    "unicorn/prefer-simple-condition-first": {
+      "count": 1
+    },
+    "unicorn/prefer-single-call": {
+      "count": 1
+    },
+    "unicorn/prefer-string-starts-ends-with": {
+      "count": 3
+    }
+  },
+  "scripts/copy-run-knowledge.test.mjs": {
+    "unicorn/import-style": {
+      "count": 1
+    },
+    "unicorn/no-array-sort": {
+      "count": 2
+    }
+  },
+  "scripts/fetch-changelog.mjs": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 22
+    },
+    "no-plusplus": {
+      "count": 2
+    },
+    "unicorn/no-break-in-nested-loop": {
+      "count": 4
+    },
+    "unicorn/no-declarations-before-early-exit": {
+      "count": 1
+    },
+    "unicorn/no-duplicate-if-branches": {
+      "count": 1
+    },
+    "unicorn/no-exports-in-scripts": {
+      "count": 5
+    },
+    "unicorn/no-useless-spread": {
+      "count": 2
+    },
+    "unicorn/prefer-simple-condition-first": {
+      "count": 1
+    },
+    "unicorn/prefer-top-level-await": {
+      "count": 1
+    }
+  },
+  "scripts/fetch-changelog.test.mjs": {
+    "unicorn/import-style": {
+      "count": 1
+    },
+    "unicorn/prefer-await": {
+      "count": 1
+    }
+  },
+  "scripts/lib/cache.mjs": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 9
+    },
+    "no-plusplus": {
+      "count": 1
+    },
+    "unicorn/import-style": {
+      "count": 1
+    },
+    "unicorn/prefer-logical-operator-over-ternary": {
+      "count": 2
+    },
+    "unicorn/prefer-simple-condition-first": {
+      "count": 1
+    }
+  },
+  "scripts/lib/cache.test.mjs": {
+    "unicorn/import-style": {
+      "count": 1
+    },
+    "unicorn/no-array-sort": {
+      "count": 1
+    }
+  },
+  "scripts/lib/changelog-parse.mjs": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 1
+    },
+    "no-plusplus": {
+      "count": 2
+    }
+  },
+  "scripts/lib/changelog-parse.test.mjs": {
+    "unicorn/prefer-iterator-to-array": {
+      "count": 1
+    }
+  },
+  "scripts/lib/existing-cache.test.mjs": {
+    "no-plusplus": {
+      "count": 1
+    },
+    "unicorn/import-style": {
+      "count": 1
+    }
+  },
+  "scripts/lib/github.mjs": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 4
+    },
+    "unicorn/no-top-level-assignment-in-function": {
+      "count": 2
+    },
+    "unicorn/no-unsafe-string-replacement": {
+      "count": 3
+    }
+  },
+  "scripts/lib/knowledge.mjs": {
+    "@typescript-eslint/no-use-before-define": {
+      "count": 10
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "no-plusplus": {
+      "count": 2
+    },
+    "unicorn/import-style": {
+      "count": 1
+    },
+    "unicorn/no-array-callback-reference": {
+      "count": 3
+    },
+    "unicorn/no-unreadable-for-of-expression": {
+      "count": 1
+    },
+    "unicorn/no-unsafe-string-replacement": {
+      "count": 1
+    },
+    "unicorn/prefer-default-parameters": {
+      "count": 2
+    },
+    "unicorn/prefer-export-from": {
+      "count": 1
+    },
+    "unicorn/prefer-includes-over-repeated-comparisons": {
+      "count": 1
+    },
+    "unicorn/prefer-logical-operator-over-ternary": {
+      "count": 1
+    }
+  },
+  "scripts/lib/knowledge.test.mjs": {
+    "unicorn/import-style": {
+      "count": 1
+    }
+  },
+  "scripts/lib/semver.mjs": {
+    "unicorn/no-array-callback-reference": {
+      "count": 3
+    },
+    "unicorn/no-array-reduce": {
+      "count": 1
+    },
+    "unicorn/no-array-sort": {
+      "count": 1
+    },
+    "unicorn/no-declarations-before-early-exit": {
+      "count": 1
+    }
+  },
+  "scripts/match-knowledge.mjs": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 4
+    },
+    "no-plusplus": {
+      "count": 2
+    },
+    "unicorn/no-array-reduce": {
+      "count": 1
+    },
+    "unicorn/no-exports-in-scripts": {
+      "count": 2
+    }
+  },
+  "scripts/match-knowledge.test.mjs": {
+    "unicorn/import-style": {
+      "count": 1
+    }
+  },
+  "scripts/semver-max-wins.mjs": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 3
+    },
+    "no-plusplus": {
+      "count": 1
+    },
+    "unicorn/no-array-sort": {
+      "count": 1
+    },
+    "unicorn/no-unreadable-for-of-expression": {
+      "count": 1
+    }
+  },
+  "scripts/validate-subset.mjs": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 3
+    },
+    "no-plusplus": {
+      "count": 1
+    },
+    "unicorn/no-exports-in-scripts": {
+      "count": 2
+    },
+    "unicorn/prefer-default-parameters": {
+      "count": 1
+    },
+    "unicorn/prefer-logical-operator-over-ternary": {
+      "count": 1
+    }
+  }
+}

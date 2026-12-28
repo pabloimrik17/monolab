@@ -38,7 +38,9 @@ export const PortfolioItemRow: FC<PortfolioItemRowProps> = ({ item, onEdit }) =>
             <td>
                 <button
                     type="button"
-                    onClick={() => onEdit(item)}
+                    onClick={() => {
+                        onEdit(item);
+                    }}
                 >
                     Edit
                 </button>
