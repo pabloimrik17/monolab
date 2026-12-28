@@ -158,7 +158,23 @@
         "test:changed": {
             "dependsOn": ["^build"]
         },
+        "test:last-failed": {
+            "cache": false,
+            "dependsOn": ["^build"]
+        },
+        "test:since-last-run": {
+            "cache": false,
+            "dependsOn": ["^build"]
+        },
         "test:unit:changed": {
+            "dependsOn": ["^build"]
+        },
+        "test:unit:last-failed": {
+            "cache": false,
+            "dependsOn": ["^build"]
+        },
+        "test:unit:since-last-run": {
+            "cache": false,
             "dependsOn": ["^build"]
         },
         "test:types:changed": {
@@ -176,6 +192,14 @@
             "outputs": ["{projectRoot}/html", "{projectRoot}/test-results.junit.xml"]
         },
         "test:integration:changed": {
+            "dependsOn": ["^build"]
+        },
+        "test:integration:last-failed": {
+            "cache": false,
+            "dependsOn": ["^build"]
+        },
+        "test:integration:since-last-run": {
+            "cache": false,
             "dependsOn": ["^build"]
         },
         "test:integration:coverage": {
@@ -287,6 +311,14 @@
             "outputs": ["{projectRoot}/coverage", "{projectRoot}/html"]
         },
         "test:integration-platform:changed": {
+            "dependsOn": ["^build"]
+        },
+        "test:integration-platform:last-failed": {
+            "cache": false,
+            "dependsOn": ["^build"]
+        },
+        "test:integration-platform:since-last-run": {
+            "cache": false,
             "dependsOn": ["^build"]
         },
         "test:mutation": {

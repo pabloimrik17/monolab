@@ -41,6 +41,8 @@
         "lint:oxfmt:fix": "oxfmt .",
         "test": "vitest run",
         "test:changed": "vitest run --changed",
+        "test:last-failed": "vitest run --last-failed --passWithNoTests",
+        "test:since-last-run": "vitest run --since-last-run",
         "test:coverage": "vitest run --coverage",
         "test:mutation": "stryker run",
         "test:mutation:report": "open reports/mutation/index.html",
@@ -50,6 +52,8 @@
         "test:ui": "vitest --ui",
         "test:unit": "vitest run --project unit",
         "test:unit:changed": "vitest run --project unit --changed",
+        "test:unit:last-failed": "vitest run --project unit --last-failed --passWithNoTests",
+        "test:unit:since-last-run": "vitest run --project unit --since-last-run",
         "test:unit:coverage": "vitest run --project unit --coverage",
         "test:unit:watch": "vitest --project unit",
         "test:watch": "vitest"

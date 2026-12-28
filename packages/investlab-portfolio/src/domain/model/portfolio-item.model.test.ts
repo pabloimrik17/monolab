@@ -105,6 +105,7 @@ describe("PortfolioItem", () => {
             });
             expect(result.isErr()).toBe(true);
         });
+
         it("accepts boundary values for broker length and currentValue", () => {
             const result = PortfolioItem.create({
                 instrumentId: validInstrumentId,
@@ -230,6 +231,7 @@ describe("PortfolioItem", () => {
                 expect(updateResult.isErr()).toBe(true);
             }
         });
+
         it.each([
             ["broker longer than 100 chars", { broker: "b".repeat(101) }],
             ["currentValue above 9_999_999_999.99", { currentValue: 10_000_000_000 }],
