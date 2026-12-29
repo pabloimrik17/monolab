@@ -1,7 +1,7 @@
 # claude-code-plugins Specification
 
 ## Purpose
-TBD - created by archiving change add-claude-code-marketplace. Update Purpose after archive.
+Defines how the monorepo hosts Claude Code plugins under `claude-plugins/`: their structure, their registration in the root marketplace, their workspace integration, and the Expo Developer plugin.
 ## Requirements
 ### Requirement: Plugins Directory Structure
 
@@ -39,8 +39,6 @@ The marketplace manifest SHALL include:
 - `metadata`: Object with `description`, `version`, and `pluginRoot`
 - `plugins`: Array of plugin entries with `name`, `source`, `version`, and `description`
 
-Plugin entry `version` fields SHALL be kept in sync with each plugin's `.claude-plugin/plugin.json` version. The `plugin.json` is the source of truth; marketplace.json versions are informational for discovery.
-
 #### Scenario: Marketplace manifest exists
 
 - **GIVEN** the monolab repository
@@ -60,6 +58,10 @@ Plugin entry `version` fields SHALL be kept in sync with each plugin's `.claude-
 - **WHEN** they run `/plugin install expo-developer@monolab`
 - **THEN** the expo-developer plugin SHALL be installed
 - **AND** its skills SHALL be available
+
+### Requirement: Marketplace and plugin versions in sync
+
+Plugin entry `version` fields SHALL be kept in sync with each plugin's `.claude-plugin/plugin.json` version. The `plugin.json` is the source of truth; marketplace.json versions are informational for discovery.
 
 #### Scenario: Version consistency
 
@@ -139,7 +141,6 @@ The skill SHALL:
 - Verify the project is an Expo project (presence of `expo` in dependencies/devDependencies or `app.json`/`app.config.js`)
 - Detect the package manager used in the project (npm, yarn, pnpm, bun)
 - Propose running `expo install --check` to validate versions
-- Offer `expo install --fix` as an alternative to auto-fix issues
 
 #### Scenario: Skill triggers on package.json modification
 
@@ -182,13 +183,6 @@ The skill SHALL:
 - **WHEN** `package.json` is modified
 - **THEN** the skill SHALL NOT activate
 
-#### Scenario: User chooses to fix
-
-- **GIVEN** the skill has detected dependency modifications
-- **WHEN** user confirms they want to fix versions
-- **THEN** the skill SHALL run the appropriate `expo install --fix` command
-- **AND** it SHALL report the results to the user
-
 #### Scenario: User chooses to only check
 
 - **GIVEN** the skill has detected dependency modifications
@@ -196,6 +190,17 @@ The skill SHALL:
 - **THEN** the skill SHALL run `expo install --check`
 - **AND** it SHALL report any version mismatches found
 - **AND** it SHALL NOT modify any files
+
+### Requirement: Expo Dependencies Skill offers an automatic fix
+
+The `expo-dependency-check` skill SHALL offer `expo install --fix` as an alternative to auto-fix issues.
+
+#### Scenario: User chooses to fix
+
+- **GIVEN** the skill has detected dependency modifications
+- **WHEN** user confirms they want to fix versions
+- **THEN** the skill SHALL run the appropriate `expo install --fix` command
+- **AND** it SHALL report the results to the user
 
 ---
 

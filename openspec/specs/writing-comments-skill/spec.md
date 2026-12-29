@@ -39,13 +39,6 @@ The comment policy SHALL live at `claude-plugins/experiments/skills/writing-comm
 
 The policy SHALL apply only to free-form prose comments written as narration, in whichever comment form the source language uses (for example `//`, `#`, `--` line comments and `/* */`, `<!-- -->` block comments).
 
-The following SHALL be out of scope by construction and SHALL NOT be deleted or edited:
-
-- API doc blocks (JSDoc/TSDoc `/** */`, Python docstrings and equivalents), including those on non-exported symbols
-- Tool pragmas and suppressions (for example `eslint-disable`, `@ts-expect-error`, `biome-ignore`, `# noqa`, `# type: ignore`)
-- Licence headers
-- Tool directives (for example shebangs, `@vitest-environment`, bundler or codegen markers)
-
 #### Scenario: Prose comment is in scope
 
 - **WHEN** the policy is applied to a `//` comment narrating what the next line does
@@ -55,6 +48,15 @@ The following SHALL be out of scope by construction and SHALL NOT be deleted or 
 
 - **WHEN** the policy is applied to a Python `#` comment restating the line below it
 - **THEN** the comment SHALL be treated as in scope
+
+### Requirement: Comment kinds out of scope
+
+The following SHALL be out of scope by construction and SHALL NOT be deleted or edited:
+
+- API doc blocks (JSDoc/TSDoc `/** */`, Python docstrings and equivalents), including those on non-exported symbols
+- Tool pragmas and suppressions (for example `eslint-disable`, `@ts-expect-error`, `biome-ignore`, `# noqa`, `# type: ignore`)
+- Licence headers
+- Tool directives (for example shebangs, `@vitest-environment`, bundler or codegen markers)
 
 #### Scenario: TSDoc on an internal symbol is out of scope
 
@@ -72,16 +74,21 @@ The following SHALL be out of scope by construction and SHALL NOT be deleted or 
 
 Within the in-scope set, a comment SHALL be written only when it carries information that is not deducible from the code it accompanies. The burden SHALL rest on justifying the comment's existence, not on justifying its removal.
 
-Justified categories SHALL include: a workaround with a link to its issue or upstream report; an invariant or precondition not expressible in the code; a non-obvious reason for a choice that looks wrong at first reading; why a test case exists — the bug it guards, the regression it pins, or the reported issue it reproduces.
-
 Comments that restate the code, narrate the change being made, announce sections (for example `// Step 1:`), or record the author's reasoning SHALL NOT be written.
-
-A comment the user explicitly asked for SHALL be written, and SHALL be retained by the purge, overriding this requirement.
 
 #### Scenario: Restating the code
 
 - **WHEN** an agent is about to write `// increment the counter` above `count++`
 - **THEN** the comment SHALL NOT be written
+
+#### Scenario: Reasoning narration
+
+- **WHEN** an agent is about to write a comment explaining why it chose an approach during this implementation
+- **THEN** the comment SHALL NOT be written
+
+### Requirement: Justified comment categories
+
+Justified categories SHALL include: a workaround with a link to its issue or upstream report; an invariant or precondition not expressible in the code; a non-obvious reason for a choice that looks wrong at first reading; why a test case exists — the bug it guards, the regression it pins, or the reported issue it reproduces.
 
 #### Scenario: Workaround with a reference
 
@@ -93,10 +100,9 @@ A comment the user explicitly asked for SHALL be written, and SHALL be retained 
 - **WHEN** a comment on a test case records the bug it guards against and names the reported issue it reproduces
 - **THEN** the comment SHALL be written
 
-#### Scenario: Reasoning narration
+### Requirement: A comment the user asked for is kept
 
-- **WHEN** an agent is about to write a comment explaining why it chose an approach during this implementation
-- **THEN** the comment SHALL NOT be written
+A comment the user explicitly asked for SHALL be written, and SHALL be retained by the purge, overriding "Deny-by-default within scope".
 
 #### Scenario: Explicitly requested comment
 

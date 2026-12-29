@@ -70,13 +70,25 @@ The plugin manifest SHALL declare a `userConfig` block with two keys: `default_a
 
 The `expo-dependency-check` skill SHALL consume `${user_config.default_action}` to decide whether to prompt the user or run a fixed action, and SHALL consume `${user_config.package_manager_override}` to override lockfile-based detection when set.
 
+When `package_manager_override` is non-empty, the skill SHALL use the override value as the `<prefix>` source instead of detecting from lockfiles.
+
+#### Scenario: package_manager_override forces prefix
+
+- **WHEN** `${user_config.package_manager_override} = "pnpm"` and the project contains a `bun.lockb`
+- **THEN** the skill SHALL use `pnpx` (or the documented pnpm-equivalent prefix) instead of `bunx`
+
+#### Scenario: empty package_manager_override falls back to detection
+
+- **WHEN** `${user_config.package_manager_override} = ""` and the project contains a `pnpm-lock.yaml`
+- **THEN** the skill SHALL detect pnpm from the lockfile and use `pnpx`
+
+### Requirement: Values of `default_action`
+
 When `default_action` is `ask`, the skill SHALL behave as before, prompting the user to choose between `Check`, `Auto-fix`, or `Skip`.
 
 When `default_action` is `check`, the skill SHALL run `<prefix> expo install --check` directly without prompting.
 
 When `default_action` is `fix`, the skill SHALL run `<prefix> expo install --fix` directly without prompting.
-
-When `package_manager_override` is non-empty, the skill SHALL use the override value as the `<prefix>` source instead of detecting from lockfiles.
 
 #### Scenario: default_action ask preserves prompt
 
@@ -94,13 +106,3 @@ When `package_manager_override` is non-empty, the skill SHALL use the override v
 - **WHEN** the skill activates with `${user_config.default_action} = "fix"`
 - **THEN** the skill SHALL execute `<prefix> expo install --fix` directly
 - **AND** the skill SHALL NOT prompt the user
-
-#### Scenario: package_manager_override forces prefix
-
-- **WHEN** `${user_config.package_manager_override} = "pnpm"` and the project contains a `bun.lockb`
-- **THEN** the skill SHALL use `pnpx` (or the documented pnpm-equivalent prefix) instead of `bunx`
-
-#### Scenario: empty package_manager_override falls back to detection
-
-- **WHEN** `${user_config.package_manager_override} = ""` and the project contains a `pnpm-lock.yaml`
-- **THEN** the skill SHALL detect pnpm from the lockfile and use `pnpx`
