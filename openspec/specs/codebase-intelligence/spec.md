@@ -16,12 +16,30 @@ The repo SHALL declare `fallow` as an exact-pinned root devDependency. Only free
 
 ### Requirement: Root config SHALL encode triage results
 
-`.fallowrc.json` (JSONC, with `$schema`) SHALL exist at the workspace root declaring at minimum: `**/*.test-d.ts` entries, agent-tooling `ignorePatterns` (`.opencode/**`, `.agents/**`, `.claude/**`, `.codex/**`, `.junie/**`, `claude-plugins/**`), tool-loaded `ignoreDependencies` that fallow does not detect on its own (stryker plugins, `tslib`), deliberate dependency keeps as global `ignoreDependencies` entries with scope intent documented in JSONC comments (`pg` — used only in `*-data`; `@kobalte/core` — qup-web keep; fallow has no per-workspace ignore scoping), `publicPackages` (`@m0n0lab/qup-domain`, `@m0n0lab/solid-clean`, `@m0n0lab/react-clean`), and `rules: { "require-suppression-reason": "warn" }`. qup-web SolidStart entries SHALL come from fallow's `solid-start` plugin (fallow ≥ 3.42.0), not from hand-listed `entry` globs, and `src/server/**` SHALL stay out of the entries so dead `"use server"` endpoints remain detectable. The config SHALL NOT keep entries that fallow reports as redundant or unmatched.
+`.fallowrc.json` (JSONC, with `$schema`) SHALL exist at the workspace root declaring at minimum: `**/*.test-d.ts` entries, agent-tooling `ignorePatterns` (`.opencode/**`, `.agents/**`, `.claude/**`, `.codex/**`, `.junie/**`, `claude-plugins/**`), `publicPackages` (`@m0n0lab/qup-domain`, `@m0n0lab/solid-clean`, `@m0n0lab/react-clean`), and `rules: { "require-suppression-reason": "warn" }`. The config SHALL NOT keep entries that fallow reports as redundant or unmatched.
 
 #### Scenario: Config resolves
 
 - **WHEN** `pnpm exec fallow config` runs at repo root
 - **THEN** it reports `.fallowrc.json` as the loaded config with the keys above resolved
+
+### Requirement: Root config SHALL list the dependencies fallow misses
+
+The root `.fallowrc.json` SHALL also declare tool-loaded `ignoreDependencies` that fallow does not detect on its own (stryker plugins, `tslib`) and deliberate dependency keeps as global `ignoreDependencies` entries with scope intent documented in JSONC comments (`pg` — used only in `*-data`; `@kobalte/core` — qup-web keep; fallow has no per-workspace ignore scoping).
+
+#### Scenario: Kept dependency documented
+
+- **WHEN** a dependency that only one workspace uses is kept on purpose
+- **THEN** it is a global `ignoreDependencies` entry and a JSONC comment documents its scope
+
+### Requirement: Root config SHALL leave qup-web entries to the solid-start plugin
+
+qup-web SolidStart entries SHALL come from fallow's `solid-start` plugin (fallow ≥ 3.42.0), not from hand-listed `entry` globs, and `src/server/**` SHALL stay out of the entries so dead `"use server"` endpoints remain detectable.
+
+#### Scenario: Dead server endpoint
+
+- **WHEN** a `"use server"` endpoint under `src/server/**` of qup-web has no consumer
+- **THEN** no entry hides it, so fallow can detect it
 
 ### Requirement: Dead-code SHALL be zero and gated
 

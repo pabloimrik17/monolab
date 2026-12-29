@@ -1,7 +1,7 @@
 # coverage-reporting Specification
 
 ## Purpose
-TBD - created by archiving change add-codecov. Update Purpose after archive.
+Defines how CI uploads the coverage reports of the tested packages to Codecov, in lcov format and without blocking CI when an upload fails.
 
 ## Requirements
 

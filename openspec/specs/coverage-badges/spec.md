@@ -1,7 +1,7 @@
 # coverage-badges Specification
 
 ## Purpose
-TBD - created by archiving change add-codecov. Update Purpose after archive.
+Defines the Codecov coverage badges of the repository: the badge URL, its accessible alt text, and the per-package badges selected with a flag.
 ## Requirements
 ### Requirement: Coverage badge MUST use Codecov's official badge URL
 
