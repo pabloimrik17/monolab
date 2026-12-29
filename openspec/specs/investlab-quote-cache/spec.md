@@ -8,7 +8,7 @@ Redis-backed cache for Finnhub quote API responses. Configurable TTL, transparen
 
 ### Requirement: Quote repository combines cache and Finnhub datasources
 
-The system SHALL implement the `QuoteRepository` port of `@m0n0lab/investlab-quotes` in that module's `data/server/` folder as a quote repository that combines a Redis cache datasource and a Finnhub datasource: it reads the cache first, falls back to Finnhub, and writes fetched quotes back to the cache. Consumers do not need to know whether a response is cached. Only the quotes server container module SHALL bind this repository, using the Redis client provided by the platform, and only `apps/investlab-api` SHALL load that module.
+The system SHALL implement the `QuoteRepository` port of `@m0n0lab/investlab-quotes` in that module's `data/server/` folder as a quote repository that combines a Redis cache datasource and a Finnhub datasource: it reads the cache first, falls back to Finnhub, and writes fetched quotes back to the cache. Consumers do not need to know whether a response is cached.
 
 #### Scenario: Cache miss fetches from Finnhub
 
@@ -42,6 +42,10 @@ The system SHALL implement the `QuoteRepository` port of `@m0n0lab/investlab-quo
 - **WHEN** `getQuote("AAPL")` is called and the cache entry has expired
 - **THEN** the Finnhub API is called
 - **AND** the cache is refreshed with the new response
+
+### Requirement: Only the quotes server module binds the quote repository
+
+Only the quotes server container module SHALL bind the quote repository, using the Redis client provided by the platform, and only `apps/investlab-api` SHALL load that module.
 
 #### Scenario: Web process holds no quote infrastructure
 
