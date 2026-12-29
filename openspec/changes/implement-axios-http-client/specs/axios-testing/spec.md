@@ -6,6 +6,9 @@ The axios adapter MUST have comprehensive unit tests with mocked axios.
 
 #### Scenario: Core HTTP methods unit tests
 
+- **WHEN** the unit tests of the core HTTP methods run with axios mocked
+- **THEN** they check that a GET request returns the mocked data and status, and that a POST request passes its body to axios
+
 ```typescript
 import { describe, it, expect, vi } from 'vitest'
 import axios from 'axios'
@@ -37,6 +40,9 @@ describe('AxiosAdapter', () => {
 ```
 
 #### Scenario: Interceptor unit tests
+
+- **WHEN** the interceptor unit tests run with axios mocked
+- **THEN** they check that request and response interceptors are called, and that `onRejected` is called when a request fails and the error it throws rejects the request
 
 ```typescript
 describe('Interceptors', () => {
@@ -77,6 +83,9 @@ describe('Interceptors', () => {
 
 #### Scenario: Retry logic unit tests
 
+- **WHEN** the retry unit tests run with axios mocked
+- **THEN** they check that a request that fails twice succeeds on the 3rd call, that a request that always fails rejects after `maxAttempts` calls, and that the exponential delays are 100, 200, 400 and 800 for a base delay of 100 and 4 attempts
+
 ```typescript
 describe('Retry Policy', () => {
   it('should retry on failure', async () => {
@@ -116,6 +125,9 @@ describe('Retry Policy', () => {
 
 #### Scenario: Deduplication unit tests
 
+- **WHEN** the deduplication unit tests run with axios mocked
+- **THEN** they check that concurrent identical requests call axios once and get the same result, and that requests with a different method or params get different keys
+
 ```typescript
 describe('Request Deduplication', () => {
   it('should deduplicate concurrent identical requests', async () => {
@@ -145,6 +157,9 @@ describe('Request Deduplication', () => {
 ```
 
 #### Scenario: Cache logic unit tests
+
+- **WHEN** the cache unit tests run with axios mocked
+- **THEN** they check that a repeated GET is served from the cache, that a mutation invalidates the cache, and that an entry older than its TTL is requested again
 
 ```typescript
 describe('Cache Manager', () => {
@@ -188,6 +203,9 @@ describe('Cache Manager', () => {
 
 #### Scenario: Error transformation unit tests
 
+- **WHEN** the error transformation unit tests run
+- **THEN** they check that a network `AxiosError` becomes `NetworkError` with the original as its cause, a timeout becomes `TimeoutError`, and a 404 becomes `ResponseError` with its status code and response data
+
 ```typescript
 describe('Error Transformation', () => {
   it('should transform AxiosError to NetworkError', () => {
@@ -224,6 +242,9 @@ The axios adapter MUST have integration tests using real axios with mocked HTTP 
 
 #### Scenario: Full request/response lifecycle integration test
 
+- **WHEN** a client requests a URL that the mocked HTTP server answers with JSON
+- **THEN** the test checks that the response holds that data and status 200
+
 ```typescript
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { setupServer } from 'msw/node'
@@ -253,6 +274,9 @@ describe('Axios Integration', () => {
 ```
 
 #### Scenario: Interceptor chain integration test
+
+- **WHEN** a client with two request interceptors and one response interceptor makes a request to the mocked HTTP server
+- **THEN** the test checks that the three run in order
 
 ```typescript
 describe('Interceptor Chain', () => {
@@ -299,6 +323,9 @@ describe('Interceptor Chain', () => {
 
 #### Scenario: Retry with backoff integration test
 
+- **WHEN** the mocked HTTP server answers 500 twice and then succeeds, and the client retries with the `exponential` strategy and `baseDelay: 100`
+- **THEN** the test checks that 3 attempts are made, that the last one returns the data, and that the delays are at least 100ms and 200ms
+
 ```typescript
 describe('Retry Integration', () => {
   it('should retry with exponential backoff', async () => {
@@ -343,6 +370,9 @@ describe('Retry Integration', () => {
 
 #### Scenario: Cache invalidation integration test
 
+- **WHEN** a client with a cache makes the same GET request twice, a POST to the same URL and the GET again
+- **THEN** the test checks that the server got the GET request 2 times
+
 ```typescript
 describe('Cache Invalidation', () => {
   it('should invalidate cache on POST', async () => {
@@ -374,6 +404,9 @@ describe('Cache Invalidation', () => {
 ```
 
 #### Scenario: Deduplication race condition integration test
+
+- **WHEN** a client with `deduplicate: true` makes three identical requests at the same time to a server that takes 100ms to answer
+- **THEN** the test checks that the server got one request and that the three calls got the same data
 
 ```typescript
 describe('Deduplication Race Conditions', () => {
@@ -411,6 +444,9 @@ describe('Deduplication Race Conditions', () => {
 The axios adapter MUST test all error scenarios comprehensively.
 
 #### Scenario: Network timeout error test
+
+- **WHEN** the mocked HTTP server is slower than the client's timeout, fails at network level, answers 403 or answers 500
+- **THEN** the tests check that the request rejects with `TimeoutError`, `NetworkError`, `ResponseError` with `statusCode` 403, and `ResponseError` respectively
 
 ```typescript
 describe('Error Handling', () => {
@@ -479,6 +515,9 @@ The package MUST provide test utilities for consumers to mock HTTP clients in th
 
 #### Scenario: Mock HTTP client factory for testing
 
+- **WHEN** a consumer calls `createMockHttpClient` with overrides in a test
+- **THEN** it gets an `HttpClient` whose methods are mocks with default responses, except the ones overridden
+
 ```typescript
 export function createMockHttpClient(overrides = {}): HttpClient {
   return {
@@ -512,6 +551,9 @@ describe('UserService', () => {
 
 #### Scenario: Response builder utility
 
+- **WHEN** `buildHttpResponse` is called with data and overrides
+- **THEN** it returns an `HttpResponse` with that data, status 200 and the other default fields, except the ones overridden
+
 ```typescript
 export function buildHttpResponse<T>(data: T, overrides = {}): HttpResponse<T> {
   return {
@@ -531,6 +573,9 @@ expect(response.status).toBe(201)
 
 #### Scenario: Error builder utility
 
+- **WHEN** `buildNetworkError` is called with a message
+- **THEN** it returns a `NetworkError` with that message, whose `cause` is an `AxiosError` with the code `ERR_NETWORK`
+
 ```typescript
 export function buildNetworkError(message: string): NetworkError {
   const error = new NetworkError(message)
@@ -547,6 +592,9 @@ mockClient.get.mockRejectedValue(buildNetworkError('Connection failed'))
 The axios implementation MUST meet coverage thresholds.
 
 #### Scenario: Coverage thresholds in Vitest config
+
+- **WHEN** the axios tests run with coverage
+- **THEN** Vitest requires 90% of lines, 95% of functions, 85% of branches and 90% of statements over `src/axios/**/*.ts`, test and `types.ts` files excluded
 
 ```typescript
 // vitest.config.ts
@@ -574,6 +622,9 @@ The axios tests MUST run in CI with proper reporting.
 
 #### Scenario: CI test execution
 
+- **WHEN** the CI workflow runs
+- **THEN** it runs the unit tests of `@m0n0lab/http-client` and uploads their coverage report to Codecov with the flag `http-client`
+
 ```yaml
 # .github/workflows/ci.yml
 - name: Run axios tests
@@ -594,6 +645,9 @@ The vitest configuration MUST include axios-specific testing patterns and MSW se
 
 #### Scenario: MSW server setup for integration tests
 
+- **WHEN** the Vitest setup file runs
+- **THEN** it starts one MSW server before all tests, resets its handlers after each test and closes it after all tests
+
 ```typescript
 // vitest.setup.ts
 import { beforeAll, afterEach, afterAll } from 'vitest'
@@ -607,6 +661,9 @@ afterAll(() => server.close())
 ```
 
 #### Scenario: Axios mock setup for unit tests
+
+- **WHEN** the Vitest setup file runs
+- **THEN** it mocks `axios`, so that `axios.create` returns a client whose methods and interceptors are mocks
 
 ```typescript
 // vitest.setup.ts

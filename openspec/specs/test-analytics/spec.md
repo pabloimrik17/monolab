@@ -1,7 +1,7 @@
 # test-analytics Specification
 
 ## Purpose
-TBD - created by archiving change add-codecov. Update Purpose after archive.
+Defines how CI uploads JUnit test results to Codecov Test Analytics, per package, to track failures, flaky tests and performance.
 
 ## Requirements
 

@@ -61,12 +61,6 @@ The plugin manifest SHALL include:
 - `version`: starting at `"0.1.0"` (first release-please bump lands at `1.0.0` via the `feat(commander)!:` change footer)
 - `description`: a short single-sentence summary identifying the plugin as the CRUD interface for the user-scoped Commander project registry at `<HOME>/.claude/commander/projects.json`
 - `keywords`: a non-empty array including at least `"commander"`, `"registry"`, and `"crud"`
-- `author`: matching the repo's plugin convention (`Pablo F.G.` / `pabloimrik17@users.noreply.github.com`)
-- `license`: `"MIT"`
-- `repository`: pointing at the monolab repo
-- `homepage`: pointing at `claude-plugins/commander` on `main`
-
-The plugin manifest SHALL NOT declare a `userConfig` block in this iteration. Future iterations MAY add one if commander grows configurable behavior.
 
 #### Scenario: Manifest has required fields
 
@@ -85,6 +79,29 @@ The plugin manifest SHALL NOT declare a `userConfig` block in this iteration. Fu
 - **WHEN** examining `plugin.json#keywords`
 - **THEN** the list SHALL include `"commander"`, `"registry"`, and `"crud"` (case-sensitive, lowercase)
 
+### Requirement: Plugin Manifest Author, License and Links
+
+The plugin manifest SHALL also include:
+
+- `author`: matching the repo's plugin convention (`Pablo F.G.` / `pabloimrik17@users.noreply.github.com`)
+- `license`: `"MIT"`
+- `repository`: pointing at the monolab repo
+- `homepage`: pointing at `claude-plugins/commander` on `main`
+
+#### Scenario: Author, license and links present
+
+- **WHEN** the plugin manifest is read
+- **THEN** `author`, `license`, `repository` and `homepage` hold the values this requirement lists
+
+### Requirement: Plugin Manifest Has No userConfig
+
+The plugin manifest SHALL NOT declare a `userConfig` block in this iteration. Future iterations MAY add one if commander grows configurable behavior.
+
+#### Scenario: No userConfig block
+
+- **WHEN** the plugin manifest of this iteration is read
+- **THEN** it declares no `userConfig` block
+
 ---
 
 ### Requirement: Marketplace Registration
@@ -97,8 +114,6 @@ The marketplace entry SHALL include:
 - `source`: `"./claude-plugins/commander"`
 - `version`: matching `claude-plugins/commander/.claude-plugin/plugin.json#version`
 - `description`: matching the plugin's `description`
-
-The entry SHALL be placed in `plugins[]` so the jsonpath selector `?(@.name=='commander')` resolves unambiguously to it (the selector is order-independent; placement within the array is not normative — alphabetical-by-name is recommended for human navigability).
 
 #### Scenario: Plugin in marketplace
 
@@ -114,6 +129,15 @@ The entry SHALL be placed in `plugins[]` so the jsonpath selector `?(@.name=='co
 
 - **WHEN** the user runs `/plugin install commander@monolab`
 - **THEN** the commander plugin SHALL install successfully
+
+### Requirement: Marketplace Entry Is Selected by Name
+
+The commander marketplace entry SHALL be placed in `plugins[]` so the jsonpath selector `?(@.name=='commander')` resolves unambiguously to it (the selector is order-independent; placement within the array is not normative — alphabetical-by-name is recommended for human navigability).
+
+#### Scenario: Entry selected by name
+
+- **WHEN** the jsonpath selector `?(@.name=='commander')` runs over `plugins[]`
+- **THEN** it resolves unambiguously to the commander entry, whatever its position
 
 ---
 
@@ -148,9 +172,6 @@ The plugin's `README.md` SHALL document at minimum:
 - The plugin's purpose (CRUD interface over the user-scoped Commander registry at `<HOME>/.claude/commander/projects.json`).
 - Each of the four CRUD commands (`/commander:add`, `/commander:list`, `/commander:update`, `/commander:delete`) with a short blurb and at least one example invocation per command.
 - The `commander-normalize` skill with a short description.
-- A "Releases" section noting that releases are driven by git tags formatted `commander--v{version}` and a pointer to the central `RELEASE.md` at the repo root.
-
-The README SHALL NOT duplicate documentation that already lives in dedicated spec files; brief blurbs with links to the relevant specs are sufficient.
 
 #### Scenario: README enumerates commands
 
@@ -162,7 +183,20 @@ The README SHALL NOT duplicate documentation that already lives in dedicated spe
 - **WHEN** reading `claude-plugins/commander/README.md`
 - **THEN** the file SHALL reference the `commander-normalize` skill
 
+### Requirement: README Releases Section
+
+The plugin's `README.md` SHALL also document at minimum a "Releases" section noting that releases are driven by git tags formatted `commander--v{version}` and a pointer to the central `RELEASE.md` at the repo root.
+
 #### Scenario: README describes release flow
 
 - **WHEN** reading `claude-plugins/commander/README.md`
 - **THEN** the file SHALL describe how a release is triggered for the commander plugin (tag prefix `commander--v`) or SHALL link to `RELEASE.md` at the repo root
+
+### Requirement: README Links Instead of Duplicating
+
+The README SHALL NOT duplicate documentation that already lives in dedicated spec files; brief blurbs with links to the relevant specs are sufficient.
+
+#### Scenario: Behavior already specified
+
+- **WHEN** the README describes something that a dedicated spec file documents
+- **THEN** it gives a brief blurb with a link to that spec

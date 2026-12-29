@@ -44,6 +44,12 @@ The middleware SHALL be applied to these routes:
 - `PATCH /menu/:id` (update menu item)
 - `DELETE /menu/:id` (delete menu item)
 
+#### Scenario: Admin route requires PIN
+- **WHEN** a request PATCHes `/orders/123/status` without a PIN header
+- **THEN** the response is 401
+
+### Requirement: Routes open without a PIN
+
 The following routes SHALL remain open (no auth):
 - `GET /sessions/:code` (join session)
 - `GET /menu` (view menu)
@@ -54,10 +60,6 @@ The following routes SHALL remain open (no auth):
 #### Scenario: Guest can create order without PIN
 - **WHEN** a guest POSTs to `/orders` without a PIN header
 - **THEN** the request is processed normally
-
-#### Scenario: Admin route requires PIN
-- **WHEN** a request PATCHes `/orders/123/status` without a PIN header
-- **THEN** the response is 401
 
 ### Requirement: PIN transmission via SolidStart server functions
 

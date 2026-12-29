@@ -1,7 +1,3 @@
-# http-client-testing
-
-Specification for testing strategy and infrastructure for the HTTP client implementation.
-
 ## ADDED Requirements
 
 ### Requirement: Unit Tests for HTTP Methods

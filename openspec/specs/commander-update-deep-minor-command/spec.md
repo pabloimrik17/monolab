@@ -39,9 +39,7 @@ The command SHALL invoke the `commander-update-orchestrator` skill exactly **onc
 - `target: "minor"`
 - `mode: "deep"`
 - `overrideRegistryPath`: omitted (the skill defaults to the shared `pkg-upgrade-overrides.yaml`)
-- `projectsFilter`: omitted (project selection is orchestrator-owned: `AskUserQuestion` multi-select when ≤3 projects are selectable, free-form selection when ≥4 — the only project-selection surface in v1)
-
-The command SHALL NOT override `level`/`target` to anything other than `minor`, SHALL NOT override `mode` to anything other than `"deep"`, SHALL NOT override `overrideRegistryPath`, SHALL NOT pass a `projectsFilter`, and SHALL NOT invoke any other skill or package-manager command directly. Every action goes through the orchestrator.
+- `projectsFilter`: omitted (project selection is orchestrator-owned)
 
 #### Scenario: Orchestrator output is surfaced verbatim
 
@@ -55,11 +53,29 @@ The command SHALL NOT override `level`/`target` to anything other than `minor`, 
 - **THEN** the dossier on disk includes the script-assembled `## Changelogs` chronology section (per the `parallel-research-workflow` spec)
 - **AND** the surfaced digest references it by path rather than reproducing its bodies
 
+### Requirement: The command leaves the inputs and the work to the orchestrator
+
+The `commander-update-deep-minor` command SHALL NOT override `level`/`target` to anything other than `minor`, SHALL NOT override `mode` to anything other than `"deep"`, SHALL NOT override `overrideRegistryPath`, SHALL NOT pass a `projectsFilter`, and SHALL NOT invoke any other skill or package-manager command directly. Every action goes through the orchestrator.
+
+#### Scenario: Nothing called directly
+
+- **WHEN** `/experiments:commander-update-deep-minor` runs
+- **THEN** it calls any other skill or package-manager command only through the orchestrator, never directly
+
+### Requirement: Project selection is orchestrator-owned
+
+Project selection SHALL be orchestrator-owned: `AskUserQuestion` multi-select when ≤3 projects are selectable, free-form selection when ≥4 — the only project-selection surface in v1.
+
+#### Scenario: Four or more projects
+
+- **WHEN** 4 or more projects are selectable
+- **THEN** the orchestrator asks with a free-form selection
+
 ---
 
 ### Requirement: Hard rules inherited from the orchestrator and the deep flow
 
-The command SHALL inherit and preserve every hard rule from `commander-update-orchestrator` (deep mode) and the single-project deep flow. The command SHALL NOT create commits, push, or open PRs (branch/worktree isolation via `update-isolation` is permitted); SHALL NOT modify any file when the user selects `cancel` at the gate; on changeset-gate rejection it SHALL NOT apply any improvement edits, but already-applied bumps (from the Step 10a bumps loop) are preserved, not reverted; SHALL NOT mutate `<HOME>/.claude/commander/projects.json` (byte-identical, verifiable via `shasum`); SHALL NOT mutate a `catalog:` consumer `package.json` (only `pnpm-workspace.yaml`); SHALL NOT auto-execute an override without explicit `run-override`; and SHALL NOT run `ncu --upgrade` as a fallback after an override fails.
+The command SHALL inherit and preserve every hard rule from `commander-update-orchestrator` (deep mode) and the single-project deep flow. The command SHALL NOT create commits, push, or open PRs (branch/worktree isolation via `update-isolation` is permitted); SHALL NOT modify any file when the user selects `cancel` at the gate; on changeset-gate rejection it SHALL NOT apply any improvement edits, but already-applied bumps (from the Step 10a bumps loop) are preserved, not reverted.
 
 #### Scenario: Cancel at the gate leaves the workspace untouched
 
@@ -70,6 +86,15 @@ The command SHALL inherit and preserve every hard rule from `commander-update-or
 
 - **WHEN** the user rejects a project's changeset after some bumps already landed
 - **THEN** the already-applied bumps are preserved (no rollback), no improvement edits are applied for that project, and `Improvements rejected at the changeset gate. No improvement edits applied; bumps are preserved.` is surfaced verbatim
+
+### Requirement: Registry, catalog and override limits
+
+The `commander-update-deep-minor` command SHALL NOT mutate `<HOME>/.claude/commander/projects.json` (byte-identical, verifiable via `shasum`); SHALL NOT mutate a `catalog:` consumer `package.json` (only `pnpm-workspace.yaml`); SHALL NOT auto-execute an override without explicit `run-override`; and SHALL NOT run `ncu --upgrade` as a fallback after an override fails.
+
+#### Scenario: Registry unchanged by the run
+
+- **WHEN** the command ends, whatever its outcome
+- **THEN** the `shasum` of `<HOME>/.claude/commander/projects.json` is the same as before the run
 
 ---
 
