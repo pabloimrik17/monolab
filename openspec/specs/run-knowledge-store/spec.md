@@ -10,9 +10,7 @@ Defines the knowledge store: an append-only, Obsidian-compatible vault on the us
 
 The knowledge store SHALL live at `~/.claude/experiments/knowledge/` by default, a sibling of `~/.claude/experiments/plans/` in the same user-scoped zone as the commander registry.
 
-The experiments plugin manifest SHALL declare `userConfig.knowledge_root` (type string, default `""`). A non-empty value SHALL override the default root. A leading `~` SHALL be expanded to the user's home directory. A relative value SHALL be rejected: resolution SHALL abort with the exact message `Error: knowledge_root must be absolute or ~-prefixed.`, SHALL exit non-zero, and SHALL create no directory and write no file.
-
-Root resolution SHALL exist in exactly one place, `claude-plugins/experiments/scripts/lib/knowledge.mjs`. Skills and commands SHALL obtain the root by invoking a script that calls it; they SHALL NOT restate or re-implement the expansion or validation rule.
+The experiments plugin manifest SHALL declare `userConfig.knowledge_root` (type string, default `""`). A non-empty value SHALL override the default root. A leading `~` SHALL be expanded to the user's home directory.
 
 #### Scenario: Default root when the override is unset
 
@@ -25,11 +23,24 @@ Root resolution SHALL exist in exactly one place, `claude-plugins/experiments/sc
 - **WHEN** `knowledge_root` is `~/vaults/updates`
 - **THEN** the resolved root SHALL be the user's home directory joined with `vaults/updates`
 
+### Requirement: A relative `knowledge_root` is rejected
+
+A relative `knowledge_root` value SHALL be rejected: resolution SHALL abort with the exact message `Error: knowledge_root must be absolute or ~-prefixed.`, SHALL exit non-zero, and SHALL create no directory and write no file.
+
 #### Scenario: Relative override aborts with the exact message
 
 - **WHEN** `knowledge_root` is `rel/path`
 - **THEN** resolution SHALL abort with `Error: knowledge_root must be absolute or ~-prefixed.`
 - **AND** no directory under the current working directory or under the default root SHALL be created
+
+### Requirement: Root resolution exists in one place
+
+Root resolution SHALL exist in exactly one place, `claude-plugins/experiments/scripts/lib/knowledge.mjs`. Skills and commands SHALL obtain the root by invoking a script that calls it; they SHALL NOT restate or re-implement the expansion or validation rule.
+
+#### Scenario: Command needs the root
+
+- **WHEN** a command needs the knowledge root
+- **THEN** it invokes a script that calls `claude-plugins/experiments/scripts/lib/knowledge.mjs`
 
 ---
 
@@ -49,11 +60,17 @@ The store SHALL have exactly this layout under the resolved root:
   Runs.base, Packages.base   # Obsidian Bases views filtered on `type`
 ```
 
-The first persist into a non-existent root SHALL bootstrap this skeleton; a persist into an existing root SHALL add to it without rewriting unrelated files.
-
-`runId` SHALL be the run directory's `_meta.json.planDirName` verbatim, for example `commander-deep-minor-minor-1784387463`. `pkgSlug` SHALL follow the changelog cache's slug rule — `@scope/name` becomes `@scope__name` — so a hub and that package's cached changelogs share one key.
-
 The raw copy under `runs/<runId>/` SHALL contain only the allowlisted artefacts named above. Changelog bodies SHALL be linked to the existing `~/.claude/changelogs/` cache and SHALL NOT be copied into the store. `changelogs/`, `logs/`, `chronology.md`, and the plan-mode plan SHALL NOT be copied.
+
+#### Scenario: Excluded artefacts never reach the raw copy
+
+- **WHEN** a run directory containing `changelogs/`, `logs/`, and `chronology.md` is persisted
+- **THEN** `runs/<runId>/` SHALL contain `dossier.md`, `_meta.json`, `outcome.json`, the per-group `research.md` and `_meta.json`, and the per-project `changeset.md`
+- **AND** SHALL contain no `changelogs/` directory, no `logs/` directory, and no `chronology.md`
+
+### Requirement: The first persist bootstraps the store
+
+The first persist into a non-existent root SHALL bootstrap the skeleton of the vault layout; a persist into an existing root SHALL add to it without rewriting unrelated files.
 
 #### Scenario: First persist bootstraps the skeleton
 
@@ -61,11 +78,9 @@ The raw copy under `runs/<runId>/` SHALL contain only the allowlisted artefacts 
 - **THEN** the root SHALL be created with `runs/`, `packages/`, `.obsidian/app.json` containing `{}`, `Runs.base`, and `Packages.base`
 - **AND** `index.json` SHALL exist after the persist completes
 
-#### Scenario: Excluded artefacts never reach the raw copy
+### Requirement: Run and package identifiers
 
-- **WHEN** a run directory containing `changelogs/`, `logs/`, and `chronology.md` is persisted
-- **THEN** `runs/<runId>/` SHALL contain `dossier.md`, `_meta.json`, `outcome.json`, the per-group `research.md` and `_meta.json`, and the per-project `changeset.md`
-- **AND** SHALL contain no `changelogs/` directory, no `logs/` directory, and no `chronology.md`
+`runId` SHALL be the run directory's `_meta.json.planDirName` verbatim, for example `commander-deep-minor-minor-1784387463`. `pkgSlug` SHALL follow the changelog cache's slug rule — `@scope/name` becomes `@scope__name` — so a hub and that package's cached changelogs share one key.
 
 #### Scenario: Scoped package names are slugged like the changelog cache
 
@@ -96,19 +111,7 @@ The single carve-out SHALL be the value of `runId`, which is copied verbatim fro
 
 ### Requirement: Run note contract
 
-`runs/<runId>.md` SHALL be system-owned and SHALL be regenerated on every re-persist of the same `runId`.
-
-Its frontmatter SHALL carry exactly these keys: `type` (always `run`), `runId`, `level` (`patch` | `minor` | `major` | `engines`), `mode` (`single-project` | `cross-project`), `createdAt` (from `_meta.json`), `persistedAt`, `projects` (list of project slugs; a single-project run carries one entry), `packages` (list of `"<name>@<from>..<to>"` strings), `outcome` (`applied` | `partial` | `legacy`), `gateOption` (`apply-all` | `apply-bumps-only` | `pick-subset` | `unknown`), `status` (`ok` | `draft`), `source` (`run-dir` | `seeded-legacy`), and `tags` (list, always including `run`, plus `synthetic` when the run is flagged). A run note distilled from pre-split research SHALL additionally carry `distilled: true` — the one conditional key, written by `copy-run-knowledge.mjs` and never by a model; it does NOT appear in the hub's `<!-- run:… -->` marker, whose shape stays fixed.
-
-Every frontmatter value SHALL be a scalar or a list of strings. Nested mappings and lists of objects SHALL NOT appear in frontmatter; structured data belongs in `index.json` and in the note body.
-
-The body SHALL open with the heading `# Run <runId>` followed by an `> [!info]` callout naming level, mode, projects and `createdAt` and linking the raw `dossier` and `outcome`, then these sections in this order:
-
-- `## Summary` — one `<!-- slot:summary -->` … `<!-- /slot -->` pair, filled by a subagent, at most 8 lines, no code blocks.
-- `## Packages` — a script-built table with one row per persisted package carrying its range, a wikilink to the hub section, and its outcome.
-- `## Applied` — script-built from `outcome.json` and the copied changesets: per project, the bump count, the changeset status, and the applicable / inapplicable counts.
-
-Nothing outside a `<!-- slot -->` pair SHALL be written or edited by a model.
+`runs/<runId>.md` SHALL be system-owned and SHALL be regenerated on every re-persist of the same `runId`. Its frontmatter SHALL carry exactly these keys: `type`, `runId`, `level`, `mode`, `createdAt`, `persistedAt`, `projects`, `packages`, `outcome`, `gateOption`, `status`, `source` and `tags`. Every frontmatter value SHALL be a scalar or a list of strings. Nested mappings and lists of objects SHALL NOT appear in frontmatter; structured data belongs in `index.json` and in the note body.
 
 #### Scenario: Frontmatter stays flat
 
@@ -116,17 +119,66 @@ Nothing outside a `<!-- slot -->` pair SHALL be written or edited by a model.
 - **THEN** `projects` and `packages` SHALL be lists of strings
 - **AND** no frontmatter value SHALL be a mapping or a list of mappings
 
+#### Scenario: Re-persisting the same run regenerates the note
+
+- **WHEN** the same `runId` is persisted a second time
+- **THEN** `runs/<runId>.md` SHALL be regenerated in place with a new `persistedAt`
+- **AND** no second note file for that run SHALL be created
+
+### Requirement: Run note keys from `type` to `packages`
+
+The run note's frontmatter SHALL carry `type` (always `run`), `runId`, `level` (`patch` | `minor` | `major` | `engines`), `mode` (`single-project` | `cross-project`), `createdAt` (from `_meta.json`), `persistedAt`, `projects` (list of project slugs; a single-project run carries one entry), `packages` (list of `"<name>@<from>..<to>"` strings).
+
+#### Scenario: Single-project run
+
+- **WHEN** a single-project run is persisted
+- **THEN** `projects` carries one entry and `mode` is `single-project`
+
+### Requirement: Run note keys from `outcome` to `tags`
+
+The run note's frontmatter SHALL carry `outcome` (`applied` | `partial` | `legacy`), `gateOption` (`apply-all` | `apply-bumps-only` | `pick-subset` | `unknown`), `status` (`ok` | `draft`), `source` (`run-dir` | `seeded-legacy`), and `tags` (list, always including `run`, plus `synthetic` when the run is flagged).
+
+#### Scenario: Run flagged synthetic
+
+- **WHEN** the run is flagged synthetic
+- **THEN** `tags` includes `run` and `synthetic`
+
+### Requirement: The `distilled` key of a run note
+
+A run note distilled from pre-split research SHALL additionally carry `distilled: true` — the one conditional key, written by `copy-run-knowledge.mjs` and never by a model; it does NOT appear in the hub's `<!-- run:… -->` marker, whose shape stays fixed.
+
+#### Scenario: Ordinary run note
+
+- **WHEN** a run note is not distilled from pre-split research
+- **THEN** it carries no `distilled` key
+
+### Requirement: Body of the run note
+
+The body of the run note SHALL open with the heading `# Run <runId>` followed by an `> [!info]` callout naming level, mode, projects and `createdAt` and linking the raw `dossier` and `outcome`, then these sections in this order:
+
+- `## Summary` — one `<!-- slot:summary -->` … `<!-- /slot -->` pair, filled by a subagent, at most 8 lines, no code blocks.
+- `## Packages`
+- `## Applied`
+
+Nothing outside a `<!-- slot -->` pair SHALL be written or edited by a model.
+
 #### Scenario: Summary respects its cap and its slot
 
 - **WHEN** the `## Summary` slot is filled
 - **THEN** the content between `<!-- slot:summary -->` and `<!-- /slot -->` SHALL be at most 8 lines and SHALL contain no fenced code block
 - **AND** the `## Packages` and `## Applied` sections SHALL be byte-identical to what the script wrote
 
-#### Scenario: Re-persisting the same run regenerates the note
+### Requirement: Script-built sections of the run note
 
-- **WHEN** the same `runId` is persisted a second time
-- **THEN** `runs/<runId>.md` SHALL be regenerated in place with a new `persistedAt`
-- **AND** no second note file for that run SHALL be created
+The script-built sections of the run note SHALL be:
+
+- `## Packages` — a script-built table with one row per persisted package carrying its range, a wikilink to the hub section, and its outcome.
+- `## Applied` — script-built from `outcome.json` and the copied changesets: per project, the bump count, the changeset status, and the applicable / inapplicable counts.
+
+#### Scenario: Two projects in the applied section
+
+- **WHEN** a cross-project run over two projects is persisted
+- **THEN** `## Applied` carries, for each project, the bump count, the changeset status, and the applicable / inapplicable counts
 
 ---
 
@@ -136,25 +188,83 @@ Nothing outside a `<!-- slot -->` pair SHALL be written or edited by a model.
 
 Its frontmatter SHALL carry exactly these keys: `type` (always `package`), `name` (the package name), `ranges` (list of `"<from>..<to>"` strings, deduplicated, appended as ranges are persisted), `runs` (list of wikilink strings of the form `"[[runs/<runId>]]"`), `latest` (the maximum `to` across `ranges`), and `tags` (list, always including `package`). Values SHALL be scalars or lists of strings only.
 
-The body SHALL open with `# <name>`. Each persisted range SHALL be one `## <from> → <to>` section whose first line is the marker
+#### Scenario: Latest of two ranges
+
+- **WHEN** a hub holds the ranges `23.0.2..23.1.0` and `23.1.0..23.2.0`
+- **THEN** `latest` is `23.2.0`
+
+### Requirement: Body of a package hub
+
+The body of a package hub SHALL open with `# <name>`. Each persisted range SHALL be one `## <from> → <to>` section whose first line is the marker
 
 ```text
 <!-- run:<runId> level:<level> mode:<mode> synthetic:<true|false> supersededBy:<runId or empty> -->
 ```
 
 followed by an `> [!info] Source:` callout linking the run note, and then, in this order:
+- `### Universal`
+- `### Applied`
+- `### Summary`
+
+#### Scenario: Section of a persisted range
+
+- **WHEN** a range is persisted
+- **THEN** its section opens with the marker, followed by the callout and the three sections in this order
+
+### Requirement: Script-written sections of a hub range
+
+The script-written sections of a persisted range SHALL be:
 
 - `### Universal` — one `<!-- slot:universal -->` … `<!-- /slot -->` pair, script-copied from the run's `(universal)` research sections.
 - `### Applied` — script-built from the copied `changesets/**/changeset.md`: per project, the applicable and inapplicable titles, or `no changeset` when absent.
-- `### Summary` — one `<!-- slot:summary -->` … `<!-- /slot -->` pair, filled by a subagent, at most 5 lines: what the range brings, who should care, what earlier projects did.
+
+#### Scenario: Project without a changeset
+
+- **WHEN** a project has no copied `changeset.md`
+- **THEN** `### Applied` says `no changeset` for it
+
+### Requirement: Summary section of a hub range
+
+The last section of a persisted range SHALL be `### Summary` — one `<!-- slot:summary -->` … `<!-- /slot -->` pair, filled by a subagent, at most 5 lines: what the range brings, who should care, what earlier projects did.
+
+#### Scenario: Summary cap
+
+- **WHEN** the `### Summary` slot is filled
+- **THEN** it holds at most 5 lines
+
+### Requirement: Legacy research in a package hub
 
 For a legacy run whose research carries no universal / this-project split, the `### Universal` slot SHALL be emitted empty with a `<!-- distill -->` marker for the subagent to fill by distillation, and the run note SHALL gain `distilled: true`.
 
-A package whose group produced no `research.md` at all — a changelog phase that failed non-retryably, for instance — SHALL instead have its `### Universal` slot emitted empty with a `<!-- no-research -->` marker. That case SHALL NOT count as a distillation: it SHALL NOT increment the digest's distilled count and SHALL NOT put `distilled: true` on the run note, because nothing was researched and therefore nothing was distilled. The marker SHALL count as an unfilled slot, and the subagent SHALL replace it with what the run directory records about the absence — never with invented findings.
+#### Scenario: Legacy research is marked for distillation
 
-Section identity SHALL be the `<!-- run:<runId> … -->` marker. Re-persisting a run SHALL replace that run's section in place; it SHALL NOT append a duplicate. Persisting a range not yet present for the package SHALL append a new `##` section and extend `ranges` and `runs`. Everything outside a `<!-- slot -->` pair SHALL be script-owned and SHALL NOT be edited by a model.
+- **WHEN** a run whose `research.md` predates the universal / this-project split is persisted
+- **THEN** the hub's `### Universal` slot SHALL be emitted empty carrying `<!-- distill -->`
+- **AND** the run note SHALL carry `distilled: true`
 
-That last rule SHALL be enforced mechanically, not by convention: every run note and every hub SHALL end with a script-owned marker `<!-- knowledge:preimage <sha256> -->` holding the hash of the file with every slot blanked, and the validator SHALL recompute it to detect any edit to script-owned bytes. Every script that rewrites script-owned content SHALL re-stamp the marker — the index builder when it writes `supersededBy`, and the validator when it writes `status: draft` — so that a legitimate script write is never reported as a model edit. A note whose marker is absent SHALL fail validation.
+### Requirement: Packages without research in a package hub
+
+A package whose group produced no `research.md` at all — a changelog phase that failed non-retryably, for instance — SHALL instead have its `### Universal` slot emitted empty with a `<!-- no-research -->` marker. That case SHALL NOT count as a distillation: it SHALL NOT increment the digest's distilled count and SHALL NOT put `distilled: true` on the run note, because nothing was researched and therefore nothing was distilled.
+
+#### Scenario: A package with no research is not a distillation
+
+- **WHEN** a run is persisted in which one group produced no `research.md`
+- **THEN** that package's hub `### Universal` slot SHALL carry `<!-- no-research -->` and not `<!-- distill -->`
+- **AND** the run note SHALL NOT carry `distilled: true` on account of that package
+- **AND** the slot SHALL count as unfilled until the subagent replaces the marker
+
+### Requirement: The no-research marker is an unfilled slot
+
+The `<!-- no-research -->` marker SHALL count as an unfilled slot, and the subagent SHALL replace it with what the run directory records about the absence — never with invented findings.
+
+#### Scenario: Slot of an unresearched package
+
+- **WHEN** the subagent reaches a slot with the `<!-- no-research -->` marker
+- **THEN** it writes what the run directory records about the absence
+
+### Requirement: Identity of a hub section
+
+Section identity SHALL be the `<!-- run:<runId> … -->` marker. Re-persisting a run SHALL replace that run's section in place; it SHALL NOT append a duplicate. Persisting a range not yet present for the package SHALL append a new `##` section and extend `ranges` and `runs`.
 
 #### Scenario: Re-persisting replaces the section rather than duplicating it
 
@@ -168,18 +278,25 @@ That last rule SHALL be enforced mechanically, not by convention: every run note
 - **THEN** a second `##` section SHALL be appended with its own marker
 - **AND** `ranges` SHALL list both ranges and `latest` SHALL become `23.2.0`
 
-#### Scenario: Legacy research is marked for distillation
+### Requirement: Script-owned text is protected by a hash
 
-- **WHEN** a run whose `research.md` predates the universal / this-project split is persisted
-- **THEN** the hub's `### Universal` slot SHALL be emitted empty carrying `<!-- distill -->`
-- **AND** the run note SHALL carry `distilled: true`
+Everything outside a `<!-- slot -->` pair SHALL be script-owned and SHALL NOT be edited by a model.
 
-#### Scenario: A package with no research is not a distillation
+That last rule SHALL be enforced mechanically, not by convention: every run note and every hub SHALL end with a script-owned marker `<!-- knowledge:preimage <sha256> -->` holding the hash of the file with every slot blanked, and the validator SHALL recompute it to detect any edit to script-owned bytes. A note whose preimage marker is absent SHALL fail validation.
 
-- **WHEN** a run is persisted in which one group produced no `research.md`
-- **THEN** that package's hub `### Universal` slot SHALL carry `<!-- no-research -->` and not `<!-- distill -->`
-- **AND** the run note SHALL NOT carry `distilled: true` on account of that package
-- **AND** the slot SHALL count as unfilled until the subagent replaces the marker
+#### Scenario: Model edits a script-owned byte
+
+- **WHEN** a model edits text outside a `<!-- slot -->` pair
+- **THEN** the validator recomputes the hash and detects the edit
+
+### Requirement: Scripts re-stamp the preimage marker
+
+Every script that rewrites script-owned content SHALL re-stamp the `<!-- knowledge:preimage <sha256> -->` marker — the index builder when it writes `supersededBy`, and the validator when it writes `status: draft` — so that a legitimate script write is never reported as a model edit.
+
+#### Scenario: Supersession written by the builder
+
+- **WHEN** the index builder writes `supersededBy` into a hub
+- **THEN** it re-stamps the marker and the validator reports no model edit
 
 ---
 
@@ -212,11 +329,25 @@ The persist skill SHALL write `outcome.json` into the run directory — from the
 }
 ```
 
-When the bump mechanism ran, `bumps` SHALL hold its result fragment verbatim; it SHALL NOT be reshaped or summarised. When a Step 6 apply round reached only the changeset gate, `bumps` SHALL be the canonical clean no-bump fragment: `{ appliedGeneric: [], appliedOverrides: [], installRan: false, logPath: null, failure: null }` for dependency levels, or `{ resolvedTargets: {}, applied: [], skipped: [], droppedHashes: [] }` for `engines`.
+When the bump mechanism ran, `bumps` SHALL hold its result fragment verbatim; it SHALL NOT be reshaped or summarised.
 
-The run-level `outcome` SHALL derive from `projects[]`: `applied` when at least one project exists and every project's `bumps.failure` is absent or `null`, `partial` when at least one is clean and another is not, and `failed` otherwise. An empty `projects[]` has no persistable run-level outcome: it SHALL write no `outcome.json`, run note, hub section, raw copy, or other store file, and SHALL report `Knowledge: not persisted (nothing applied)`. Only non-empty `applied` and `partial` runs SHALL be persisted; a `failed` run and a cancelled run SHALL write nothing to the store. A run whose applicable count is zero SHALL still be persisted, because "nothing to apply at this range" is itself reusable.
+#### Scenario: Bump result kept verbatim
 
-A run seeded from a pre-existing run directory SHALL carry `mechanism: "reconstructed"`, `gateOption: "unknown"`, changeset counts parsed from the changeset file, and `bumps` inferred from the run's apply log presence; its note SHALL carry `outcome: legacy` and `source: seeded-legacy`. A run seeded with the synthetic flag SHALL carry the `synthetic` tag on its note and `synthetic:true` in every hub marker it writes.
+- **WHEN** the bump mechanism ran and returned its result fragment
+- **THEN** `bumps` holds that fragment, neither reshaped nor summarised
+
+### Requirement: Canonical no-bump fragment
+
+When a Step 6 apply round reached only the changeset gate, `bumps` SHALL be the canonical clean no-bump fragment: `{ appliedGeneric: [], appliedOverrides: [], installRan: false, logPath: null, failure: null }` for dependency levels, or `{ resolvedTargets: {}, applied: [], skipped: [], droppedHashes: [] }` for `engines`.
+
+#### Scenario: Round with a changeset only
+
+- **WHEN** a dependency-level apply round reached only the changeset gate
+- **THEN** `bumps` is the clean no-bump fragment with `installRan: false` and `failure: null`
+
+### Requirement: Run-level outcome
+
+The run-level `outcome` SHALL derive from `projects[]`: `applied` when at least one project exists and every project's `bumps.failure` is absent or `null`, `partial` when at least one is clean and another is not, and `failed` otherwise. Only non-empty `applied` and `partial` runs SHALL be persisted; a `failed` run and a cancelled run SHALL write nothing to the store. A run whose applicable count is zero SHALL still be persisted, because "nothing to apply at this range" is itself reusable.
 
 #### Scenario: Mixed failures yield a partial run
 
@@ -230,6 +361,16 @@ A run seeded from a pre-existing run directory SHALL carry `mechanism: "reconstr
 - **THEN** the run-level `outcome` SHALL be `failed`
 - **AND** no file under the resolved root SHALL be created or modified
 
+#### Scenario: A zero-applicable run is still persisted
+
+- **WHEN** an applied run's changeset reports `applicable: 0`
+- **THEN** a run note and the corresponding hub sections SHALL be written
+- **AND** the run note `outcome` SHALL be `applied`
+
+### Requirement: An empty project list has no outcome
+
+An empty `projects[]` has no persistable run-level outcome: it SHALL write no `outcome.json`, run note, hub section, raw copy, or other store file, and SHALL report `Knowledge: not persisted (nothing applied)`.
+
 #### Scenario: An empty project list is not vacuously applied
 
 - **WHEN** a run's `projects[]` is empty
@@ -237,11 +378,14 @@ A run seeded from a pre-existing run directory SHALL carry `mechanism: "reconstr
 - **AND** no `outcome.json`, run note, hub section, raw copy, or store file SHALL be written
 - **AND** the persistence step SHALL report `Knowledge: not persisted (nothing applied)`
 
-#### Scenario: A zero-applicable run is still persisted
+### Requirement: Outcome of a seeded run
 
-- **WHEN** an applied run's changeset reports `applicable: 0`
-- **THEN** a run note and the corresponding hub sections SHALL be written
-- **AND** the run note `outcome` SHALL be `applied`
+A run seeded from a pre-existing run directory SHALL carry `mechanism: "reconstructed"`, `gateOption: "unknown"`, changeset counts parsed from the changeset file, and `bumps` inferred from the run's apply log presence; its note SHALL carry `outcome: legacy` and `source: seeded-legacy`. A run seeded with the synthetic flag SHALL carry the `synthetic` tag on its note and `synthetic:true` in every hub marker it writes.
+
+#### Scenario: Seeded legacy run
+
+- **WHEN** a run is seeded from a pre-existing run directory
+- **THEN** its note carries `outcome: legacy` and `source: seeded-legacy`
 
 ---
 
@@ -249,21 +393,15 @@ A run seeded from a pre-existing run directory SHALL carry `mechanism: "reconstr
 
 `index.json` SHALL be rebuilt from disk — note frontmatter, hub markers, and the copied `groups/*/_meta.json` — after every persist and before every match. It SHALL NOT be hand-edited, SHALL NOT be the authority for any fact, and deleting it SHALL be non-destructive: a rebuild SHALL restore it from the notes and hubs alone.
 
-It SHALL carry a `runs` array, one entry per persisted run, with at least `runId`, `notePath`, `level`, `mode`, `createdAt`, `outcome`, `status`, `projects`, and `tags`; and a `packages` array, one entry per hub, with at least `name`, `hubPath`, `latest`, and a `ranges` array whose entries carry at least `from`, `to`, `anchor`, `runId`, `notePath`, `level`, `mode`, `createdAt`, `status`, `groupId`, `bucketKey`, `synthetic`, and `supersededBy`.
-
-The index builder SHALL compute `supersededBy` — a later section for the same package whose range covers an older one — and SHALL write it back into the older section's marker in the hub. `supersededBy` SHALL be informational: it SHALL NOT remove, hide, or rewrite the superseded section.
-
 #### Scenario: The index survives deletion
 
 - **WHEN** `index.json` is deleted and the index is rebuilt
 - **THEN** the rebuilt file SHALL list every persisted run and every hub range present on disk
 - **AND** no note or hub SHALL be modified other than `supersededBy` marker updates
 
-#### Scenario: Supersession is recorded in the older marker
+### Requirement: Contents of `index.json`
 
-- **WHEN** a range covering an already-persisted older range for the same package is indexed
-- **THEN** the older section's marker SHALL carry `supersededBy:<runId>` of the covering run
-- **AND** the older section's `### Universal`, `### Applied`, and `### Summary` content SHALL remain unchanged
+`index.json` SHALL carry a `runs` array, one entry per persisted run, with at least `runId`, `notePath`, `level`, `mode`, `createdAt`, `outcome`, `status`, `projects`, and `tags`; and a `packages` array, one entry per hub, with at least `name`, `hubPath`, `latest`, and a `ranges` array whose entries carry at least `from`, `to`, `anchor`, `runId`, `notePath`, `level`, `mode`, `createdAt`, `status`, `groupId`, `bucketKey`, `synthetic`, and `supersededBy`.
 
 #### Scenario: A draft note is not a recall candidate
 
@@ -271,15 +409,21 @@ The index builder SHALL compute `supersededBy` — a later section for the same 
 - **THEN** the index SHALL record it as `draft`
 - **AND** it SHALL NOT be offered as a candidate to any match against the store
 
+### Requirement: Supersession of a hub range
+
+The index builder SHALL compute `supersededBy` — a later section for the same package whose range covers an older one — and SHALL write it back into the older section's marker in the hub. `supersededBy` SHALL be informational: it SHALL NOT remove, hide, or rewrite the superseded section.
+
+#### Scenario: Supersession is recorded in the older marker
+
+- **WHEN** a range covering an already-persisted older range for the same package is indexed
+- **THEN** the older section's marker SHALL carry `supersededBy:<runId>` of the covering run
+- **AND** the older section's `### Universal`, `### Applied`, and `### Summary` content SHALL remain unchanged
+
 ---
 
 ### Requirement: Append-only lifecycle
 
 The store SHALL be append-only. Nothing in it SHALL be deleted automatically, and no time-based expiry SHALL apply: a note's or a range's usefulness is decided by version coverage, never by age. The 10-day stale cleanup of `~/.claude/experiments/plans/` SHALL NOT reach the knowledge root.
-
-Only runs that reached an `applied` or `partial` outcome, or an explicit persist of an existing run directory, SHALL write to the store. Re-persisting an already-present run SHALL be idempotent: the run note is regenerated and the hub sections keyed by its marker are replaced, with no duplicates and no growth in file count.
-
-A note with `status: draft` and any note carrying the `synthetic` tag SHALL be excluded from recall; both SHALL remain on disk and SHALL remain visible to a human reading the vault.
 
 Pruning SHALL be manual only. No skill, command, or script in this change SHALL remove a run note, a hub, a hub section, or a raw copy.
 
@@ -289,16 +433,29 @@ Pruning SHALL be manual only. No skill, command, or script in this change SHALL 
 - **THEN** it SHALL remain in the store unchanged
 - **AND** it SHALL remain a recall candidate if its `status` is `ok` and it carries no `synthetic` tag
 
+#### Scenario: No automatic deletion path exists
+
+- **WHEN** any persist, index rebuild, or match runs against a populated store
+- **THEN** no existing run note, hub, hub section, or raw copy SHALL be deleted
+
+### Requirement: Which runs write to the store
+
+Only runs that reached an `applied` or `partial` outcome, or an explicit persist of an existing run directory, SHALL write to the store. Re-persisting an already-present run SHALL be idempotent: the run note is regenerated and the hub sections keyed by its marker are replaced, with no duplicates and no growth in file count.
+
+#### Scenario: Run persisted twice
+
+- **WHEN** an already-present run is persisted again
+- **THEN** its note is regenerated, its hub sections are replaced, and the file count does not grow
+
+### Requirement: Draft and synthetic notes are excluded from recall
+
+A note with `status: draft` and any note carrying the `synthetic` tag SHALL be excluded from recall; both SHALL remain on disk and SHALL remain visible to a human reading the vault.
+
 #### Scenario: Synthetic notes stay visible but unusable for recall
 
 - **WHEN** a run persisted with the synthetic flag is indexed
 - **THEN** its note and hub sections SHALL exist on disk with the `synthetic` tag and `synthetic:true` markers
 - **AND** it SHALL NOT be returned as a hit by a match against the store
-
-#### Scenario: No automatic deletion path exists
-
-- **WHEN** any persist, index rebuild, or match runs against a populated store
-- **THEN** no existing run note, hub, hub section, or raw copy SHALL be deleted
 
 ---
 
@@ -306,20 +463,24 @@ Pruning SHALL be manual only. No skill, command, or script in this change SHALL 
 
 The store SHALL open as an Obsidian vault as it stands: `.obsidian/app.json` containing `{}` marks the folder, and `Runs.base` and `Packages.base` provide views filtered on the `type` property. Notes SHALL use Obsidian-native constructs — YAML frontmatter as properties, `[[wikilinks]]` between run notes and hubs, `tags`, and `> [!info]` callouts.
 
-Nothing at runtime SHALL require the Obsidian application, its CLI, or any MCP server. Every write, validation, index rebuild, and match SHALL be performed by the plugin's own zero-dependency scripts, and the store SHALL be equally queryable with `rg` over the Markdown plus its frontmatter.
-
-The vault files SHALL be plain UTF-8 Markdown and JSON, so that removing the `.obsidian/` directory and the `*.base` views SHALL leave every note, hub, and index readable and usable.
-
 #### Scenario: The vault opens without preparation
 
 - **WHEN** the resolved root is opened as an Obsidian vault
 - **THEN** run notes and hubs SHALL show their frontmatter as properties, their tags, their callouts, and working links between a run note and each hub it touches
+
+### Requirement: No runtime dependency on Obsidian
+
+Nothing at runtime SHALL require the Obsidian application, its CLI, or any MCP server. Every write, validation, index rebuild, and match SHALL be performed by the plugin's own zero-dependency scripts, and the store SHALL be equally queryable with `rg` over the Markdown plus its frontmatter.
 
 #### Scenario: No Obsidian dependency at runtime
 
 - **WHEN** a run is persisted, the index is rebuilt, and a match is run on a machine where Obsidian is not installed
 - **THEN** every step SHALL complete successfully
 - **AND** no invocation of the Obsidian application, its CLI, or an MCP server SHALL occur
+
+### Requirement: Vault files are plain text
+
+The vault files SHALL be plain UTF-8 Markdown and JSON, so that removing the `.obsidian/` directory and the `*.base` views SHALL leave every note, hub, and index readable and usable.
 
 #### Scenario: Plain-text queryability
 
