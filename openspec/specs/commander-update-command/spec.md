@@ -151,7 +151,7 @@ For each editable field, the command SHALL resolve its proposed value with the f
 
 #### Scenario: Field asked to the user
 
-- **WHEN** no flag supplies a field and no Haiku re-scan was requested
+- **WHEN** the user picks a field for edit that neither a flag nor a Haiku re-scan supplies
 - **THEN** the command asks for it via `AskUserQuestion`, with the current value pre-filled in the question copy
 
 ### Requirement: Haiku Re-Scan Is Opt-In
@@ -173,7 +173,7 @@ Priority **B) Haiku re-scan** SHALL be opt-in only, triggered by `--refresh` or 
 
 ### Requirement: An Explicit Flag Skips the Other Priorities
 
-When Priority A supplies a field, Priorities B and C SHALL NOT be invoked for that field.
+When an explicit flag value (Priority A) supplies an editable field, Priorities B (Haiku re-scan) and C (`AskUserQuestion` per field) SHALL NOT be invoked for that field.
 
 #### Scenario: Explicit --description flag bypasses prompts
 

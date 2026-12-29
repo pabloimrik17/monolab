@@ -36,7 +36,7 @@ To guarantee uniqueness for same-second collisions, if the candidate directory a
 
 #### Scenario: Same second twice
 
-- **WHEN** a directory with the candidate name already exists
+- **WHEN** a directory with the candidate name already exists and the name with `-2` is free
 - **THEN** the new one gets the suffix `-2` and `_meta.json` records that name in `planDirName`
 
 ### Requirement: The plan directory holds no plan.md
@@ -232,7 +232,7 @@ Backward compatibility: when the stale-cleanup pass (phase 0) reads an existing 
 
 ### Requirement: The plan phase advances monotonically
 
-The `phase` field of the global `_meta.json` SHALL advance monotonically through the listed values; the skill SHALL NOT skip phases or move backwards.
+The `phase` field of the global `_meta.json` SHALL advance monotonically through the values listed in "Global plan metadata", from `scanning` to `done`; the skill SHALL NOT skip phases or move backwards.
 
 #### Scenario: Next phase after research
 
@@ -241,7 +241,7 @@ The `phase` field of the global `_meta.json` SHALL advance monotonically through
 
 ### Requirement: Resume state of the plan
 
-Resume ownership: when the fan-out is orchestrated as a resumable background workflow (per the experiments-plugin "Research fan-out gates at the workflow boundary" requirement), the workflow journal SHALL be the single resume source of truth and `_meta.json.phase` SHALL NOT be used as resume state (it remains an informational status record). In the main-driven batched-dispatch fallback, `_meta.json` remains the resume state.
+Resume ownership: when the fan-out is orchestrated as a resumable background workflow (per the experiments-plugin "Research fan-out gates at the workflow boundary" requirement), the workflow journal SHALL be the single resume source of truth and the global `_meta.json.phase` SHALL NOT be used as resume state (it remains an informational status record). In the main-driven batched-dispatch fallback, the global `_meta.json` remains the resume state.
 
 #### Scenario: Journal is resume truth under workflow orchestration
 
@@ -298,7 +298,7 @@ The canonical fields for per-group `_meta.json.packages[]` items are: `name`, `f
 
 ### Requirement: Non-canonical field names are malformed
 
-Implementations SHALL NOT silently accept synonyms or aliases; encountering a non-canonical field name (e.g. `manifest` in place of `sourceFile`) SHALL cause the record to be treated as malformed.
+Implementations SHALL NOT silently accept synonyms or aliases of the persistent JSON fields; encountering a non-canonical field name (e.g. `manifest` in place of `sourceFile`) SHALL cause the record to be treated as malformed.
 
 #### Scenario: Aliased field rejected on read
 
@@ -363,7 +363,7 @@ Within a batch, the skill SHALL NOT block phase 2 of group A on phase 1 of group
 
 #### Scenario: Slow group in a batch
 
-- **WHEN** group A has finished phase 1 and group B of the same batch has not
+- **WHEN** group A has finished phase 1 with at least one package fetched and group B of the same batch has not
 - **THEN** group A starts its phase 2
 
 ### Requirement: Subagent dispatch prompt template
@@ -455,16 +455,16 @@ The heading of the prior-knowledge block SHALL carry the "not verified for this 
 
 If every subagent in a single batch returns with `phase: "pending"` and `status: "pending"` (i.e. none even started — the dispatch itself was denied or rate-limited rather than the work failing), the skill SHALL classify the batch as **hard-walled**.
 
-Per-package failures inside groups that DID start are NOT a hard wall and SHALL NOT trigger this prompt.
+Per-package failures inside groups that DID start are NOT a hard wall and SHALL NOT trigger the hard-wall prompt.
 
 #### Scenario: One group did start
 
 - **WHEN** one subagent of a batch started and a package of its group failed
-- **THEN** the batch is not a hard wall and the prompt is not raised
+- **THEN** the batch is not a hard wall and the hard-wall prompt is not raised
 
 ### Requirement: When the hard-wall prompt is raised
 
-In main-driven batched dispatch (the non-workflow fallback), the skill SHALL prompt the user once via `AskUserQuestion` before starting the next batch. When the fan-out runs as a background workflow (which cannot prompt mid-flight), the hard-wall condition SHALL be recorded and the same prompt SHALL be raised at the post-fan-out boundary, before synthesis.
+When a batch is hard-walled in main-driven batched dispatch (the non-workflow fallback), the skill SHALL prompt the user once via `AskUserQuestion` before starting the next batch. When the fan-out runs as a background workflow (which cannot prompt mid-flight), the hard-wall condition SHALL be recorded and the same prompt SHALL be raised at the post-fan-out boundary, before synthesis.
 
 #### Scenario: Hard wall fires prompt
 
@@ -499,7 +499,7 @@ When `degrade-to-direct-synthesis` is selected, the resulting `dossier.md` SHALL
 
 For each group whose phase advanced to `research`, the subagent SHALL:
 
-- Produce `groups/<groupId>/research.md` containing, per package that fetched successfully, a `## <package> (<from> → <to>)` heading followed by these four `###` sections in this exact order:
+- Produce `groups/<groupId>/research.md` containing, per package that fetched successfully, a `## <package> (<from> → <to>)` heading followed, in `single-project` mode, by these four `###` sections in this exact order:
    - `### Workarounds resolved (universal)`
    - `### Workarounds resolved (this project)`
    - `### Improvements applicable (universal)`
@@ -524,14 +524,14 @@ In phase 2, the subagent SHALL read before it writes `research.md`, and update t
 
 ### Requirement: Universal sections of research.md
 
-The `(universal)` sections of `research.md` SHALL hold:
+In `single-project` mode, the `(universal)` sections of `research.md` SHALL hold:
 
 - `### Workarounds resolved (universal)` — bug fixes the new version resolves, described independently of any codebase. Bullets SHALL NOT carry file globs, directory hints, or project paths.
 - `### Improvements applicable (universal)` — new APIs, behaviors, or features the version introduces, described independently of any codebase. Bullets SHALL NOT carry file globs, directory hints, or project paths.
 
 #### Scenario: Universal bullet names no path
 
-- **WHEN** a bullet is written under a `(universal)` heading
+- **WHEN** a bullet is written under a `(universal)` heading in `single-project` mode
 - **THEN** it is described independently of any codebase, with no file glob, directory hint or project path
 
 ### Requirement: Project sections of research.md
@@ -557,7 +557,7 @@ The effort target of phase 2 SHALL be ~20% of the subagent's allocated work acro
 
 ### Requirement: Research is opportunity-level and never omits a heading
 
-The subagent SHALL NOT propose code changes, line numbers, or diff sketches. Output is opportunity-level only. If a package has no findings under one of the four headings, the subagent SHALL still write a sentinel line `_no findings_` under that heading rather than omitting the heading.
+In phase 2, the subagent SHALL NOT propose code changes, line numbers, or diff sketches. Output is opportunity-level only. If a package has no findings under one of the four headings, the subagent SHALL still write a sentinel line `_no findings_` under that heading rather than omitting the heading.
 
 #### Scenario: No findings sentinel
 
@@ -584,7 +584,7 @@ When the dispatch prompt carried an `EXACT` directive for a package (see "Direct
 
 ### Requirement: Unrecoverable error in phase 2
 
-If the subagent encounters an unrecoverable error during phase 2, it SHALL update `_meta.json` to `phase: "research"`, `status: "error"`, `errorPhase: "research"`, `errorReason: "<message>"`, `completedAt: <now>`, and exit without writing `research.md`.
+If the subagent encounters an unrecoverable error during phase 2, it SHALL update the group's `_meta.json` to `phase: "research"`, `status: "error"`, `errorPhase: "research"`, `errorReason: "<message>"`, `completedAt: <now>`, and exit without writing `research.md`.
 
 #### Scenario: Research-phase error preserves changelog work
 
@@ -625,7 +625,7 @@ After every batch of phase 1+2 has returned (or after `degrade-to-direct-synthes
 
 ### Requirement: Integrity classes of a group
 
-The integrity walk SHALL classify each group as:
+The integrity walk SHALL classify each group from its `groups/<groupId>/_meta.json` as:
 
 - **healthy** if the file exists AND `phase: "done"` AND `status: "ok"`.
 - **failed** if the file exists AND (`status: "error"` OR `phase !== "done"`).
@@ -633,7 +633,7 @@ The integrity walk SHALL classify each group as:
 
 #### Scenario: One group of each class
 
-- **WHEN** one group has `phase: "done"` and `status: "ok"`, another has `status: "error"`, and a third has no file on disk
+- **WHEN** one group has `phase: "done"` and `status: "ok"`, another has `status: "error"`, and a third, which was dispatched, has no `_meta.json` on disk
 - **THEN** they are classified **healthy**, **failed** and **missing**
 
 ### Requirement: Integrity prompt
@@ -651,7 +651,7 @@ If at least one group is `failed` or `missing`, the user SHALL be prompted via `
 
 ### Requirement: Non-healthy groups are neither skipped nor retried silently
 
-The integrity prompt is mandatory — the skill SHALL NOT silently continue. The skill SHALL NOT auto-retry non-healthy groups.
+When at least one group is `failed` or `missing`, the integrity prompt is mandatory — the skill SHALL NOT silently continue. The skill SHALL NOT auto-retry non-healthy groups.
 
 #### Scenario: One failed group
 
@@ -679,7 +679,7 @@ When all groups are healthy or the user chose `continue-without`, a named synthe
 
 ### Requirement: Structure of the single-project dossier
 
-In `single-project` mode at `level ∈ {patch, minor}` the file SHALL begin with an `H1` titled `Deep-<level> dossier: <slug>` followed by the five `H2` sections `Improvements (applicable to this codebase)`, `Workarounds resolved`, `Skipped or unavailable`, `<Level> bump set`, `Changelogs` in this fixed order, plus the optional `## Prior runs` in that position — immediately after `## Skipped or unavailable` and immediately before the bump set.
+In `single-project` mode at `level ∈ {patch, minor}`, `dossier.md` SHALL begin with an `H1` titled `Deep-<level> dossier: <slug>` followed by the five `H2` sections `Improvements (applicable to this codebase)`, `Workarounds resolved`, `Skipped or unavailable`, `<Level> bump set`, `Changelogs` in this fixed order, plus the optional `## Prior runs` in that position — immediately after `## Skipped or unavailable` and immediately before the bump set.
 
 #### Scenario: Dossier structure is fixed
 
@@ -690,7 +690,7 @@ In `single-project` mode at `level ∈ {patch, minor}` the file SHALL begin with
 
 ### Requirement: Bump-set heading of the dossier
 
-The bump-set heading SHALL be the title-cased level followed by ` bump set` — interpolated from the `level` input (it SHALL NOT be hardcoded to `Patch`).
+In `single-project` mode, the bump-set heading SHALL be the title-cased level followed by ` bump set` — interpolated from the `level` input (it SHALL NOT be hardcoded to `Patch`).
 
 #### Scenario: Bump-set heading is level-derived
 
@@ -765,7 +765,7 @@ Before the dossier is surfaced to the user, the two-layer compliance check defin
 
 ### Requirement: Universal-section violations are repaired at the source
 
-A single-project universal-section purity violation SHALL name the offending `research.md`, package, and heading. The repair round SHALL move the offending content into the matching `(this project)` section in that `research.md`, then refresh affected dossier content before both layers run again; repairing `dossier.md` alone is insufficient.
+A single-project universal-section purity violation SHALL name the offending `research.md`, package, and heading. The repair round SHALL move the offending content into the matching `(this project)` section in that `research.md`, then refresh affected dossier content before both compliance layers run again; repairing `dossier.md` alone is insufficient.
 
 #### Scenario: Universal-section violation is repaired at its source
 
@@ -786,7 +786,7 @@ If the synthesizer teammate terminates abnormally (e.g., an API failure) before 
 
 ### Requirement: Compliance and recovery on the direct-synthesis path
 
-Both compliance layers SHALL remain mandatory on the degraded path of direct synthesis — the layer-2 fresh-eyes subagent is the independence backstop once author independence is lost — and the degraded dossier SHALL carry a one-line banner noting the fallback. Every input needed for recovery already lives on disk (per-group `research.md`, `chronology.md`, scan artifacts); no phase SHALL be re-run.
+Both compliance layers SHALL remain mandatory on the direct-synthesis path of the synthesizer terminal-failure fallback — the layer-2 fresh-eyes subagent is the independence backstop once author independence is lost — and the degraded dossier SHALL carry a one-line banner noting the fallback. Every input needed for recovery already lives on disk (per-group `research.md`, `chronology.md`, scan artifacts); no phase SHALL be re-run.
 
 #### Scenario: Degraded dossier
 
@@ -795,7 +795,7 @@ Both compliance layers SHALL remain mandatory on the degraded path of direct syn
 
 ### Requirement: Context diet on the direct-synthesis path
 
-Direct synthesis is the bounded, documented exception to the main-context diet rule: on this path the main agent MAY read only the healthy groups' `research.md` files, SHALL append `chronology.md` via a mechanical file-level append (never loading changelog bodies into context), and SHALL NOT read `changelogs/` or the `~/.claude/changelogs/` cache; the digest surfaced to the user keeps its bounded size.
+Direct synthesis in the synthesizer terminal-failure fallback is the bounded, documented exception to the main-context diet rule: on this path the main agent MAY read only the healthy groups' `research.md` files, SHALL append `chronology.md` via a mechanical file-level append (never loading changelog bodies into context), and SHALL NOT read `changelogs/` or the `~/.claude/changelogs/` cache; the digest surfaced to the user keeps its bounded size.
 
 #### Scenario: Chronology appended
 
@@ -886,7 +886,7 @@ The cross-project contract of phase 2 SHALL be:
 
 ### Requirement: Findings of a cross-project subagent
 
-Each finding SHALL contain a universal description of what the version fixes or introduces, plus an optional `Hint:` line carrying abstract context — file globs by convention (`apps/**/use*.ts`), framework names (`React`, `Hono server-mode`), idiomatic patterns (`hooks pattern`, `Server Components`). The `Hint:` line SHALL NOT name specific project paths.
+In `cross-project` mode, each finding SHALL contain a universal description of what the version fixes or introduces, plus an optional `Hint:` line carrying abstract context — file globs by convention (`apps/**/use*.ts`), framework names (`React`, `Hono server-mode`), idiomatic patterns (`hooks pattern`, `Server Components`). The `Hint:` line SHALL NOT name specific project paths.
 
 #### Scenario: Hint names no project path
 
@@ -895,7 +895,7 @@ Each finding SHALL contain a universal description of what the version fixes or 
 
 ### Requirement: Single-project contract kept in the cross-project prompt
 
-This prompt SHALL keep:
+The cross-project prompt SHALL keep:
 
 - Steps 1–4 (read `_meta.json`, invoke the `fetch-changelog` executable per package, write `error.txt` on per-package failure, do not terminate after the executable returns).
 - Steps 7–8 (advance `_meta.json` to `phase: "done"` / `status: "ok"` after writing `research.md`, or to `phase: "changelogs"` / `status: "error"` on every-package failure).
@@ -908,7 +908,7 @@ This prompt SHALL keep:
 
 ### Requirement: Prior-knowledge block in the cross-project prompt
 
-When `priorKnowledge` is present, this prompt SHALL carry the same `## Prior knowledge (not verified for this project)` block defined by the "Prior-knowledge block in the dispatch prompt" requirement — same heading, same four directive forms, same per-group scoping and same omission when a group has no hit and no related entry — in its cross-project flavour: the `EXACT` line's bracketed `[single-project: …]` clause is dropped, because cross-project `research.md` has no `(this project)` sections.
+When `priorKnowledge` is present, the cross-project prompt SHALL carry the same `## Prior knowledge (not verified for this project)` block defined by the "Prior-knowledge block in the dispatch prompt" requirement — same heading, same four directive forms, same per-group scoping and same omission when a group has no hit and no related entry — but the `EXACT` line's bracketed `[single-project: …]` clause is dropped, because cross-project `research.md` has no `(this project)` sections.
 
 #### Scenario: Group without a hit
 
@@ -955,10 +955,10 @@ For backward compatibility, the workflow SHALL NOT require `scan-by-project.json
 
 ### Requirement: scan-by-project.json replaces scan.json
 
-The differences from the single-project layout SHALL be:
+The cross-project layout SHALL differ from the single-project layout in this:
 
 - `scan-by-project.json` replaces `scan.json`. It is a JSON object mapping project name to `ScanResult` (verbatim per-project scan output).
-- The orchestrator writes both files; the workflow only requires them to exist if the workflow needs them for synthesis.
+- The orchestrator writes both `scan-by-project.json` and `cross-project-plan.json`; the workflow only requires them to exist if the workflow needs them for synthesis.
 
 #### Scenario: Two projects scanned
 
@@ -973,8 +973,8 @@ The cross-project layout SHALL also differ from the single-project layout in thi
 
 #### Scenario: Package in two projects
 
-- **WHEN** two projects use the same package
-- **THEN** the plan lists the package once, with one projected occurrence per project
+- **WHEN** the same package occurs in two projects
+- **THEN** the plan lists the package once, with a projection of each occurrence
 
 ### Requirement: Cross-project `dossier.md` template
 
@@ -1094,7 +1094,7 @@ The following workflow behaviors SHALL be identical across `single-project` and 
 
 ### Requirement: Integrity gate, cleanup and group metadata are mode-independent
 
-These behaviors SHALL also be identical in both modes:
+These behaviors SHALL also be identical across `single-project` and `cross-project` modes:
 
 - Phase 3 mandatory integrity gate (disk-truth classification, `retry-failed` / `continue-without` / `abort` prompt).
 - End-of-flow cleanup (`delete-plan` / `keep-plan` prompt).
@@ -1207,7 +1207,7 @@ For `level=engines`, subagents SHALL assess the engine upgrade's impact on the c
 
 #### Scenario: Upgrade without impact
 
-- **WHEN** an engine upgrade needs no change in the codebase
+- **WHEN** an engine upgrade brings no required change, removed flag or API, lockfile or settings change, or deprecation to act on
 - **THEN** `### Breaking changes & migration` holds the `_no findings_` sentinel
 
 ### Requirement: Breaking-change research category for level `major`
@@ -1232,7 +1232,7 @@ For `level=major`, each research subagent's `research.md` SHALL include, per pac
 
 ### Requirement: Content of the breaking-change heading
 
-The `### Breaking changes & migration` heading SHALL capture: required code/config changes to keep the project building, removed/renamed/changed APIs, available codemods, and deprecations to act on. In `cross-project` mode the findings SHALL be phrased universally (framework names, convention globs, idiomatic patterns) and SHALL NOT name any specific project path, identical to the constraints on the other cross-project finding categories.
+For `level=major`, the `### Breaking changes & migration` heading SHALL capture: required code/config changes to keep the project building, removed/renamed/changed APIs, available codemods, and deprecations to act on. In `cross-project` mode the findings SHALL be phrased universally (framework names, convention globs, idiomatic patterns) and SHALL NOT name any specific project path, identical to the constraints on the other cross-project finding categories.
 
 #### Scenario: Cross-project breaking change
 

@@ -98,7 +98,7 @@ A module package SHALL export `.` (domain and DTOs), `./server` (server containe
 
 ### Requirement: Exports for dependants and implementations never exported
 
-A module that other modules depend on MAY also export from `./server` the table definitions they reference for foreign keys and read-query joins, with the mappers that rebuild its domain models from those joined rows, and from `./client` the mappers that rebuild its domain models from its DTOs. Repository and datasource implementations and their tokens SHALL NOT be exported.
+A module that other modules depend on MAY also export from `./server` the table definitions they reference for foreign keys and read-query joins, with the mappers that rebuild its domain models from those joined rows, and from `./client` the mappers that rebuild its domain models from its DTOs. A module package SHALL NOT export repository and datasource implementations or their tokens.
 
 #### Scenario: Repository is not reachable from outside
 
@@ -141,7 +141,7 @@ A module that other modules depend on MAY also export from `./server` the table 
 
 ### Requirement: Where the web app imports client and browser entries
 
-`apps/investlab` SHALL import any `./client` entry only from its route files in `src/routes/`, its server container `src/di/container.server.ts` and its test harnesses, and any `./browser` entry only from its browser container `src/di/container.client.ts`. A type-only import SHALL follow the same rule: types the view needs come from the package's `.` entry or are re-exported by `src/di/`. A lint check SHALL fail CI on any other import.
+`apps/investlab` SHALL import any `./client` entry only from its route files in `src/routes/`, its server container `src/di/container.server.ts` and its test harnesses, and any `./browser` entry only from its browser container `src/di/container.client.ts`. A type-only import SHALL follow the same rule: types the view needs come from the package's `.` entry or are re-exported by `src/di/`. A lint check SHALL fail CI on any other import of them, except by a test file whose subject may.
 
 #### Scenario: Component imports a client entry
 

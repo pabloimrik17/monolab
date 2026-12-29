@@ -61,7 +61,7 @@ The skill SHALL accept `{ runDir, outcome, synthetic? }` — the run directory, 
 
 ### Requirement: The skill writes outcome.json
 
-The skill SHALL stamp `recordedAt` and write `<runDir>/outcome.json` from that object before anything is copied; the orchestrator SHALL NOT write the file itself.
+The skill SHALL stamp `recordedAt` and write `<runDir>/outcome.json` from the `outcome` input object before anything is copied; the orchestrator SHALL NOT write the file itself.
 
 #### Scenario: outcome.json written from the inputs
 
@@ -118,7 +118,7 @@ A run that applied its bumps and found no applicable improvements — `Applicabl
 The skill SHALL execute these five steps in this order, and SHALL NOT reorder, merge or skip any of them.
 1. `copy-run-knowledge.mjs`.
 
-2. Exactly **one** subagent, given only the paths from that digest.
+2. Exactly **one** subagent, given only the paths from the digest that step 1 prints.
 3. `check-knowledge-note.mjs` over the written paths.
 4. `build-knowledge-index.mjs`.
 5. Return exactly one line to the caller: `Knowledge: persisted <runId> → <root> (<p> packages, <h> hubs, <d> distilled, status <ok|draft>)`.
@@ -145,7 +145,7 @@ The first step SHALL be `copy-run-knowledge.mjs` — stamps `recordedAt` on the 
 
 ### Requirement: Subagent step of the persist pipeline
 
-The whole job of the pipeline's one subagent SHALL be to fill every `<!-- slot -->` in those files from the raw copy. It SHALL respect each slot's line cap, SHALL NOT write code blocks, and SHALL NOT change any line outside a slot. Its final line SHALL be `<runId>: filled <n>/<n> slots`.
+The second step SHALL be exactly **one** subagent, given only the paths from the digest that `copy-run-knowledge.mjs` prints. Its whole job SHALL be to fill every `<!-- slot -->` in the files at those paths from the raw copy. It SHALL respect each slot's line cap, SHALL NOT write code blocks, and SHALL NOT change any line outside a slot. Its final line SHALL be `<runId>: filled <n>/<n> slots`.
 
 #### Scenario: Subagent ends
 
@@ -154,7 +154,7 @@ The whole job of the pipeline's one subagent SHALL be to fill every `<!-- slot -
 
 ### Requirement: Note check and repair rounds
 
-The third step SHALL be `check-knowledge-note.mjs` over the written paths — frontmatter keys and types, every slot filled, caps respected, nothing edited outside the slots, no occurrence of the word "plan" in headings. Violations SHALL be relayed to the same subagent for at most **two** repair rounds; residual violations after the second round SHALL leave the note at `status: draft`, which recall skips, and SHALL be reflected in the digest.
+The third step of the persist pipeline SHALL be `check-knowledge-note.mjs` over the written paths — frontmatter keys and types, every slot filled, caps respected, nothing edited outside the slots, no occurrence of the word "plan" in headings. Violations SHALL be relayed to the subagent that filled the slots for at most **two** repair rounds; residual violations after the second round SHALL leave the note at `status: draft`, which recall skips, and SHALL be reflected in the digest.
 
 #### Scenario: Repair loop is capped at two rounds
 
@@ -255,7 +255,7 @@ A run whose single-project `research.md` predates the universal / this-project s
 
 ### Requirement: Packages without research are not distilled
 
-A package whose group produced no `research.md` SHALL be treated separately: its slot SHALL carry `<!-- no-research -->`, it SHALL NOT be counted as distilled, and the subagent SHALL fill the slot from what the run directory records about the absence rather than inventing findings.
+A package whose group produced no `research.md` SHALL be treated separately from pre-split research: its hub `### Universal` slot SHALL carry `<!-- no-research -->`, it SHALL NOT be counted as distilled, and the subagent SHALL fill the slot from what the run directory records about the absence rather than inventing findings.
 
 #### Scenario: Unresearched package is not reported as distilled
 

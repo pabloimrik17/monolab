@@ -64,7 +64,7 @@ When `guest` is absent the endpoint SHALL return 422.
 
 ### Requirement: The guest parameter is a filter, not authentication
 
-The `guest` query parameter is a filter, not authentication: the system SHALL treat any caller who knows the session code and a guest name as entitled to that guest's reduced view, and SHALL NOT expose notes or customizations through it.
+The `guest` query parameter of `GET /sessions/code/:code/orders` is a filter, not authentication: the system SHALL treat any caller who knows the session code and a guest name as entitled to that guest's reduced view, and SHALL NOT expose notes or customizations through it.
 
 #### Scenario: Filtering happens on the server
 
@@ -121,7 +121,7 @@ The system SHALL expose the following REST endpoints for guests of a session:
 
 ### Requirement: Admin PIN on the API endpoints
 
-Endpoints marked admin SHALL require the admin PIN. Endpoints marked guest SHALL NOT require it and SHALL return only public projections.
+Endpoints marked admin in "API routes", "Menu and event API routes" and "Guest session endpoints" SHALL require the admin PIN. Endpoints marked guest there SHALL NOT require it and SHALL return only public projections.
 
 #### Scenario: Active session listing requires the PIN
 

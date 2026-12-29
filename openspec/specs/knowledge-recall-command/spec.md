@@ -103,12 +103,12 @@ When only `index.json` of the knowledge base is missing, the ranged form SHALL r
 
 #### Scenario: Package alone without an index
 
-- **WHEN** `index.json` is missing and the command gets only `<pkg>`
-- **THEN** it reads the durable hub directly and rebuilds nothing
+- **WHEN** only `index.json` is missing and the command gets only `<pkg>`
+- **THEN** it reads the durable hub directly
 
-### Requirement: A recall without hits is not an error
+### Requirement: Absent knowledge is not an error
 
-None of the outcomes of "Unknown package and absent base" SHALL be reported as an error, and none SHALL print a stack trace, a script invocation or diagnostic noise.
+None of the outcomes of "Unknown package and absent base" and "Missing index" SHALL be reported as an error, and none SHALL print a stack trace, a script invocation or diagnostic noise.
 
 #### Scenario: Clean output
 

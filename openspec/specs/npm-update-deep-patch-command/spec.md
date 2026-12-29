@@ -60,7 +60,7 @@ When the scan returns one or more updates, the command SHALL invoke the `depende
 
 ### Requirement: Recall result handed to the workflow
 
-The command SHALL pass the recall result as the workflow's optional `priorKnowledge` input only when `baseAbsent` is false, `error` is absent, and a hit or related entry exists. It passes the `ScanResult` verbatim so the workflow can persist `scan.json`. Step 3.5 SHALL sit after grouping — it consumes the emitted groups' `bucketKey` — and before the workflow dispatch, because `priorKnowledge` reaches the research subagents through the workflow and not around it.
+The command SHALL pass the recall result as the workflow's optional `priorKnowledge` input only when `baseAbsent` is false, `error` is absent, and a hit or related entry exists. It passes the `ScanResult` verbatim so the workflow can persist `scan.json`. The recall step (Step 3.5) SHALL sit after grouping — it consumes the emitted groups' `bucketKey` — and before the workflow dispatch, because `priorKnowledge` reaches the research subagents through the workflow and not around it.
 
 #### Scenario: Recall precedes workflow dispatch
 
@@ -80,7 +80,7 @@ The command SHALL surface progress messages emitted by the workflow but SHALL NO
 
 ### Requirement: A recall hit changes no group
 
-A recall hit SHALL NOT remove a package from its group; the package still fetches its changelog and still appears in the bump set. The command SHALL NOT open a run note or a package hub itself: it SHALL surface only the recall digest `Knowledge: <e> exact, <o> overlap, <p> prior, <r> related of <n> packages`.
+A recall hit SHALL NOT remove a package from its group; the package still fetches its changelog and still appears in the bump set. The command SHALL NOT open a run note or a package hub itself: when the base exists and recall did not fail, it SHALL surface only the recall digest `Knowledge: <e> exact, <o> overlap, <p> prior, <r> related of <n> packages`.
 
 #### Scenario: Package with a recall hit
 
@@ -99,7 +99,7 @@ When the knowledge base is absent, Step 3.5 SHALL be a no-op: recall SHALL prese
 
 ### Requirement: Failed recall
 
-A complete result carrying `error` likewise remains available to the caller but SHALL produce `Knowledge: recall failed (<reason>)` and no `priorKnowledge`.
+A complete recall result carrying `error` remains available to the caller but SHALL produce `Knowledge: recall failed (<reason>)` and no `priorKnowledge`.
 
 #### Scenario: Recall returns an error
 
@@ -139,7 +139,7 @@ The command SHALL show the prompt exactly once per invocation.
 
 ### Requirement: What each option of the execution prompt applies
 
-The options of the execution prompt SHALL be:
+The applying options of the execution prompt SHALL be:
 
 - `apply-all` — execute every item in the dossier: bump every package in the `Patch bump set` table AND take every bullet in the `Improvements (applicable to this codebase)` section through the changeset gate.
 - `apply-bumps-only` — bump every package in the `Patch bump set` table; skip improvements entirely.
@@ -236,7 +236,7 @@ For `apply-all` and `pick-subset` (when improvements are included), the command 
 
 ### Requirement: Changeset reconnaissance
 
-The flow SHALL start with the turn-1 reconnaissance: a single apply teammate reads each in-scope improvement bullet's area hints and the relevant files, classifies each bullet as `applicable` (with the concrete edit: file path, brief description, before/after snippet for non-trivial edits) or `inapplicable` (with a one-sentence reason), and writes `changeset.md` under the run directory — with no source-file modification. A summary footer counts applicable vs inapplicable.
+The improvement flow SHALL start with the turn-1 reconnaissance: a single apply teammate reads each in-scope improvement bullet's area hints and the relevant files, classifies each bullet as `applicable` (with the concrete edit: file path, brief description, before/after snippet for non-trivial edits) or `inapplicable` (with a one-sentence reason), and writes `changeset.md` under the run directory — with no source-file modification. A summary footer counts applicable vs inapplicable.
 
 #### Scenario: Inapplicable bullets are explicit
 
@@ -245,7 +245,7 @@ The flow SHALL start with the turn-1 reconnaissance: a single apply teammate rea
 
 ### Requirement: Pre-gate check of the changeset
 
-After the reconnaissance, the flow SHALL include a pre-gate check: the command runs the deterministic source-untouched check; on violation, the improvement round aborts without opening the gate.
+After the reconnaissance, the improvement flow SHALL include a pre-gate check: the command runs the deterministic source-untouched check; on violation, the improvement round aborts without opening the gate.
 
 #### Scenario: Source touched before the gate
 
@@ -254,7 +254,7 @@ After the reconnaissance, the flow SHALL include a pre-gate check: the command r
 
 ### Requirement: Human gate of the changeset
 
-The flow SHALL end with the human gate: the changeset is presented through the orchestrator-owned gate. On approval the command sends the still-alive teammate the proceed instruction; the teammate applies the edits; the command verifies the applied result on disk. On reject-with-feedback the feedback is relayed for revision and the changeset re-presented.
+The improvement flow SHALL end with the human gate: the changeset is presented through the orchestrator-owned gate. On approval the command sends the still-alive teammate the proceed instruction; the teammate applies the edits; the command verifies the applied result on disk. On reject-with-feedback the feedback is relayed for revision and the changeset re-presented.
 
 #### Scenario: Approval delegates the apply to the teammate
 
@@ -265,7 +265,7 @@ The flow SHALL end with the human gate: the changeset is presented through the o
 
 ### Requirement: Changeset rejected at the human gate
 
-On rejection the command SHALL print `Improvements rejected at the changeset gate. No improvement edits applied; bumps are preserved.` and skips to the summary step. Bumps applied in the prior step are NOT reverted.
+On rejection of the changeset (not reject-with-feedback), the command SHALL print `Improvements rejected at the changeset gate. No improvement edits applied; bumps are preserved.` and skip to the summary step. Bumps applied in the prior step are NOT reverted.
 
 #### Scenario: Gate rejection preserves bumps
 
@@ -425,9 +425,9 @@ Both writes of `_meta.json.phase` SHALL be atomic — write a temp sibling, then
 
 ### Requirement: Run knowledge persistence after apply
 
-At Step 7.5 — after the Step 7 final-summary data is computed and before the Step 8 cleanup prompt — the command SHALL persist the run into the knowledge store:
-1. Assemble the outcome object of the run.
+At Step 7.5 — after the Step 7 final-summary data is computed and before the Step 8 cleanup prompt — the command SHALL persist the run into the knowledge store, unless "Runs that are not persisted" applies:
 
+1. Assemble the outcome object.
 2. Invoke `persist-run-knowledge` with `{ runDir, outcome }`; the skill stamps `recordedAt` and writes `<run-dir>/outcome.json` — the command SHALL NOT write it.
 3. Surface the skill's one-line digest and carry it verbatim into the summary's `Knowledge:` line.
 
@@ -456,7 +456,7 @@ Each `projects[]` entry SHALL carry the run slug as `projectName`, the level's m
 
 ### Requirement: Bumps of the deep-patch outcome
 
-In the outcome object it SHALL hold that, when Step 6a ran, `bumps` is its returned fragment verbatim. When a `pick-subset` round selected only improvements, `bumps` is the canonical clean no-bump fragment: `{ appliedGeneric: [], appliedOverrides: [], installRan: false, logPath: null, failure: null }` for dependency levels, or `{ resolvedTargets: {}, applied: [], skipped: [], droppedHashes: [] }` for `engines`.
+In each `projects[]` entry of the outcome object, when Step 6a ran, `bumps` SHALL be its returned fragment verbatim. When a `pick-subset` round selected only improvements, `bumps` is the canonical clean no-bump fragment: `{ appliedGeneric: [], appliedOverrides: [], installRan: false, logPath: null, failure: null }` for dependency levels, or `{ resolvedTargets: {}, applied: [], skipped: [], droppedHashes: [] }` for `engines`.
 
 #### Scenario: Outcome fragments are recorded verbatim
 

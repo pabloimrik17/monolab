@@ -111,7 +111,7 @@ The single carve-out SHALL be the value of `runId`, which is copied verbatim fro
 
 ### Requirement: Run note contract
 
-`runs/<runId>.md` SHALL be system-owned and SHALL be regenerated on every re-persist of the same `runId`. Its frontmatter SHALL carry exactly these keys: `type`, `runId`, `level`, `mode`, `createdAt`, `persistedAt`, `projects`, `packages`, `outcome`, `gateOption`, `status`, `source` and `tags`. Every frontmatter value SHALL be a scalar or a list of strings. Nested mappings and lists of objects SHALL NOT appear in frontmatter; structured data belongs in `index.json` and in the note body.
+`runs/<runId>.md` SHALL be system-owned and regenerated on every re-persist of the same `runId`. Its frontmatter SHALL carry exactly the keys `type`, `runId`, `level`, `mode`, `createdAt`, `persistedAt`, `projects`, `packages`, `outcome`, `gateOption`, `status`, `source` and `tags`, plus the conditional `distilled`. Its values SHALL be scalars or lists of strings. Nested mappings and lists of objects SHALL NOT appear in frontmatter; structured data belongs in `index.json` and in the note body.
 
 #### Scenario: Frontmatter stays flat
 
@@ -244,7 +244,7 @@ For a legacy run whose research carries no universal / this-project split, the `
 
 ### Requirement: Packages without research in a package hub
 
-A package whose group produced no `research.md` at all — a changelog phase that failed non-retryably, for instance — SHALL instead have its `### Universal` slot emitted empty with a `<!-- no-research -->` marker. That case SHALL NOT count as a distillation: it SHALL NOT increment the digest's distilled count and SHALL NOT put `distilled: true` on the run note, because nothing was researched and therefore nothing was distilled.
+A package whose group produced no `research.md` at all — a changelog phase that failed non-retryably, for instance — SHALL have its `### Universal` slot emitted empty with a `<!-- no-research -->` marker instead of `<!-- distill -->`. That case SHALL NOT count as a distillation: it SHALL NOT increment the digest's distilled count and SHALL NOT put `distilled: true` on the run note, because nothing was researched and therefore nothing was distilled.
 
 #### Scenario: A package with no research is not a distillation
 
@@ -347,7 +347,7 @@ When a Step 6 apply round reached only the changeset gate, `bumps` SHALL be the 
 
 ### Requirement: Run-level outcome
 
-The run-level `outcome` SHALL derive from `projects[]`: `applied` when at least one project exists and every project's `bumps.failure` is absent or `null`, `partial` when at least one is clean and another is not, and `failed` otherwise. Only non-empty `applied` and `partial` runs SHALL be persisted; a `failed` run and a cancelled run SHALL write nothing to the store. A run whose applicable count is zero SHALL still be persisted, because "nothing to apply at this range" is itself reusable.
+The run-level `outcome` SHALL derive from a non-empty `projects[]`: `applied` when every project's `bumps.failure` is absent or `null`, `partial` when at least one is clean and another is not, and `failed` otherwise. Only non-empty `applied` and `partial` runs SHALL be persisted; a `failed` run and a cancelled run SHALL write nothing to the store. A run whose applicable count is zero SHALL still be persisted, because "nothing to apply at this range" is itself reusable.
 
 #### Scenario: Mixed failures yield a partial run
 

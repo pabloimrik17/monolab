@@ -17,7 +17,7 @@ Use-case integration tests SHALL live next to their use case in `application/ser
 
 ### Requirement: Integration test support files per side
 
-Each side SHALL have one `vitest-integration-setup.ts` and one `given.ts` in `src/testing/<side>/`, and the setup file SHALL be listed in `setupFiles` of that side's vitest integration project. `src/testing/` SHALL hold no harness: only these files, the server's global setup and the builders.
+Each side of a module package SHALL have one `vitest-integration-setup.ts` and one `given.ts` in `src/testing/<side>/`, and the setup file SHALL be listed in `setupFiles` of that side's vitest integration project. The package's `src/testing/` SHALL hold no harness: only these files, the server's global setup and the builders.
 
 #### Scenario: Running a module's integration tests
 

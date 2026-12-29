@@ -193,7 +193,7 @@ The skill SHALL:
 
 ### Requirement: Expo Dependencies Skill offers an automatic fix
 
-The `expo-dependency-check` skill SHALL offer `expo install --fix` as an alternative to auto-fix issues.
+When the `expo-dependency-check` skill proposes running `expo install --check`, it SHALL offer `expo install --fix` as an alternative to auto-fix issues.
 
 #### Scenario: User chooses to fix
 

@@ -85,7 +85,7 @@ In every run of the CI workflow, and in every CVE scan that runs the scanner, CI
 
 ### Requirement: Git hooks need no setup beyond mise
 
-Developers SHALL need no setup step beyond installing mise: no `prepare` script and no trust step.
+For the Git hooks, developers SHALL need no setup step beyond installing mise: no `prepare` script and no trust step.
 
 #### Scenario: Clone that mise does not trust yet
 

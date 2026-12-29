@@ -144,7 +144,7 @@ The `add` operation of the config registry is the low-level persistence primitiv
 #### Scenario: Project not verified by add
 
 - **WHEN** `add` is called with a `projectName`
-- **THEN** it does not consult `projects.json`: the command layer has verified that the project is registered
+- **THEN** it does not consult `projects.json`: verifying that the project is registered is the responsibility of the command layer
 
 ---
 

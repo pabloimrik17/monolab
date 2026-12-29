@@ -59,7 +59,7 @@ For each engine, the skill SHALL rewrite every `runtime` locus to the **same exa
 
 ### Requirement: packageManager prefix and integrity suffix
 
-For a `packageManager` value (`name@X`) the skill SHALL preserve the `name@` prefix and replace the version; any corepack integrity suffix (`+sha…`) SHALL be dropped by default (corepack re-resolves), and that drop SHALL be reported.
+For a `packageManager` value (`name@X`) the skill SHALL preserve the `name@` prefix and replace the version with the resolved one; any corepack integrity suffix (`+sha…`) SHALL be dropped by default (corepack re-resolves), and that drop SHALL be reported.
 
 #### Scenario: packageManager prefix preserved, hash dropped
 

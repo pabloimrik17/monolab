@@ -208,9 +208,9 @@ Distribution SHALL prefer teammates and SHALL fall back to subagents when teamma
 
 ### Requirement: Whole-file assignment of fan-out work
 
-Work SHALL be split by whole file. A file SHALL NOT be split across agents by hunk.
+Fan-out work SHALL be split by whole file. A file SHALL NOT be split across agents by hunk.
 
-Above the threshold, every file in the filtered scope SHALL be assigned to an agent, dispatched in successive waves under a concurrency cap; the orchestrator SHALL hold no files of its own.
+Above the fan-out threshold, every file in the filtered scope SHALL be assigned to an agent, dispatched in successive waves under a concurrency cap; the orchestrator SHALL hold no files of its own.
 
 #### Scenario: Above fan-out threshold
 

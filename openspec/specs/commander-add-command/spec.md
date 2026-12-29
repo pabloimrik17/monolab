@@ -83,7 +83,7 @@ For a single-project monorepo (`repoType: "monorepo"`), keywords SHALL be extrac
 
 ### Requirement: Commander Add Subproject Keywords
 
-For a multi-project monorepo, keywords AND description SHALL be scoped to the chosen subproject: each subproject's raw keywords are normalized independently by the skill, and the persisted `keywords` are the normalized subproject list (not the top-level union). The top-level union produced by the skill's aggregation step is informational and is NOT persisted on individual subproject records.
+For a multi-project monorepo, keywords AND description SHALL be scoped to the chosen subproject: each subproject's raw keywords are normalized independently by the `commander-normalize` skill, and the persisted `keywords` are the normalized subproject list (not the top-level union). The top-level union produced by the skill's aggregation step is informational and is NOT persisted on individual subproject records.
 
 #### Scenario: Keywords scoped to chosen subproject and normalized
 

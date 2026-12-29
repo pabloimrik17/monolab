@@ -198,7 +198,7 @@ On entry to Strategy B, the skill SHALL read `_meta.json.tagFormat`. If set, the
 
 ### Requirement: Strategy B Tag Format Probe Chain
 
-In Strategy B, the skill SHALL probe tag formats in order, stopping at the first success:
+In Strategy B, when no tag format is cached or the cached one misses, the skill SHALL probe tag formats in order, stopping at the first success:
 1. `v{version}`
 2. `{version}` (no prefix)
 3. For monorepo packages (`_meta.json.isMonorepo=true`), also probe: `{package}@{version}`, then `{packageBasename}@{version}` when the package is scoped, then `{package}-v{version}`, then `{packageBasename}-v{version}` when the package is scoped.

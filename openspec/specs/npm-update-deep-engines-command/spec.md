@@ -67,8 +67,8 @@ The summary heading SHALL be `## npm-update-deep-engines summary`.
 
 #### Scenario: Summary printed
 
-- **WHEN** a deep engines run ends
-- **THEN** its summary starts with `## npm-update-deep-engines summary`
+- **WHEN** a deep engines run prints its summary
+- **THEN** the summary starts with `## npm-update-deep-engines summary`
 
 ### Requirement: Hard rules
 

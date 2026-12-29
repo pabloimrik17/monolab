@@ -274,7 +274,7 @@ expect(response.status).toBe(200)
 #### Scenario: Retry lifecycle hooks
 
 - **WHEN** a client with `onBeforeRetry`, `onAfterRetry` and `onRetryExhausted` hooks retries a request
-- **THEN** the hooks are called: `onBeforeRetry` with the attempt and the delay, `onAfterRetry` with the attempt and the response, and `onRetryExhausted` with the error
+- **THEN** the hooks are called: `onBeforeRetry` with the attempt and the delay, `onAfterRetry` with the attempt and the response, and, when the retries are exhausted, `onRetryExhausted` with the error
 
 ```typescript
 const events: string[] = []

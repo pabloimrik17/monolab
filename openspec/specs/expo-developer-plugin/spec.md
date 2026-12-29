@@ -84,7 +84,7 @@ When `package_manager_override` is non-empty, the skill SHALL use the override v
 
 ### Requirement: Values of `default_action`
 
-When `default_action` is `ask`, the skill SHALL behave as before, prompting the user to choose between `Check`, `Auto-fix`, or `Skip`.
+When `${user_config.default_action}` is `ask`, the `expo-dependency-check` skill SHALL behave as before, prompting the user to choose between `Check`, `Auto-fix`, or `Skip`.
 
 When `default_action` is `check`, the skill SHALL run `<prefix> expo install --check` directly without prompting.
 

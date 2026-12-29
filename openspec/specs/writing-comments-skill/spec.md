@@ -51,7 +51,7 @@ The policy SHALL apply only to free-form prose comments written as narration, in
 
 ### Requirement: Comment kinds out of scope
 
-The following SHALL be out of scope by construction and SHALL NOT be deleted or edited:
+The following SHALL be out of the policy's scope by construction and SHALL NOT be deleted or edited:
 
 - API doc blocks (JSDoc/TSDoc `/** */`, Python docstrings and equivalents), including those on non-exported symbols
 - Tool pragmas and suppressions (for example `eslint-disable`, `@ts-expect-error`, `biome-ignore`, `# noqa`, `# type: ignore`)

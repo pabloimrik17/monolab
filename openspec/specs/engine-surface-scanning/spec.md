@@ -40,7 +40,7 @@ The skill SHALL detect versions for these engines: Node; the package managers pn
 
 ### Requirement: Comprehensive surface-matcher coverage
 
-The skill SHALL detect runtime/PM version loci across, at minimum: `package.json` (`engines.{node,pnpm,npm,yarn,bun,deno}`, `packageManager`, `devEngines`, `volta`); `.nvmrc` and `.node-version` (Node); a root `.dvmrc` (Deno's canonical version file, the `.nvmrc` analog); `.tool-versions` (asdf) and `mise.toml`/`.mise.toml`. For each match it SHALL record `{ file, engine, currentVersion, locus, kind }`.
+The skill SHALL detect runtime/PM version loci across, at minimum: `package.json` (`engines.{node,pnpm,npm,yarn,bun,deno}`, `packageManager`, `devEngines`, `volta`); `.nvmrc` and `.node-version` (Node); a root `.dvmrc` (Deno's canonical version file, the `.nvmrc` analog); `.tool-versions` (asdf) and `mise.toml`/`.mise.toml`. For each match, also of "Container and CI surfaces", it SHALL record `{ file, engine, currentVersion, locus, kind }`.
 
 #### Scenario: package.json and runtime files detected
 
@@ -54,7 +54,7 @@ The skill SHALL also detect runtime/PM version loci across, at minimum: `Dockerf
 #### Scenario: Version in a workflow
 
 - **WHEN** a GitHub Actions workflow passes `node-version` to `actions/setup-node`
-- **THEN** that locus is recorded as a surface of the engine Node
+- **THEN** that locus is recorded as a surface of the engine Node, with `{ file, engine, currentVersion, locus, kind }`
 
 ### Requirement: Root .dvmrc surface
 

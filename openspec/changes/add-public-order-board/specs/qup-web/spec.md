@@ -112,7 +112,7 @@ Because the public streams are sanitized, admin views SHALL refresh by refetchin
 
 ### Requirement: Failure signalling of server functions
 
-A server function whose caller only needs success or failure MAY throw instead. A return value crosses the SolidStart server-function serialization boundary, so a class-based result type does not survive the trip and SHALL NOT be used to tell one API outcome from another.
+A server function whose caller only needs success or failure MAY throw instead of returning a union. A return value crosses the SolidStart server-function serialization boundary, so a class-based result type does not survive the trip and SHALL NOT be used to tell one API outcome from another.
 
 #### Scenario: Two outcomes to tell apart
 

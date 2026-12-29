@@ -111,7 +111,7 @@ The command SHALL also preserve these hard rules that the `commander-update-orch
 #### Scenario: Catalog package bumped
 
 - **WHEN** a bumped package is declared as `catalog:` in a consumer `package.json`
-- **THEN** only the catalog source file changes, and `projects.json` stays as it was
+- **THEN** the version changes in the catalog source file, the `catalog:` entry of the consumer `package.json` is not mutated, and `projects.json` stays as it was
 
 ### Requirement: Override hard rules
 

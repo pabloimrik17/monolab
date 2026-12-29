@@ -205,13 +205,13 @@ The `scan-npm-updates` skill SHALL:
 
 ### Requirement: Scanning tool per package manager
 
-The skill SHALL invoke the scanning tool (`npm-check-updates` by default, with version pinned in SKILL.md) without adding a dependency to the user's workspace, using the runner corresponding to the detected PM:
+The `scan-npm-updates` skill SHALL invoke the scanning tool (`npm-check-updates` by default, with version pinned in SKILL.md) without adding a dependency to the user's workspace, using the runner corresponding to the detected PM:
 
-    - pnpm → `pnpm dlx npm-check-updates@<pinned>`
-    - npm → `npx -y npm-check-updates@<pinned>`
-    - yarn → `yarn dlx npm-check-updates@<pinned>`
-    - bun → `bunx npm-check-updates@<pinned>`
-    - deno → `deno run --allow-read --allow-net npm:npm-check-updates@<pinned>`
+- pnpm → `pnpm dlx npm-check-updates@<pinned>`
+- npm → `npx -y npm-check-updates@<pinned>`
+- yarn → `yarn dlx npm-check-updates@<pinned>`
+- bun → `bunx npm-check-updates@<pinned>`
+- deno → `deno run --allow-read --allow-net npm:npm-check-updates@<pinned>`
 
 #### Scenario: Deno project
 
@@ -230,7 +230,7 @@ The `scan-npm-updates` skill SHALL abort with a clear message if the detected PM
 
 ### Requirement: Scan level mapped to an ncu target
 
-The skill SHALL invoke the tool with `--jsonUpgraded` and an ncu target mapped from `level`: `patch` → `--target patch`, `minor` → `--target minor`, `major` → `--target latest` (followed by a skill-side post-filter that keeps only packages whose target major > current major, since ncu has no native `major` target), `engines` → `--target latest --enginesNode` (ncu filters to candidates whose `engines.node` satisfies the project's own `engines.node`; `@engines` is not a valid ncu target).
+`scan-npm-updates` SHALL invoke the tool with `--jsonUpgraded` and an ncu target mapped from `level`: `patch` → `--target patch`, `minor` → `--target minor`, `major` → `--target latest` (followed by a skill-side post-filter that keeps only packages whose target major > current major, since ncu has no native `major` target), `engines` → `--target latest --enginesNode` (ncu filters to candidates whose `engines.node` satisfies the project's own `engines.node`; `@engines` is not a valid ncu target).
 
 #### Scenario: Major level
 
@@ -270,7 +270,7 @@ The `scan-npm-updates` skill SHALL respect `minimumReleaseAge` when declared in 
 
 ### Requirement: minimumReleaseAge outside pnpm
 
-To respect `minimumReleaseAge` in npm/yarn/bun/deno: the skill SHALL resolve the value and pass it as `--cooldown <period>` to ncu. The authoritative table of config files and keys per PM lives in SKILL.md (task 1.4.1); any PM whose lookup is not yet documented SHALL cause the skill to fail with an explicit message.
+To respect `minimumReleaseAge` when declared in the config of npm/yarn/bun/deno, the `scan-npm-updates` skill SHALL resolve the value and pass it as `--cooldown <period>` to ncu. The authoritative table of config files and keys per PM lives in SKILL.md (task 1.4.1); any PM whose lookup is not yet documented SHALL cause the skill to fail with an explicit message.
 
 #### Scenario: Lookup not documented
 
@@ -279,7 +279,7 @@ To respect `minimumReleaseAge` in npm/yarn/bun/deno: the skill SHALL resolve the
 
 ### Requirement: Scan of pnpm catalogs
 
-The skill SHALL treat pnpm `catalog:` entries as first-class: a package referenced via `"dep": "catalog:"` with an entry in `pnpm-workspace.yaml#catalog` SHALL be reported with `location: "catalog:default"` and `sourceFile` pointing to `pnpm-workspace.yaml`. It SHALL emit a warning and continue (do not abort) if non-default named catalogs are detected (`catalog:test`, etc.); list them as unsupported and exclude them from `updates` in this iteration.
+The `scan-npm-updates` skill SHALL treat pnpm `catalog:` entries as first-class: a package referenced via `"dep": "catalog:"` with an entry in `pnpm-workspace.yaml#catalog` SHALL be reported with `location: "catalog:default"` and `sourceFile` pointing to `pnpm-workspace.yaml`. It SHALL emit a warning and continue (do not abort) if non-default named catalogs are detected (`catalog:test`, etc.); list them as unsupported and exclude them from `updates` in this iteration.
 
 #### Scenario: pnpm catalog entry detection
 
@@ -315,9 +315,10 @@ The `scan-npm-updates` skill SHALL:
 
 ### Requirement: Values of `location` in a manifest
 
-The semantics of `location` in the scan result SHALL be (allowed values):
-    - `"root"` — dependency declared in the root `package.json` of a single-repo.
-    - `"workspace:<package-name>"` — dependency in the `package.json` of a workspace package (e.g. `"workspace:@m0n0lab/react-hooks"`). `sourceFile` points to that package's `package.json`.
+For manifest dependencies, the semantics of `location` in the scan result SHALL be (allowed values):
+
+- `"root"` — dependency declared in the root `package.json` of a single-repo.
+- `"workspace:<package-name>"` — dependency in the `package.json` of a workspace package (e.g. `"workspace:@m0n0lab/react-hooks"`). `sourceFile` points to that package's `package.json`.
 
 #### Scenario: Dependency of a workspace package
 
@@ -328,8 +329,8 @@ The semantics of `location` in the scan result SHALL be (allowed values):
 
 For catalog entries, the semantics of `location` in the scan result SHALL be:
 
-    - `"catalog:default"` — entry in pnpm's default catalog (declared in `pnpm-workspace.yaml`). `sourceFile` is `pnpm-workspace.yaml`.
-    - `"catalog:<name>"` — reserved for future iterations; MUST NOT be emitted in `updates` in this iteration (named catalogs surface only via `warnings`).
+- `"catalog:default"` — entry in pnpm's default catalog (declared in `pnpm-workspace.yaml`). `sourceFile` is `pnpm-workspace.yaml`.
+- `"catalog:<name>"` — reserved for future iterations; MUST NOT be emitted in `updates` in this iteration (named catalogs surface only via `warnings`).
 
 #### Scenario: Named catalog
 
@@ -365,7 +366,7 @@ The command SHALL:
 
 ### Requirement: Patch update table and gate
 
-The `/experiments:npm-update-patch` command SHALL:
+When there are updates, the `/experiments:npm-update-patch` command SHALL:
 
 - Render a table with columns: `name`, `currentVersion → targetVersion`, `location`.
 - Present the user with a single `AskUserQuestion` with options `apply-all`, `pick-subset`, `cancel`.
@@ -417,7 +418,7 @@ The `/experiments:npm-update-patch` command SHALL, for each matched entry, prese
 
 ### Requirement: Patch update apply spec
 
-The command SHALL build the resolved apply spec and invoke the `npm-update-apply` skill once with `target: patch` to perform the mechanical apply: generic `package.json` updates as `manifestBumps` (with `--filter "<names>"` membership — the per-manifest GENERIC partition, space-separated and literal — whenever that set is a strict subset of ncu's detected candidates, i.e. `pick-subset` or any `OVERRIDE_RUN`/`OVERRIDE_SKIP` touching the manifest).
+`/experiments:npm-update-patch` SHALL, for the accepted set, build the resolved apply spec and invoke the `npm-update-apply` skill once with `target: patch` to perform the mechanical apply: generic `package.json` updates as `manifestBumps` (with `--filter "<names>"` membership — the per-manifest GENERIC partition, space-separated and literal — whenever that set is a strict subset of ncu's detected candidates, i.e. `pick-subset` or any `OVERRIDE_RUN`/`OVERRIDE_SKIP` touching the manifest).
 
 #### Scenario: Pick-subset passes accepted names as ncu --filter
 
@@ -428,7 +429,7 @@ The command SHALL build the resolved apply spec and invoke the `npm-update-apply
 
 ### Requirement: Patch update catalog edits, overrides and skipped install
 
-The apply spec SHALL also carry `pnpm-workspace.yaml#catalog` updates as `catalogEdits` (in-memory key edit preserving whitespace and comments); interpolated `run-override` commands as `overrideCommands` (executed once each, skipping generic ncu for their matched packages); and `skipInstall` set when every accepted package was handled by `run-override` and nothing was written outside the override command.
+The apply spec of `/experiments:npm-update-patch` SHALL also carry `pnpm-workspace.yaml#catalog` updates as `catalogEdits` (in-memory key edit preserving whitespace and comments); interpolated `run-override` commands as `overrideCommands` (executed once each, skipping generic ncu for their matched packages); and `skipInstall` set when every accepted package was handled by `run-override` and nothing was written outside the override command.
 
 #### Scenario: Catalog update edits pnpm-workspace.yaml
 
@@ -445,7 +446,7 @@ The apply spec SHALL also carry `pnpm-workspace.yaml#catalog` updates as `catalo
 
 ### Requirement: Patch update recipe stays in the apply skill
 
-The `npm-update-apply` skill runs `npm-check-updates@21.0.2` per manifest (mirroring the `--target` and `--cooldown` flags resolved by the scan), performs the catalog edits, runs the override commands, and runs the single `<pm> install`. The command SHALL NOT restate that recipe inline.
+The `npm-update-apply` skill runs `npm-check-updates@21.0.2` per manifest (mirroring the `--target` and `--cooldown` flags resolved by the scan), performs the catalog edits, runs the override commands, and runs the single `<pm> install`. The `/experiments:npm-update-patch` command SHALL NOT restate that recipe inline.
 
 #### Scenario: Apply-all delegates to ncu --upgrade
 
@@ -465,7 +466,7 @@ The `npm-update-apply` skill runs `npm-check-updates@21.0.2` per manifest (mirro
 
 The `/experiments:npm-update-patch` command SHALL:
 
-- Display a textual summary composed from the `npm-update-apply` result fragment: what was applied (generic vs. override), what was skipped, what overrides ran (if any), and a message suggesting (not executing) verification steps to the dev/agent (tests, lint, commit).
+- After the apply, display a textual summary composed from the `npm-update-apply` result fragment: what was applied (generic vs. override), what was skipped, what overrides ran (if any), and a message suggesting (not executing) verification steps to the dev/agent (tests, lint, commit).
 - Not create commits, push, or open PRs autonomously; the command stops for human-in-the-loop review before any such outward/VCS action.
 
 #### Scenario: No autonomous commit/push/PR
@@ -552,7 +553,7 @@ The override registry SHALL be consumed via the `npm-update-apply` override-reso
 
 ### Requirement: Storybook seed entry
 
-The registry SHALL include a seed entry for Storybook with:
+The override registry SHALL include a seed entry for Storybook with:
 
 - `id: storybook`
 - `matches` covering `storybook`, `@storybook/*`, `eslint-plugin-storybook`, `storybook-addon-*`.
@@ -715,7 +716,7 @@ The `experiments` plugin SHALL provide the four engines-level commands and the t
 
 ### Requirement: README lists the engines commands
 
-The plugin `README.md` SHALL list the four new commands alongside the existing patch/minor/major rows.
+The plugin `README.md` SHALL list the four new engines-level commands alongside the existing patch/minor/major rows.
 
 #### Scenario: README documents the engines row
 
@@ -757,7 +758,7 @@ The deep-update family SHALL use three distinct, non-colliding artifact names to
 - `changeset.md` — a per-project concrete apply plan (target file paths, before/after snippets, exact old/new strings).
 - Claude Code **plan mode** — the harness feature only.
 
-No pipeline artifact SHALL be named `plan.md`.
+No pipeline artifact of the deep-update family SHALL be named `plan.md`.
 
 #### Scenario: No artifact named plan.md
 
@@ -788,7 +789,7 @@ Within the deep-update family's command and skill prose, the word "plan"/"planni
 
 ### Requirement: Retained legacy plan names
 
-These retained legacy names SHALL be carved out: the run-directory storage path `~/.claude/experiments/plans/` and its derived terms ("plan directory", "plan-dir", `planDirName` — kept for on-disk compatibility), and the `## PR plan` section name produced by `partition-breaking-changes`.
+In the deep-update family's command and skill prose, these retained legacy names SHALL be carved out of the reservation of the word "plan" for plan mode: the run-directory storage path `~/.claude/experiments/plans/` and its derived terms ("plan directory", "plan-dir", `planDirName` — kept for on-disk compatibility), and the `## PR plan` section name produced by `partition-breaking-changes`.
 
 #### Scenario: Plan directory
 
@@ -810,10 +811,10 @@ The reservation of the word "plan" SHALL extend to the knowledge root (`~/.claud
 
 Under the knowledge root the vocabulary SHALL be run, knowledge, note and hub.
 
-#### Scenario: New heading
+#### Scenario: Names under the knowledge root
 
-- **WHEN** a heading is added to a file under the knowledge root
-- **THEN** it speaks of run, knowledge, note or hub
+- **WHEN** examining the names used under the knowledge root
+- **THEN** the naming vocabulary is run, knowledge, note and hub
 
 ---
 
@@ -904,7 +905,7 @@ The main SHALL NOT load run-note bodies, package-hub bodies, or `outcome.json` i
 
 ### Requirement: Install output stays on disk
 
-`ncu`/install output SHALL be redirected to on-disk logs; the main SHALL receive a digest and, on failure only, a bounded tail (at most ~40 lines). During a deep-update run, verbatim streaming of `ncu`/install output into the main conversation SHALL NOT occur.
+During a deep-update run, `ncu`/install output SHALL be redirected to on-disk logs; the main SHALL receive a digest and, on failure only, a bounded tail (at most ~40 lines). Verbatim streaming of `ncu`/install output into the main conversation SHALL NOT occur.
 
 #### Scenario: Install output goes to disk, not the main window
 
@@ -914,7 +915,7 @@ The main SHALL NOT load run-note bodies, package-hub bodies, or `outcome.json` i
 
 ### Requirement: One line per knowledge step
 
-Knowledge recall and knowledge persistence SHALL each contribute exactly one line to the main. Recall's line SHALL be selected from the authoritative recall result: `Knowledge: no base at <root>` when `baseAbsent` is true; `Knowledge: recall failed (<reason>)` when `error` is present or no usable matcher result exists; otherwise `Knowledge: <e> exact, <o> overlap, <p> prior, <r> related of <n> packages`.
+During a deep-update run, knowledge recall and knowledge persistence SHALL each contribute exactly one line to the main. Recall's line SHALL be selected from the authoritative recall result: `Knowledge: no base at <root>` when `baseAbsent` is true; `Knowledge: recall failed (<reason>)` when `error` is present or no usable matcher result exists; otherwise `Knowledge: <e> exact, <o> overlap, <p> prior, <r> related of <n> packages`.
 
 #### Scenario: Knowledge steps contribute one digest line each
 
@@ -925,16 +926,16 @@ Knowledge recall and knowledge persistence SHALL each contribute exactly one lin
 
 ### Requirement: Persistence line
 
-Persistence's line SHALL be `Knowledge: persisted <runId> → <root> (<p> packages, <h> hubs, <d> distilled, status <ok|draft>)`, or `Knowledge: not persisted (<reason>)` when persistence is skipped or fails.
+During a deep-update run, the line of knowledge persistence SHALL be `Knowledge: persisted <runId> → <root> (<p> packages, <h> hubs, <d> distilled, status <ok|draft>)`, or `Knowledge: not persisted (<reason>)` when persistence is skipped or fails.
 
 #### Scenario: Persistence skipped
 
-- **WHEN** knowledge persistence is skipped
+- **WHEN** knowledge persistence is skipped in a deep-update run
 - **THEN** its only line is `Knowledge: not persisted (<reason>)`
 
 ### Requirement: Knowledge notes are read and written outside the main
 
-The per-package summaries that fill the run notes and package hubs SHALL be written by a subagent, and every other read of note or run content for knowledge purposes SHALL happen inside a script or a subagent.
+During a deep-update run, the per-package summaries that fill the run notes and package hubs SHALL be written by a subagent, and every other read of note or run content for knowledge purposes SHALL happen inside a script or a subagent.
 
 #### Scenario: Summaries of a run
 
@@ -984,7 +985,7 @@ The human approval gate SHALL be owned by the orchestrator, not by the teammate'
 
 ### Requirement: Human approval gate interface
 
-The per-project human approval gate SHALL default to the orchestrator's plan mode as its review/iteration surface: the orchestrator enters plan mode, presents the changeset via the plan-approval flow, and on approval leaves plan mode and delegates the apply to the teammate rather than implementing in the main. In either case the gate SHALL block for the human, and approval SHALL result in delegating the apply to the teammate.
+The per-project human approval gate SHALL default to the orchestrator's plan mode as its review/iteration surface: the orchestrator enters plan mode, presents the changeset via the plan-approval flow, and on approval leaves plan mode and delegates the apply to the teammate rather than implementing in the main. In either case (plan mode or the fallback interface) the gate SHALL block for the human, and approval SHALL result in delegating the apply to the teammate.
 
 #### Scenario: Primary — plan mode used only to gate
 

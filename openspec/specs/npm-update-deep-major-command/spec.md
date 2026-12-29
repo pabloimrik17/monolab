@@ -47,7 +47,7 @@ The command SHALL raise the `apply-all` / `apply-bumps-only` / `pick-subset` / `
 
 ### Requirement: Deep-major bumps per set or per bucket
 
-For `apply-all`/`apply-bumps-only`/`pick-subset`(with bumps) it SHALL apply bumps by invoking `apply-npm-updates` exactly once per bucket-or-set — one invocation over the whole accepted set when isolation is `none`, or one invocation per bucket into that bucket's workdir (in `suggestedMergeOrder`) under `per-bucket-worktree` isolation — each with `target: "major"` and an **empty** `overrideCommands` set (the deep path consults NO override registry).
+For `apply-all`/`apply-bumps-only`/`pick-subset`(with bumps) the command SHALL apply bumps by invoking `apply-npm-updates` exactly once per bucket-or-set — one invocation over the whole accepted set when isolation is `none`, or one invocation per bucket into that bucket's workdir (in `suggestedMergeOrder`) under `per-bucket-worktree` isolation — each with `target: "major"` and an **empty** `overrideCommands` set (the deep path consults NO override registry).
 
 #### Scenario: Two buckets in worktrees
 

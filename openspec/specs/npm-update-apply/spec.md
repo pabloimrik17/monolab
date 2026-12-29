@@ -58,7 +58,7 @@ The apply spec SHALL have these inputs:
 #### Scenario: Working directory of the caller
 
 - **WHEN** the skill runs with a `cwd` other than the caller's directory
-- **THEN** every `Bash` invocation runs in `cwd` and the caller's shell state is not changed
+- **THEN** every `Bash` invocation runs in `cwd` or uses absolute `--packageFile` paths, and the caller's shell state is not changed
 
 ### Requirement: Target input
 
@@ -98,7 +98,7 @@ The apply spec SHALL accept these inputs:
 
 ### Requirement: Default catalog source
 
-When `catalogSource` is omitted the skill SHALL assume the legacy pnpm default — `{ sourceFile: "pnpm-workspace.yaml", manager: "pnpm", field: { kind: "default" } }` — preserving byte-identical behavior for existing pnpm callers.
+When a `catalogEdits` element omits `catalogSource`, the skill SHALL assume the legacy pnpm default — `{ sourceFile: "pnpm-workspace.yaml", manager: "pnpm", field: { kind: "default" } }` — preserving byte-identical behavior for existing pnpm callers.
 
 #### Scenario: catalogEdits without catalogSource defaults to pnpm
 
@@ -159,7 +159,7 @@ The skill SHALL NOT touch any consumer `package.json` entry that is a `catalog:`
 
 ### Requirement: pnpm catalog edits
 
-The skill SHALL do this for **pnpm** (`catalogSource.manager === "pnpm"` or omitted): in `pnpm-workspace.yaml`, locate the catalog block from `catalogSource.field` — `{ kind: "default" }` (or omitted `catalogSource`) → the top-level `catalog:` block; `{ kind: "named", name }` → the `catalogs.<name>` block under the `catalogs:` map — then locate the `name` key within that block and replace its value.
+For each **pnpm** element of `catalogEdits` (`catalogSource.manager === "pnpm"` or omitted), the skill SHALL do this: in `pnpm-workspace.yaml`, locate the catalog block from `catalogSource.field` — `{ kind: "default" }` (or omitted `catalogSource`) → the top-level `catalog:` block; `{ kind: "named", name }` → the `catalogs.<name>` block under the `catalogs:` map — then locate the `name` key within that block and replace its value with the exact version.
 
 #### Scenario: pnpm named catalog pinned
 
@@ -169,7 +169,7 @@ The skill SHALL do this for **pnpm** (`catalogSource.manager === "pnpm"` or omit
 
 ### Requirement: pnpm catalog edits with a repeated token
 
-When the `name: <version>` token is not unique within the file (the same dep appears in more than one catalog block, e.g. `catalog.react` and `catalogs.react17.react`), the `Edit` match SHALL include enough surrounding context (neighboring keys or the enclosing block's opening line) to scope the replacement to the block resolved from `catalogSource.field`.
+When the `name: <version>` token is not unique within `pnpm-workspace.yaml` (the same dep appears in more than one catalog block, e.g. `catalog.react` and `catalogs.react17.react`), the `Edit` match SHALL include enough surrounding context (neighboring keys or the enclosing block's opening line) to scope the replacement to the block resolved from `catalogSource.field`.
 
 #### Scenario: pnpm non-unique catalog token scoped to resolved block
 
@@ -178,7 +178,7 @@ When the `name: <version>` token is not unique within the file (the same dep app
 
 ### Requirement: Bun catalog edits
 
-The skill SHALL do this for **bun** (`catalogSource.manager === "bun"`): in the root `package.json` identified by `catalogSource.sourceFile`, locate the catalog block from `catalogSource.field` — `{ kind: "default" }` → the `catalog` map; `{ kind: "named", name }` → `catalogs.<name>` — nested under `workspaces` when `underWorkspaces` is `true`. Replace the matched `"name": "<version>"` token with the exact target via a targeted `Edit`.
+For each **bun** element of `catalogEdits` (`catalogSource.manager === "bun"`), the skill SHALL do this: in the root `package.json` identified by `catalogSource.sourceFile`, locate the catalog block from `catalogSource.field` — `{ kind: "default" }` → the `catalog` map; `{ kind: "named", name }` → `catalogs.<name>` — nested under `workspaces` when `underWorkspaces` is `true`. Replace the matched `"name": "<version>"` token with the exact target via a targeted `Edit`.
 
 #### Scenario: Bun default catalog pinned in package.json
 
@@ -198,7 +198,7 @@ The skill SHALL do this for **bun** (`catalogSource.manager === "bun"`): in the 
 
 ### Requirement: Bun catalog edits with a repeated token
 
-For Bun, if the version token is non-unique within the file, the `Edit` match SHALL include enough surrounding context to scope it to the resolved block.
+For Bun, if the version token is non-unique within the root `package.json`, the `Edit` match SHALL include enough surrounding context to scope it to the resolved block.
 
 #### Scenario: Same dependency in two Bun catalogs
 

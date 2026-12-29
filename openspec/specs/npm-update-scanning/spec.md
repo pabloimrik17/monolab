@@ -189,11 +189,11 @@ The skill SHALL tolerate a non-JSON banner line preceding the payload (e.g. `Usi
 
 After running ncu on every manifest, the skill SHALL post-process catalog sources according to the detected package manager, because ncu emits no records for deps declared as `catalog:*` (they carry no version) and does not rewrite catalog sources.
 
-If the max filtered version was held back by age, `skippedByReleaseAge: true` SHALL be set (both PMs).
+If the max filtered version of a catalog dependency was held back by age, `skippedByReleaseAge: true` SHALL be set on its record (both PMs: pnpm and bun).
 
 #### Scenario: Catalog candidate too young
 
-- **WHEN** the newest version of a catalog dependency in its band is younger than the threshold
+- **WHEN** the newest version of a catalog dependency in its band is younger than the threshold and an older eligible version is emitted
 - **THEN** its record carries `skippedByReleaseAge: true`
 
 ### Requirement: pnpm catalog records
@@ -224,7 +224,7 @@ The pnpm catalog blocks and record shapes SHALL be:
 
 ### Requirement: pnpm catalog source fields
 
-Every pnpm record SHALL carry `sourceFile: "pnpm-workspace.yaml"` and `catalogSource = { sourceFile: "pnpm-workspace.yaml", manager: "pnpm", field }`. pnpm has no `underWorkspaces` concept, so `underWorkspaces` SHALL be absent on pnpm records.
+Every pnpm catalog record SHALL carry `sourceFile: "pnpm-workspace.yaml"` and `catalogSource = { sourceFile: "pnpm-workspace.yaml", manager: "pnpm", field }`. pnpm has no `underWorkspaces` concept, so `underWorkspaces` SHALL be absent on pnpm catalog records.
 
 #### Scenario: pnpm record without underWorkspaces
 
@@ -233,7 +233,7 @@ Every pnpm record SHALL carry `sourceFile: "pnpm-workspace.yaml"` and `catalogSo
 
 ### Requirement: Bun catalog records
 
-**bun** — when the PM is `bun`, the skill SHALL parse catalog sources in the root `package.json` and emit records with the same filtering (`level` + `minimumReleaseAge` + `npm view`).
+**bun** — when the PM is `bun`, the skill SHALL parse catalog sources in the root `package.json` and emit records with the same filtering as the pnpm catalog records (`level` + `minimumReleaseAge` + `npm view`).
 
 #### Scenario: Bun default catalog bumped
 
@@ -255,7 +255,7 @@ The Bun catalog blocks and record shapes SHALL be:
 
 ### Requirement: Bun catalog source fields
 
-Every Bun record SHALL carry `sourceFile` = the repo-root-relative path of the root `package.json` and `catalogSource = { sourceFile, manager: "bun", field, underWorkspaces: boolean }`, where `underWorkspaces` reflects whether the block lives under `workspaces`.
+Every Bun catalog record SHALL carry `sourceFile` = the repo-root-relative path of the root `package.json` and `catalogSource = { sourceFile, manager: "bun", field, underWorkspaces: boolean }`, where `underWorkspaces` reflects whether the block lives under `workspaces`.
 
 #### Scenario: Bun catalog under workspaces
 
@@ -387,7 +387,7 @@ If `devEngines.runtime.node` and `engines.node` disagree on the major, the skill
 
 ### Requirement: Clamped or omitted @types/node record
 
-When an age-eligible `@types/node` target exists within the allowed major and above current, the record SHALL be emitted at that newest eligible target and carry `clampedTo: { rule: "engine-major", from: <the-dropped-higher-target> }`. When no such target exists, the record SHALL be omitted entirely (no bump) and a warning naming `@types/node` and the blocked major SHALL be pushed; an omitted record carries no `clampedTo`.
+For an `@types/node` candidate whose major exceeds the target Node major: when an age-eligible target exists within the allowed major and above current, the record SHALL be emitted at that newest eligible target and carry `clampedTo: { rule: "engine-major", from: <the-dropped-higher-target> }`; when no such target exists, the record SHALL be omitted entirely (no bump) and a warning naming `@types/node` and the blocked major SHALL be pushed; an omitted record carries no `clampedTo`.
 
 #### Scenario: Major crossing lowered to an eligible in-band target
 

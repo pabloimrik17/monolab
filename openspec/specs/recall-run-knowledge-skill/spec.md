@@ -82,7 +82,7 @@ When the base exists but yields no hit and no related entry, the complete result
 
 ### Requirement: A run without a knowledge root is otherwise unchanged
 
-When the resolved knowledge root does not exist, the run SHALL be byte-for-byte today's run plus that one digest line: no `priorKnowledge` SHALL be passed to the workflow, no prompt block SHALL be appended, and no `## Prior runs` section SHALL appear in the dossier.
+When the resolved knowledge root does not exist, the run SHALL be byte-for-byte today's run plus the one digest line `Knowledge: no base at <root>`: no `priorKnowledge` SHALL be passed to the workflow, no prompt block SHALL be appended, and no `## Prior runs` section SHALL appear in the dossier.
 
 #### Scenario: Run otherwise unchanged
 
@@ -98,12 +98,12 @@ For every scanned package the skill SHALL classify the current `(from → to)` r
 
 #### Scenario: Each class once
 
-- **WHEN** four scanned packages have an equal range, an intersecting range, an earlier range, and no same-name hit but a hub in the same `bucketKey`
+- **WHEN** the base holds, for four scanned packages, the same range, a range that intersects and is not equal, a range that ends at or before the current `from`, and no same-name hit but a hub of another package in the same `bucketKey`
 - **THEN** they are classified `exact`, `overlap`, `prior` and `related`
 
 ### Requirement: The `exact` and `prior` classes
 
-The conditions of these classes SHALL be:
+For a candidate with the same `name` as the scanned package, the conditions of these classes SHALL be:
 
 - `exact` — `prior.from == cur.from && prior.to == cur.to`. The hit SHALL carry `delta: null` and SHALL direct the research subagent to copy the hub's `### Universal` section instead of researching the package.
 - `prior` — `prior.to <= cur.from`. The hit SHALL contribute applicability only, from the hub's `### Applied`, and SHALL NOT contribute findings.
@@ -122,7 +122,7 @@ The conditions of these classes SHALL be:
 
 ### Requirement: The `overlap` class
 
-`overlap` — the ranges intersect and are not equal. The hit SHALL carry a `delta` naming the sub-range or sub-ranges of the current range that the prior range does not cover, or `null` when the prior range covers the current range. A non-null `delta` SHALL restrict fresh research to that delta; a null `delta` SHALL direct the subagent to read the prior section and research nothing beyond it.
+`overlap` — the candidate has the same `name` as the scanned package, and the prior and current ranges intersect and are not equal. The hit SHALL carry a `delta` naming the sub-range or sub-ranges of the current range that the prior range does not cover, or `null` when the prior range covers the current range. A non-null `delta` SHALL restrict fresh research to that delta; a null `delta` SHALL direct the subagent to read the prior section and research nothing beyond it.
 
 #### Scenario: Intersecting range classifies as overlap with a delta
 
@@ -239,7 +239,7 @@ Absent-base, failure, and empty-match results remain complete at the caller but 
 
 ### Requirement: The recall output reaches the workflow unchanged
 
-When eligible, the skill SHALL pass the recall output object unchanged to `parallel-research-workflow` as its optional `priorKnowledge` input. It SHALL NOT reshape, trim or summarise the object on the way, and it SHALL NOT inject prior text into subagent prompts by any route other than that input.
+When `baseAbsent` is false, `error` is absent, and at least one of `hits[]` or `related[]` is non-empty, the skill SHALL pass the recall output object unchanged to `parallel-research-workflow` as its optional `priorKnowledge` input. It SHALL NOT reshape, trim or summarise the object on the way, and it SHALL NOT inject prior text into subagent prompts by any route other than that input.
 
 #### Scenario: Object reaches the workflow unchanged
 
@@ -296,7 +296,7 @@ The single disk write recall MAY cause is the index-only rebuild performed by `b
 
 ### Requirement: A failed recall does not abort the run
 
-A failure of the index rebuild SHALL NOT abort the run; it SHALL degrade to no `priorKnowledge` and the `recall failed` digest.
+A failure of the index rebuild that recall performs before matching SHALL NOT abort the run; it SHALL degrade to no `priorKnowledge` and the `recall failed` digest.
 
 #### Scenario: Recall failure is non-fatal
 

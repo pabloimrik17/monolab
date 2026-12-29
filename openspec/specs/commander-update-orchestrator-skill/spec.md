@@ -129,7 +129,7 @@ When `projectsFilter` is unset and the registry has at least one project (after 
 
 ### Requirement: Free-form project selection from 4 projects on
 
-In the project selection, with **`N ≥ 4`** (the project options plus `all` no longer fit the 4-option cap) — the skill SHALL fall back to a free-form selection message (no `AskUserQuestion`): print the selectable projects as a numbered `<name> — <path>` list and ask for a comma-separated list of names (or `all`). Unknown names re-prompt with the valid list; an empty response cancels.
+In the project selection, when the selectable-project count is **`N ≥ 4`** (the project options plus `all` no longer fit the 4-option cap), the skill SHALL fall back to a free-form selection message (no `AskUserQuestion`): print the selectable projects as a numbered `<name> — <path>` list and ask for a comma-separated list of names (or `all`). Unknown names re-prompt with the valid list; an empty response cancels.
 
 #### Scenario: Picker overflow falls back to free-form selection
 
@@ -278,7 +278,7 @@ For each aggregated package, the skill SHALL compute `proposedTarget` as the **m
 
 ### Requirement: Version conflict flag
 
-The skill SHALL flag the package with `conflict: true` when at least one occurrence's declared range (`currentVersion` interpreted as a range) does NOT include the chosen `proposedTarget`. Range admission is determined by standard semver `satisfies(proposedTarget, currentVersion)` semantics.
+The skill SHALL flag an aggregated package with `conflict: true` when at least one occurrence's declared range (`currentVersion` interpreted as a range) does NOT include the chosen `proposedTarget`. Range admission is determined by standard semver `satisfies(proposedTarget, currentVersion)` semantics.
 
 #### Scenario: Range that does not include the target
 
@@ -422,7 +422,7 @@ The skill SHALL NOT auto-apply without an explicit option selection.
 
 ### Requirement: Shallow `pick-subset`
 
-For `pick-subset`, the skill SHALL parse the user's response by splitting on commas and newlines, validate every name is in the plan's `packages[].name` set, and reject invalid names with a re-prompt that lists the valid set. If the resulting set is empty after exclusion, the skill SHALL exit with `All updates excluded; nothing to apply.` and perform no apply.
+In the shallow confirmation gate, `pick-subset` accepts a free-form package-name list to exclude before apply. The skill SHALL parse the user's response by splitting on commas and newlines, validate every name is in the plan's `packages[].name` set, and reject invalid names with a re-prompt that lists the valid set. If the resulting set is empty after exclusion, the skill SHALL exit with `All updates excluded; nothing to apply.` and perform no apply.
 
 #### Scenario: pick-subset narrows the plan
 
@@ -465,7 +465,7 @@ If the per-project subset is empty (every package skipped/overridden out for thi
 
 ### Requirement: Apply spec of each project
 
-For each project, the skill SHALL build the resolved single-project apply spec for this project — generic `package.json` occurrences as `manifestBumps`, `pnpm-workspace.yaml` occurrences as `catalogEdits` (using `effectiveTarget`), interpolated `run-override` commands touching this project as `overrideCommands` (declaration order), and `skipInstall` per the install-skip rule — and invoke the `npm-update-apply` skill **once** with `target: <target>` and `cwd: <record.path>`.
+For each project whose subset is not empty, the skill SHALL build the resolved single-project apply spec — generic `package.json` occurrences as `manifestBumps`, `pnpm-workspace.yaml` occurrences as `catalogEdits` (using `effectiveTarget`), interpolated `run-override` commands touching this project as `overrideCommands` (declaration order), and `skipInstall` per the install-skip rule — and invoke the `npm-update-apply` skill **once** with `target: <target>` and `cwd: <record.path>`.
 
 #### Scenario: Bumps and catalog edits in one spec
 
@@ -554,7 +554,7 @@ The cross-project summary SHALL also have these sections, rendered conditionally
 
 ### Requirement: Next steps and empty sections in the summary
 
-The cross-project summary SHALL also have these sections, rendered conditionally:
+The cross-project summary SHALL also have this section:
 
 - **`Suggested next steps (not executed):`** — bullets reading `Run your test suite in each modified project.`, `Run lint / typecheck in each modified project.`, `Review changes (\`git diff\`) and commit per project.`. Always present.
 
@@ -617,7 +617,7 @@ The skill SHALL write to the knowledge root only on the `apply-*` paths — `app
 
 When `mode === "deep"`, the skill SHALL insert a research step between Step 6 (version alignment) and Step 7 (dossier gate rendering).
 
-The workflow's phase 0 (stale-cleanup), phase 1 (changelogs), phase 2 (research), phase 3 (integrity), phase 4 (dossier synthesis) all run within this single invocation. The skill SHALL NOT advance the workflow's phases on its behalf.
+The research workflow's phase 0 (stale-cleanup), phase 1 (changelogs), phase 2 (research), phase 3 (integrity), phase 4 (dossier synthesis) all run within the single invocation of step 6.5.4. The skill SHALL NOT advance the workflow's phases on its behalf.
 
 #### Scenario: Dossier synthesis runs inside the single workflow invocation
 
@@ -627,7 +627,7 @@ The workflow's phase 0 (stale-cleanup), phase 1 (changelogs), phase 2 (research)
 
 ### Requirement: Step 6.5.1 — Deduplicated package set
 
-In step 6.5.1, the skill SHALL build a deduplicated package set from the post-policy `CrossProjectPlan.packages` — one `updates[]` record per unique package, carrying the package's `name`, the chosen `effectiveTarget` as `targetVersion`, the most-common `currentVersion` across occurrences as `currentVersion`, a synthetic `location: "cross-project"`, and a synthetic `sourceFile: "cross-project"`. The deduplication SHALL preserve the package set sort order (alphabetical by name) from Step 7.
+In step 6.5.1 of deep mode, the skill SHALL build a deduplicated package set from the post-policy `CrossProjectPlan.packages` — one `updates[]` record per unique package, carrying its `name`, the chosen `effectiveTarget` as `targetVersion`, the most-common `currentVersion` across occurrences as `currentVersion`, a synthetic `location: "cross-project"`, and a synthetic `sourceFile: "cross-project"`. The deduplication SHALL preserve the package set sort order (alphabetical by name) from Step 7.
 
 #### Scenario: Package in two projects
 
@@ -636,7 +636,7 @@ In step 6.5.1, the skill SHALL build a deduplicated package set from the post-po
 
 ### Requirement: Steps 6.5.2 and 6.5.3 — Research groups and scan input
 
-In step 6.5.2, the skill SHALL invoke `experiments:group-packages-for-research` with the deduplicated package set. Capture the `groups[]` and `warnings[]` outputs. Append the warnings to the orchestrator's running list for the summary. In step 6.5.3, the skill SHALL build a synthetic `ScanResult` value for the workflow input (`packageManager` union or `"mixed"`, `repoType: "workspace"`, the deduplicated `updates`, the running `warnings`) — unchanged.
+In step 6.5.2 of deep mode, the skill SHALL invoke `experiments:group-packages-for-research` with the deduplicated package set. Capture the `groups[]` and `warnings[]` outputs. Append the warnings to the orchestrator's running list for the summary. In step 6.5.3, the skill SHALL build a synthetic `ScanResult` value for the workflow input (`packageManager` union or `"mixed"`, `repoType: "workspace"`, the deduplicated `updates`, the running `warnings`) — unchanged.
 
 #### Scenario: Grouping warnings kept
 
@@ -645,7 +645,7 @@ In step 6.5.2, the skill SHALL invoke `experiments:group-packages-for-research` 
 
 ### Requirement: Step 6.5.3b — Recall prior run knowledge
 
-Between 6.5.3 and 6.5.4 the skill SHALL invoke `recall-run-knowledge` with the `groups[]` emitted by 6.5.2, the `level`, and `mode: cross-project`, and SHALL pass its result unchanged into 6.5.4 as the workflow's optional `priorKnowledge` input only when `baseAbsent` is false, `error` is absent, and a hit or related entry exists.
+In deep mode, between 6.5.3 and 6.5.4 the skill SHALL invoke `recall-run-knowledge` with the `groups[]` emitted by 6.5.2, the `level`, and `mode: cross-project`, and SHALL pass its result unchanged into 6.5.4 as the workflow's optional `priorKnowledge` input only when `baseAbsent` is false, `error` is absent, and a hit or related entry exists.
 
 #### Scenario: Usable hit passed on
 
@@ -665,7 +665,7 @@ The recall step SHALL sit after grouping — it consumes the emitted groups' `bu
 
 ### Requirement: One recall digest
 
-The skill SHALL NOT open a run note or a package hub: it SHALL surface exactly one recall digest — the count line on success, `Knowledge: no base at <root>` when `baseAbsent` is true, or `Knowledge: recall failed (<reason>)` when `error` is present or no usable matcher result exists.
+In step 6.5.3b of deep mode, the skill SHALL NOT open a run note or a package hub: it SHALL surface exactly one recall digest — the count line on success, `Knowledge: no base at <root>` when `baseAbsent` is true, or `Knowledge: recall failed (<reason>)` when `error` is present or no usable matcher result exists.
 
 #### Scenario: Recall failed
 
@@ -674,7 +674,7 @@ The skill SHALL NOT open a run note or a package hub: it SHALL surface exactly o
 
 ### Requirement: Recall without a knowledge base
 
-When the knowledge base is absent, recall SHALL preserve the complete `{ root, baseAbsent: true, hits: [], related: [], summary }` result and 6.5.4 SHALL be invoked with no `priorKnowledge` input, leaving the rest of the deep run byte-for-byte as it was before this step existed. A failure result remains complete at the caller and is also omitted from `priorKnowledge`.
+When the knowledge base is absent, recall SHALL preserve the complete `{ root, baseAbsent: true, hits: [], related: [], summary }` result and 6.5.4 SHALL be invoked with no `priorKnowledge` input, leaving the rest of the deep run byte-for-byte as it was before the recall step existed. A failure result remains complete at the caller and is also omitted from `priorKnowledge`.
 
 #### Scenario: Absent knowledge base leaves the deep run unchanged
 
@@ -684,7 +684,7 @@ When the knowledge base is absent, recall SHALL preserve the complete `{ root, b
 
 ### Requirement: Step 6.5.4 — Research workflow invocation
 
-In step 6.5.4, the skill SHALL invoke `experiments:parallel-research-workflow` with `{ groups, level, scanResult, priorKnowledge, mode: "cross-project", slugOverride: "commander-deep-<level>" }`, omitting `priorKnowledge` when the knowledge base is absent. Capture the absolute plan-dir path emitted by the workflow.
+In step 6.5.4 of deep mode, the skill SHALL invoke `experiments:parallel-research-workflow` with `{ groups, level, scanResult, priorKnowledge, mode: "cross-project", slugOverride: "commander-deep-<level>" }`, omitting `priorKnowledge` when the knowledge base is absent. Capture the absolute plan-dir path emitted by the workflow.
 
 #### Scenario: Workflow inputs
 
@@ -718,11 +718,11 @@ In the deep-mode dossier gate, the digest SHALL NOT include the `## Changelogs` 
 
 ### Requirement: Orchestrator-owned sections after the digest
 
-The skill's Step 7 SHALL append the orchestrator-owned sections in this order after the digest:
+When `mode === "deep"`, the skill's Step 7 SHALL append the orchestrator-owned sections in this order after the digest:
 
-    - `**Warnings:**` heading with each warning as a `-` bullet, when the orchestrator's `warnings[]` is non-empty.
-    - `**Skipped (scan-failed) (<N>):**` heading with `<name>: <error>` bullets, when `scanFailed[]` is non-empty.
-    - `**Skipped (path missing) (<N>):**` heading with `<name> — <path>` bullets, when `pathMissing[]` is non-empty.
+- `**Warnings:**` heading with each warning as a `-` bullet, when the orchestrator's `warnings[]` is non-empty.
+- `**Skipped (scan-failed) (<N>):**` heading with `<name>: <error>` bullets, when `scanFailed[]` is non-empty.
+- `**Skipped (path missing) (<N>):**` heading with `<name> — <path>` bullets, when `pathMissing[]` is non-empty.
 
 #### Scenario: Deep-mode digest combines workflow output with orchestrator drift sections
 
@@ -760,9 +760,9 @@ Shallow mode (`mode === "shallow"` or absent) preserves its three-option gate (`
 
 The options of the deep-mode confirmation gate SHALL mean, besides `pick-subset`:
 
-    - `apply-all` — proceed with the entire (post-policy, post-override) plan, INCLUDING the post-bumps per-project changeset gate round.
-    - `apply-bumps-only` — apply bumps + overrides + installs sequentially per project, but SKIP the changeset gate round entirely.
-    - `cancel` — exit without modifying any file.
+- `apply-all` — proceed with the entire (post-policy, post-override) plan, INCLUDING the post-bumps per-project changeset gate round.
+- `apply-bumps-only` — apply bumps + overrides + installs sequentially per project, but SKIP the changeset gate round entirely.
+- `cancel` — exit without modifying any file.
 
 #### Scenario: apply-bumps-only skips the changeset gate round
 
@@ -839,7 +839,7 @@ For each eligible project, sequentially, the skill SHALL run the per-project app
 
 ### Requirement: Reconnaissance and pre-gate check of a changeset round
 
-For each project, the changeset gate round SHALL first:
+For each eligible project, the changeset gate round SHALL first:
 
   1. Spawn a single apply teammate whose turn-1 task is reconnaissance over the dossier bullets affecting the project (classifying each as applicable, with the concrete edit, or inapplicable, with a one-sentence reason) and writing `changeset.md` under the run directory — with no source-file modification.
   2. Run the deterministic pre-gate check (source untouched); on violation, abort the project without opening the gate.
@@ -852,7 +852,7 @@ For each project, the changeset gate round SHALL first:
 
 ### Requirement: Gate and teardown of a changeset round
 
-After the pre-gate check, the changeset gate round SHALL:
+Once the pre-gate check passes, the changeset gate round SHALL:
 
   3. Present the changeset through the orchestrator-owned human gate. On approval, send the still-alive teammate the proceed instruction; the teammate applies the edits; the orchestrator verifies the applied result on disk. On reject-with-feedback, relay the feedback for revision and re-present.
   4. Tear the teammate down via `TaskStop` when the project's round completes.
@@ -864,7 +864,7 @@ After the pre-gate check, the changeset gate round SHALL:
 
 ### Requirement: Changeset rejected at the gate
 
-When the gate is rejected for a project, the skill SHALL print `Improvements rejected at the changeset gate. No improvement edits applied; bumps are preserved.` for that project and continue to the next.
+When the changeset gate is rejected for a project, the skill SHALL print `Improvements rejected at the changeset gate. No improvement edits applied; bumps are preserved.` for that project and continue to the next.
 
 #### Scenario: Gate rejection preserves bumps and skips improvements
 
@@ -885,7 +885,7 @@ Step 10b.5 SHALL fire whenever at least one project reached apply through Step 1
 
 ### Requirement: Run phase written at both apply boundaries
 
-Step 10b.5 SHALL write `_meta.json.phase` as `"done"` atomically (temp sibling, then rename); `"executing"` SHALL have been written the same way before the first bump mechanism invocation or improvement-only Step 10b round.
+Step 10b.5 SHALL first write `_meta.json.phase` as `"done"` atomically (temp sibling, then rename); `"executing"` SHALL have been written the same way before the first bump mechanism invocation or improvement-only Step 10b round.
 
 #### Scenario: Phase written at both apply boundaries
 
@@ -895,7 +895,7 @@ Step 10b.5 SHALL write `_meta.json.phase` as `"done"` atomically (temp sibling, 
 
 ### Requirement: Outcome object of the run
 
-Step 10b.5 SHALL assemble the outcome object (the store's `outcome.json` shape, without `recordedAt`) carrying `runId`, `level`, `mode`, the selected `gateOption`, and **one `projects[]` entry per project** that reached apply — either through its bump mechanism or an improvement-only Step 10b gate.
+After writing the run phase, Step 10b.5 SHALL assemble the outcome object (the store's `outcome.json` shape, without `recordedAt`) carrying `runId`, `level`, `mode`, the selected `gateOption`, and **one `projects[]` entry per project** that reached apply — either through its bump mechanism or an improvement-only Step 10b gate.
 
 #### Scenario: One entry per project
 
@@ -923,7 +923,7 @@ When no bump mechanism ran for an improvement-only project, `bumps` SHALL be the
 
 ### Requirement: One persistence call per run
 
-Step 10b.5 SHALL invoke `persist-run-knowledge` with `{ runDir, outcome }` **exactly once for the whole run** — one run note covering every project, never one invocation per project; the skill stamps `recordedAt` and writes `<plan-dir>/outcome.json`, the orchestrator SHALL NOT write it — and surface its one-line digest for the Step 11 `Knowledge:` line.
+Once the outcome object is assembled, and unless "Runs that are not persisted" applies, Step 10b.5 SHALL invoke `persist-run-knowledge` with `{ runDir, outcome }` **exactly once for the whole run** — one run note covering every project, never one invocation per project; the skill stamps `recordedAt` and writes `<plan-dir>/outcome.json`, the orchestrator SHALL NOT write it — and surface its one-line digest for the Step 11 `Knowledge:` line.
 
 #### Scenario: Run over three projects
 
@@ -932,7 +932,7 @@ Step 10b.5 SHALL invoke `persist-run-knowledge` with `{ runDir, outcome }` **exa
 
 ### Requirement: Runs that are not persisted
 
-The skill SHALL skip persistence, emitting `Knowledge: not persisted (<reason>)` and nothing else, when the user selected `cancel`, when the run ended in any `abort`, or when the run-level `outcome` derived from the assembled outcome object is `failed` (no project's `bumps.failure` is absent or `null`). A project whose changeset reported `Applicable (0)` SHALL still be persisted.
+In deep mode, the skill SHALL skip persistence, emitting `Knowledge: not persisted (<reason>)` and nothing else, when the user selected `cancel`, when the run ended in any `abort`, or when the run-level `outcome` derived from the assembled outcome object is `failed` (no project's `bumps.failure` is absent or `null`). A project whose changeset reported `Applicable (0)` SHALL still be persisted.
 
 #### Scenario: Run where every project failed is not persisted
 

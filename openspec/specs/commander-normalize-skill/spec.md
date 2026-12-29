@@ -165,9 +165,9 @@ Terms dropped because they are in `excludes` SHALL NOT appear in this list (they
 
 ### Requirement: Dropped Terms Across Subprojects
 
-For `repoType == "multi-monorepo"`, `droppedTerms` SHALL be the deduplicated union of step-2 drops across the top-level input AND every subproject input, computed within the single skill invocation. Callers SHALL NOT merge `droppedTerms` across multiple invocations.
+For `repoType == "multi-monorepo"`, `droppedTerms` SHALL be the deduplicated union of step-2 drops that are NOT in `excludes`, across the top-level input AND every subproject input, computed within the single skill invocation. Callers SHALL NOT merge `droppedTerms` across multiple invocations.
 
 #### Scenario: Term dropped in two subprojects
 
-- **WHEN** for `repoType == "multi-monorepo"`, step 2 drops the same term in two subprojects
+- **WHEN** for `repoType == "multi-monorepo"`, step 2 drops the same term, which is not in `excludes`, in two subprojects
 - **THEN** `droppedTerms` holds that term once, computed within the single skill invocation

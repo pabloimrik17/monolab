@@ -102,7 +102,7 @@ Each project record SHALL accept the following optional fields:
 
 #### Scenario: Record without optional fields
 
-- **WHEN** a record holds neither `specialRules` nor `monorepoRoot`
+- **WHEN** a record holds every required field but neither `specialRules` nor `monorepoRoot`
 - **THEN** it is a valid record
 
 ### Requirement: Records Without repoType Remain Readable
@@ -292,10 +292,12 @@ The `update(name, patch)` operation SHALL:
 
 ### Requirement: Update Operation Rejects an Invalid Patch
 
-The `update(name, patch)` operation SHALL:
+When the target is registered, the `update(name, patch)` operation SHALL:
 
 1. Reject with `"field '<f>' is not editable"` if the patch contains a key outside the editable set `{ keywords, description, specialRules, repoType }`.
 2. Reject with `"invalid repoType: <value>"` if `patch.repoType` is present and not exactly one of `"single-repo"`, `"monorepo"`, `"multi-monorepo"`.
+
+`update` SHALL NOT modify the file when rejecting a patch.
 
 #### Scenario: Non-editable field rejected
 

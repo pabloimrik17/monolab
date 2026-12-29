@@ -25,7 +25,8 @@ The skill SHALL test patterns in the following priority order and use the first 
 
 ### Requirement: Pattern Detection After the First Three
 
-When priorities 1 to 3 do not match, the skill SHALL go on, in the same way, with:
+When priorities 1 to 3 do not match, the skill SHALL use the first match of these, in order:
+
 | Priority | ID | Pattern | Example |
 |---|---|---|---|
 | 4 | h1-date | `# ver (date)` | `# 21.2.0 (2026-02-11)` |
