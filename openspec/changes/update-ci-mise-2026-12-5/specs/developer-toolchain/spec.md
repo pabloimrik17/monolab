@@ -16,7 +16,7 @@
 
 ### Requirement: CI installs a pinned, verified mise
 
-CI SHALL install mise at a version pinned in the workflow, through an action pinned by commit SHA, without a `sha256` input so the action keeps verifying mise's release signature. Every workflow step that installs mise SHALL pin the same mise version and the same action version. Renovate SHALL bump that pinned version. Every CI installation SHALL install all tools in locked mode with the mise action cache disabled. Only `~/.cache/mise/downloads-cas` SHALL be cached for mise, keyed by runner OS, architecture and the hash of `mise.lock`.
+CI SHALL install mise at a version pinned in the workflow, through an action pinned by commit SHA, without a `sha256` input so the action keeps verifying mise's release signature. Every workflow step that installs mise SHALL pin the same mise version and the same action version. Renovate SHALL bump that pinned version. Every CI installation SHALL install all tools in locked mode with the mise action cache disabled.
 
 #### Scenario: CI run
 
@@ -35,7 +35,7 @@ CI SHALL install mise at a version pinned in the workflow, through an action pin
 
 ### Requirement: Git hooks run External tools through mise
 
-The pre-commit and pre-push hooks SHALL run `mise install` in locked mode, then check every lock platform with `mise lock --check` and invoke the path returned by `mise which gitleaks`. A failed install, check or lookup SHALL stop the hook before the scan. OSV-Scanner SHALL run from its `mise which` path, and a failed lookup SHALL only warn; tools lint-staged starts SHALL use `mise x`. Each hook SHALL fail with a one-line hint to install mise when mise is missing. Developers SHALL need no setup step beyond installing mise: no `prepare` script and no trust step.
+The pre-commit and pre-push hooks SHALL run `mise install` in locked mode, then check every lock platform with `mise lock --check` and invoke the path returned by `mise which gitleaks`. A failed install, check or lookup SHALL stop the hook before the scan. OSV-Scanner SHALL run from its `mise which` path, and a failed lookup SHALL only warn; tools lint-staged starts SHALL use `mise x`. Each hook SHALL fail with a one-line hint to install mise when mise is missing.
 
 #### Scenario: First push after cloning
 
@@ -46,11 +46,6 @@ The pre-commit and pre-push hooks SHALL run `mise install` in locked mode, then 
 
 - **WHEN** a push changes `pnpm-lock.yaml` and OSV-Scanner finds advisories or fails
 - **THEN** the hook prints a message and the push continues
-
-#### Scenario: Clone that mise does not trust yet
-
-- **WHEN** a developer commits or pushes from a fresh clone without having run `mise trust`
-- **THEN** the hook installs the tools, checks `mise.lock` and runs Gitleaks
 
 #### Scenario: Same-named binary on PATH
 
@@ -87,3 +82,21 @@ In every run of the CI workflow, and in every CVE scan that runs the scanner, CI
 
 - **WHEN** every pin in `mise.toml` has a complete entry for every platform in `mise.lock`
 - **THEN** the check passes without network access and changes no file
+
+### Requirement: Git hooks need no setup beyond mise
+
+Developers SHALL need no setup step beyond installing mise: no `prepare` script and no trust step.
+
+#### Scenario: Clone that mise does not trust yet
+
+- **WHEN** a developer commits or pushes from a fresh clone without having run `mise trust`
+- **THEN** the hook installs the tools, checks `mise.lock` and runs Gitleaks
+
+### Requirement: mise download cache in CI
+
+Only `~/.cache/mise/downloads-cas` SHALL be cached for mise, keyed by runner OS, architecture and the hash of `mise.lock`.
+
+#### Scenario: Cache of a CI job
+
+- **WHEN** a CI job saves its mise cache
+- **THEN** only `~/.cache/mise/downloads-cas` is saved, under a key made of the runner OS, the architecture and the hash of `mise.lock`

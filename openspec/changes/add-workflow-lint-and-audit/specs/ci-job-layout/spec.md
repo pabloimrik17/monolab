@@ -4,7 +4,7 @@
 
 ### Requirement: Checks run in parallel jobs
 
-The CI workflow SHALL run its checks in separate jobs that start at the same time: a lint job (workspace integrity, export checks, config checks, OpenSpec validation, lint and the fallow audit), a tests job (every test target, type checks and coverage artifacts), a build job (build, bundle analysis and mutation testing), a cve job (the CVE gate, defined in its own reusable workflow), a secrets job (the Secret scan over the full history) and a workflows job (the Workflow lint and the Workflow audit).
+The CI workflow SHALL run its checks in separate jobs that start together: a lint job (workspace integrity, export checks, config checks, OpenSpec validation, lint and the fallow audit), a tests job (every test target, type checks and coverage artifacts), a build job (build, bundle analysis and mutation testing), a cve job (the CVE gate, defined in its own reusable workflow), a secrets job (the Secret scan over the full history) and a workflows job (the Workflow lint and the Workflow audit).
 
 #### Scenario: Pull request run
 
