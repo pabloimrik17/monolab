@@ -14,8 +14,8 @@ export const useMount = (onMount: () => Promise<void> | void): void => {
         async function execute(): Promise<void> {
             try {
                 await onMount();
-            } catch (err) {
-                console.error("[useMount] error", err);
+            } catch (error) {
+                console.error("[useMount] error", error);
             }
         }
         void execute();

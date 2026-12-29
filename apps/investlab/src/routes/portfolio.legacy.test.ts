@@ -22,9 +22,7 @@ describe("portfolio", () => {
         it("answers 503 with a service-unavailable message when the API is down", async () => {
             const { loader } = await import("./portfolio");
 
-            const response = await loader({} as Route.LoaderArgs).catch(
-                (thrown: unknown) => thrown,
-            );
+            const response = await loader({} as Route.LoaderArgs).catch((error: unknown) => error);
 
             expect(response).toBeInstanceOf(Response);
             expect((response as Response).status).toBe(503);

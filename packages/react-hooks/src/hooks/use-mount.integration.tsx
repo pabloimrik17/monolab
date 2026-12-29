@@ -10,7 +10,7 @@ describe("useMount", () => {
     });
 
     interface TestComponentProps {
-        onMount: () => void;
+        onMount: () => Promise<void> | void;
     }
 
     const TestComponent: FC<TestComponentProps> = ({ onMount }) => {
@@ -18,7 +18,7 @@ describe("useMount", () => {
 
         useMount(() => {
             setMounted(true);
-            onMount();
+            void onMount();
         });
 
         return <div data-testid="status">{mounted ? "mounted" : "not-mounted"}</div>;
@@ -26,8 +26,8 @@ describe("useMount", () => {
 
     test("useMount executes callback once after mount in real browser", async () => {
         let callCount = 0;
-        const onMount = () => {
-            callCount++;
+        const onMount = (): void => {
+            callCount += 1;
         };
 
         const screen = await render(<TestComponent onMount={onMount} />);
@@ -37,17 +37,19 @@ describe("useMount", () => {
     });
 
     test("useMount with async callback in browser", async () => {
-        let resolved = false;
-        const asyncOnMount = async () => {
-            await new Promise((resolve) => setTimeout(resolve, 10));
-            resolved = true;
+        let isResolved = false;
+        const asyncOnMount = async (): Promise<void> => {
+            await new Promise((resolve) => {
+                setTimeout(resolve, 10);
+            });
+            isResolved = true;
         };
 
         const screen = await render(<TestComponent onMount={asyncOnMount} />);
 
         await vi.waitFor(
             () => {
-                expect(resolved).toBe(true);
+                expect(isResolved).toBe(true);
             },
             { timeout: 100 },
         );

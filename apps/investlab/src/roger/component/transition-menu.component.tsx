@@ -19,7 +19,7 @@ export const TransitionMenu: FC<TransitionMenuProps> = ({ transitions, onChoose 
     useEffect(() => {
         if (!open) return;
         const close = () => panel.current?.hidePopover();
-        window.addEventListener("scroll", close, true);
+        window.addEventListener("scroll", close, { capture: true });
         window.addEventListener("resize", close);
         return () => {
             window.removeEventListener("scroll", close, true);
@@ -64,7 +64,9 @@ export const TransitionMenu: FC<TransitionMenuProps> = ({ transitions, onChoose 
                 id={id}
                 className="roger-menu"
                 onBeforeToggle={place}
-                onToggle={(event) => setOpen(event.newState === "open")}
+                onToggle={(event) => {
+                    setOpen(event.newState === "open");
+                }}
                 onBlur={(event) => {
                     const next = event.relatedTarget;
                     if (next && !panel.current?.contains(next) && next !== trigger.current) {

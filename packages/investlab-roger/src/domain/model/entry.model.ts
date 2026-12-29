@@ -72,7 +72,7 @@ function isCalendarDate(value: string): boolean {
     );
 }
 
-function breaks<T>(value: T | undefined, isValid: (value: T) => boolean): boolean {
+function isPresentButInvalid<T>(value: T | undefined, isValid: (value: T) => boolean): boolean {
     return value !== undefined && !isValid(value);
 }
 
@@ -80,23 +80,23 @@ const PRICE_RULE = `must be greater than 0 and at most ${PRICE_MAX}, with at mos
 const COMMISSION_RULE = `must be 0 or more and at most ${COMMISSION_MAX}, with at most ${COMMISSION_DECIMALS} decimals`;
 const DATE_RULE = "must be a calendar date (YYYY-MM-DD)";
 
-const VALUE_RULES: ReadonlyArray<readonly [(values: EntryValues) => boolean, string]> = [
-    [({ entryPrice }) => breaks(entryPrice, isPrice), `Entry price ${PRICE_RULE}`],
-    [({ exitPrice }) => breaks(exitPrice, isPrice), `Exit price ${PRICE_RULE}`],
+const VALUE_RULES: readonly (readonly [(values: EntryValues) => boolean, string])[] = [
+    [({ entryPrice }) => isPresentButInvalid(entryPrice, isPrice), `Entry price ${PRICE_RULE}`],
+    [({ exitPrice }) => isPresentButInvalid(exitPrice, isPrice), `Exit price ${PRICE_RULE}`],
     [
-        ({ quantity }) => breaks(quantity, isQuantity),
+        ({ quantity }) => isPresentButInvalid(quantity, isQuantity),
         `Quantity must be a whole number above 0 and at most ${QUANTITY_MAX}`,
     ],
     [
-        ({ buyCommission }) => breaks(buyCommission, isCommission),
+        ({ buyCommission }) => isPresentButInvalid(buyCommission, isCommission),
         `Buy commission ${COMMISSION_RULE}`,
     ],
     [
-        ({ sellCommission }) => breaks(sellCommission, isCommission),
+        ({ sellCommission }) => isPresentButInvalid(sellCommission, isCommission),
         `Sell commission ${COMMISSION_RULE}`,
     ],
-    [({ buyDate }) => breaks(buyDate, isCalendarDate), `Buy date ${DATE_RULE}`],
-    [({ sellDate }) => breaks(sellDate, isCalendarDate), `Sell date ${DATE_RULE}`],
+    [({ buyDate }) => isPresentButInvalid(buyDate, isCalendarDate), `Buy date ${DATE_RULE}`],
+    [({ sellDate }) => isPresentButInvalid(sellDate, isCalendarDate), `Sell date ${DATE_RULE}`],
     [
         ({ buyDate, sellDate }) =>
             buyDate !== undefined && sellDate !== undefined && sellDate < buyDate,

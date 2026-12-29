@@ -1,5 +1,5 @@
 import { inject, injectable } from "inversify";
-import { type ResultAsync, errAsync } from "neverthrow";
+import { errAsync, type ResultAsync } from "neverthrow";
 import { MenuItemNotFoundError as MenuItemNotFoundErrorClass } from "../errors.ts";
 import { TOKENS } from "../tokens.ts";
 import type { MenuItemNotFoundError, PersistenceError, ValidationError } from "../errors.ts";
@@ -28,11 +28,9 @@ export class UpdateMenuItemUseCase {
             }
 
             const updateResult = menuItem.update(props);
-            if (updateResult.isErr()) {
-                return errAsync(updateResult.error);
-            }
-
-            return this.menuItemRepo.update(menuItem);
+            return updateResult.isErr()
+                ? errAsync(updateResult.error)
+                : this.menuItemRepo.update(menuItem);
         });
     }
 }

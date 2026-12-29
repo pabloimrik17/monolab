@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import {
+    TOKENS,
     type CloseSessionUseCase,
     type CreateSessionUseCase,
     type GetActiveSessionsUseCase,
@@ -7,7 +8,6 @@ import {
     type GetSessionByCodeUseCase,
     type GetSessionByIdUseCase,
     type GetSessionOrdersUseCase,
-    TOKENS,
 } from "@m0n0lab/qup-domain";
 import { errorJson } from "../errors/error-mapping.ts";
 import { adminOnly } from "../middleware/admin-only.ts";

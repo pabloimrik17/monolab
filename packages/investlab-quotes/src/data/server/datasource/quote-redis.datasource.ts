@@ -54,12 +54,12 @@ export class QuoteRedisDatasource {
             toPersistenceError,
         ).map((values) => {
             const result = new Map<string, Quote>();
-            symbols.forEach((symbol, i) => {
+            for (const [i, symbol] of symbols.entries()) {
                 const quote = parseQuote(values[i] ?? null);
                 if (quote !== null) {
                     result.set(symbol, quote);
                 }
-            });
+            }
             return result;
         });
     }

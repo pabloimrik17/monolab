@@ -57,33 +57,33 @@ export class EntryRouteHarness extends ApiHarness {
         return this.fake(ROGER.EntryDelete, errAsync(error));
     }
 
-    listEntries(query = "") {
+    async listEntries(query = "") {
         return this.reply(this.request(`/roger/entries${query}`), entryListDtoSchema);
     }
 
-    createEntry(body: unknown) {
+    async createEntry(body: unknown) {
         return this.reply(this.json("/roger/entries", "POST", body), entryDtoSchema);
     }
 
-    editEntry(id: string, body: unknown) {
+    async editEntry(id: string, body: unknown) {
         return this.reply(this.json(`/roger/entries/${id}`, "PUT", body), entryDtoSchema);
     }
 
-    deleteEntry(id: string) {
+    async deleteEntry(id: string) {
         return this.reply(
             this.request(`/roger/entries/${id}`, { method: "DELETE" }),
             z.undefined(),
         );
     }
 
-    transition(id: string, body: unknown) {
+    async transition(id: string, body: unknown) {
         return this.reply(
             this.json(`/roger/entries/${id}/transitions`, "POST", body),
             entryDtoSchema,
         );
     }
 
-    reEnter(id: string, body: unknown) {
+    async reEnter(id: string, body: unknown) {
         return this.reply(
             this.json(`/roger/entries/${id}/re-entries`, "POST", body),
             entryDtoSchema,

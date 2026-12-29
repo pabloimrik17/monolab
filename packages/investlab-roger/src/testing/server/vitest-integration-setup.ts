@@ -11,7 +11,7 @@ import {
 } from "@m0n0lab/investlab-platform/server";
 
 /** Postgres refuses to clone a template another clone is reading, so clones take turns. */
-const CLONE_LOCK = 4_242;
+const CLONE_LOCK = 4242;
 
 const UNREACHABLE_DATABASE_URL = "postgres://investlab:investlab@127.0.0.1:1/investlab";
 
@@ -67,5 +67,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
     await Promise.all([container.unbindAllAsync(), containerWithDatabaseDown.unbindAllAsync()]);
-    await onServer((client) => client.query(`DROP DATABASE IF EXISTS ${database} WITH (FORCE)`));
+    await onServer(async (client) =>
+        client.query(`DROP DATABASE IF EXISTS ${database} WITH (FORCE)`),
+    );
 });

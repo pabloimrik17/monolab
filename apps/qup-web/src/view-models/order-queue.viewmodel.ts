@@ -91,7 +91,9 @@ export class OrderQueueViewModel extends BaseViewModel {
     // The host's own mutations still land optimistically: the refetch only has to cover
     // other people's changes, so the buttons stay as responsive as they were.
     private patchOrder(orderId: string, changes: Partial<OrderDto>): void {
-        this._orders[1]((prev) => prev.map((o) => (o.id === orderId ? { ...o, ...changes } : o)));
+        this._orders[1]((previous) =>
+            previous.map((o) => (o.id === orderId ? { ...o, ...changes } : o)),
+        );
     }
 
     private createStream(): LiveStream {

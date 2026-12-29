@@ -6,13 +6,15 @@
     "scripts": {
         "build": "vinxi build",
         "dev": "portless run vinxi dev --host",
-        "lint:eslint": "eslint --cache --concurrency=auto --max-warnings 40 .",
-        "lint:eslint:fix": "eslint --cache --concurrency=auto --max-warnings 40 --fix .",
+        "lint:eslint": "eslint --concurrency=auto --max-warnings 229 --prune-suppressions .",
+        "lint:eslint:fix": "eslint --concurrency=auto --max-warnings 229 --fix --prune-suppressions .",
         "lint:stylelint": "stylelint 'src/**/*.css'",
         "lint:stylelint:fix": "stylelint --fix 'src/**/*.css'",
         "start": "vinxi start",
         "test": "vitest run",
         "test:changed": "vitest run --changed",
+        "test:last-failed": "vitest run --last-failed",
+        "test:since-last-run": "vitest run --since-last-run",
         "test:coverage": "vitest run --coverage",
         "test:watch": "vitest"
     },

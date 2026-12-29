@@ -285,6 +285,9 @@ uncommitted changes) and `:watch` variants, plus `:coverage` when it runs code
 (not type tests), e.g. `test:integration:changed`. `test`, `test:changed`,
 `test:coverage` and `test:watch` run every test type of the package at once.
 
+- `:last-failed` reruns the tests that failed last, except type tests; exit 0 can mean no test ran.
+- `:since-last-run` reruns the test files affected since they last ran. Browser and type tests always rerun, so react-hooks and react-clean have only the all-kinds `test:since-last-run`.
+
 ```bash
 pnpm --filter @m0n0lab/react-hooks run test
 pnpm --filter @m0n0lab/react-hooks run test:unit:changed
@@ -337,7 +340,7 @@ test("hook executes in real browser", () => {
 ### Configuration
 
 - **Project configs**: `packages/*/vitest.config.ts`, `apps/*/vitest.config.ts`
-- **Shared settings**: `@m0n0lab/vitest-config` (`clearMocks`, `restoreMocks`,
+- **Shared settings**: `@m0n0lab/vitest-config` (`restoreMocks`,
   `unstubEnvs`, `unstubGlobals`, `maxConcurrency: 10`), merged into every
   config with `mergeConfig(sharedConfig, ...)`
 - **Browser mode**: `headlessChromium()` from `@m0n0lab/vitest-config/browser`
@@ -351,6 +354,12 @@ Tests run automatically in CI via Nx Cloud distribution:
 - Distributed across 3 agents for optimal performance
 
 ## Quality & Testing
+
+### Recorded ESLint hits
+
+Each package with a `lint:eslint` script records the ESLint hits it still has in `eslint-suppressions.json`, as a count per file and rule. Lint passes with those hits; a file with more hits of a rule than its count fails.
+
+`lint:eslint`, `lint:eslint:fix` and the pre-commit hook lower the counts by themselves when you fix a recorded hit. The hook leaves the updated `eslint-suppressions.json` unstaged: commit it yourself, in a later commit. CI fails while a branch leaves a lowered count uncommitted.
 
 ### Mutation Testing
 

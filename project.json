@@ -13,6 +13,7 @@
             "cache": true,
             "inputs": [
                 "{projectRoot}/*.config.ts",
+                "{projectRoot}/eslint.clean-architecture.ts",
                 "{projectRoot}/tsconfig.node.json",
                 "sharedGlobals"
             ],

@@ -33,7 +33,7 @@ export function entryToRow(entry: Entry): EntryInsert {
         id: entry.id,
         instrumentId: entry.instrumentId,
         state: entry.state,
-        entryPrice: entry.entryPrice.toString(),
+        entryPrice: String(entry.entryPrice),
         quantity: entry.quantity ?? null,
         buyCommission: entry.buyCommission?.toString() ?? null,
         buyDate: entry.buyDate ?? null,

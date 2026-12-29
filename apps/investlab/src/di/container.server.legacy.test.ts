@@ -8,7 +8,7 @@ import {
     PortfolioItemListUseCase,
     PortfolioItemUpdateUseCase,
 } from "@m0n0lab/investlab-portfolio/client";
-import { QUOTES, QuoteListUseCase } from "@m0n0lab/investlab-quotes/client";
+import { QuoteListUseCase, QUOTES } from "@m0n0lab/investlab-quotes/client";
 import { createContainer } from "./container.server";
 
 describe("createContainer", () => {

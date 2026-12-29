@@ -60,9 +60,11 @@ export function givenCatalog(...instruments: InstrumentDto[]): void {
     investlabApi.use(
         http.get(`${API_URL}/instruments`, () => HttpResponse.json(instruments)),
         http.post(`${API_URL}/instruments`, async ({ request }) => {
-            const { symbol, quotable, ...details } = createInstrumentDtoSchema.parse(
-                await request.json(),
-            );
+            const {
+                symbol,
+                quotable = true,
+                ...details
+            } = createInstrumentDtoSchema.parse(await request.json());
             const normalized = symbol.toUpperCase();
             if (instruments.some((instrument) => instrument.symbol === normalized)) {
                 return failure(409, "INSTRUMENT_ALREADY_EXISTS", "Instrument already exists");
@@ -71,7 +73,7 @@ export function givenCatalog(...instruments: InstrumentDto[]): void {
                 id: randomUUID(),
                 symbol: normalized,
                 ...details,
-                quotable: quotable ?? true,
+                quotable: quotable,
             };
             return HttpResponse.json(recorded, { status: 201 });
         }),

@@ -25,8 +25,7 @@ async function post<T>(path: string, body?: unknown, admin = false): Promise<T> 
         body: body ? JSON.stringify(body) : null,
     });
     if (!res.ok) throw new Error(`POST ${path} failed: ${res.status}`);
-    if (res.status === 204) return undefined as T;
-    return res.json() as Promise<T>;
+    return res.status === 204 ? (undefined as T) : (res.json() as Promise<T>);
 }
 
 async function patch(path: string, body: unknown, admin = false): Promise<void> {

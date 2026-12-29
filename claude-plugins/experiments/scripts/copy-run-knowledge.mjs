@@ -5,16 +5,16 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from "node:path";
 import {
     appendPreimageMarker,
-    buildRunMarker,
     bucketKeyFromGroupId,
+    buildRunMarker,
     CHANGESET_STATUSES,
     emptySlot,
     findSectionMarker,
     findSlots,
     isSlotUnfilled,
+    pkgSlug as packageSlug,
     parseFrontmatter,
     parseResearchPackages,
-    pkgSlug,
     resolveKnowledgeRoot,
     serializeFrontmatter,
     stripPreimageMarker,
@@ -35,12 +35,31 @@ function parseArgs(argv) {
     const args = { synthetic: false };
     for (let i = 0; i < argv.length; i++) {
         const a = argv[i];
-        if (a === "--run-dir") args.runDir = argv[++i];
-        else if (a === "--outcome") args.outcome = argv[++i];
-        else if (a === "--outcome-file") args.outcomeFile = argv[++i];
-        else if (a === "--synthetic") args.synthetic = true;
-        else if (a === "--root") args.root = argv[++i];
-        else fail(`unknown argument "${a}"`);
+        switch (a) {
+            case "--run-dir": {
+                args.runDir = argv[++i];
+                break;
+            }
+            case "--outcome": {
+                args.outcome = argv[++i];
+                break;
+            }
+            case "--outcome-file": {
+                args.outcomeFile = argv[++i];
+                break;
+            }
+            case "--synthetic": {
+                args.synthetic = true;
+                break;
+            }
+            case "--root": {
+                args.root = argv[++i];
+                break;
+            }
+            default: {
+                fail(`unknown argument "${a}"`);
+            }
+        }
     }
     if (!args.runDir) fail("--run-dir <dir> is required");
     if (args.outcome && args.outcomeFile) fail("pass only one of --outcome or --outcome-file");
@@ -53,8 +72,9 @@ function readJson(path) {
 
 function readJsonArg(value) {
     const trimmed = value.trim();
-    if (trimmed.startsWith("{") || trimmed.startsWith("[")) return JSON.parse(trimmed);
-    return readJson(value);
+    return trimmed.startsWith("{") || trimmed.startsWith("[")
+        ? JSON.parse(trimmed)
+        : readJson(value);
 }
 
 /** Classifies clean, mixed, failed, and empty project outcomes. */
@@ -62,7 +82,7 @@ export function computeRunOutcome(outcome) {
     if (!outcome.projects || outcome.projects.length === 0) return "empty";
     const failures = outcome.projects.map((p) => p.bumps?.failure ?? null);
     if (failures.every((f) => f === null)) return "applied";
-    if (failures.some((f) => f === null)) return "partial";
+    if (failures.includes(null)) return "partial";
     return "failed";
 }
 
@@ -77,8 +97,9 @@ function parseChangesetCounts(content) {
 
 function hasApplyLog(runDir) {
     const logsDir = join(runDir, "logs");
-    if (!existsSync(logsDir)) return false;
-    return readdirSync(logsDir).some((f) => /^apply-.*\.log$/.test(f));
+    return existsSync(logsDir)
+        ? readdirSync(logsDir).some((f) => /^apply-.*\.log$/.test(f))
+        : false;
 }
 
 function reconstructedProject(projectName, cf, runDir) {
@@ -141,8 +162,9 @@ function reconstructedProjects(runDir, meta, changesetFiles) {
         if (!hasApplyLog(runDir)) return [];
         return crossProjectNames(runDir).map((name) => reconstructedProject(name, null, runDir));
     }
-    if (changesetFiles.length === 0 && !hasApplyLog(runDir)) return [];
-    return [reconstructedProject(meta.slug, changesetFiles[0] ?? null, runDir)];
+    return changesetFiles.length === 0 && !hasApplyLog(runDir)
+        ? []
+        : [reconstructedProject(meta.slug, changesetFiles[0] ?? null, runDir)];
 }
 
 export function reconstructOutcome(runDir, meta) {
@@ -169,8 +191,9 @@ function findChangesetFiles(runDir) {
         .sort()
         .flatMap((project) => {
             const absPath = join(base, project, "changeset.md");
-            if (!existsSync(absPath)) return [];
-            return [{ project, relPath: `changesets/${project}/changeset.md`, absPath }];
+            return existsSync(absPath)
+                ? { project, relPath: `changesets/${project}/changeset.md`, absPath }
+                : [];
         });
 }
 
@@ -203,14 +226,14 @@ function collectPackages(groups) {
         const parsedByName = new Map(
             parseResearchPackages(g.researchContent).map((p) => [p.name, p]),
         );
-        for (const pkg of g.packages) {
-            if (byName.has(pkg.name)) continue;
-            byName.set(pkg.name, {
-                name: pkg.name,
-                from: pkg.from,
-                to: pkg.to,
+        for (const package_ of g.packages) {
+            if (byName.has(package_.name)) continue;
+            byName.set(package_.name, {
+                name: package_.name,
+                from: package_.from,
+                to: package_.to,
                 groupId: g.groupId,
-                research: parsedByName.get(pkg.name) ?? null,
+                research: parsedByName.get(package_.name) ?? null,
             });
         }
     }
@@ -268,9 +291,9 @@ function bootstrapVault(root) {
 function copyFileInto(runDir, destDir, relPath) {
     const src = join(runDir, relPath);
     if (!existsSync(src)) return;
-    const dest = join(destDir, relPath);
-    mkdirSync(dirname(dest), { recursive: true });
-    writeFileSync(dest, readFileSync(src));
+    const destination = join(destDir, relPath);
+    mkdirSync(dirname(destination), { recursive: true });
+    writeFileSync(destination, readFileSync(src));
 }
 
 function copyAllowlisted(runDir, destDir, groups, changesetFiles) {
@@ -300,19 +323,19 @@ function lineTitle(line) {
 function titlePackageName(line) {
     return lineTitle(line)
         .replace(/^\[[^\]]+\]\s*/, "")
-        .split(/\s+/)[0];
+        .split(/\s+/, 1)[0];
 }
 
 /** Extracts exact-package titles from H3 or bullet changeset entries. */
 function extractSectionTitles(content, headingRe, packageName) {
-    let inSection = false;
+    let isInSection = false;
     const lines = [];
     for (const line of content.split("\n")) {
         if (/^## /.test(line)) {
-            inSection = headingRe.test(line);
+            isInSection = headingRe.test(line);
             continue;
         }
-        if (inSection) lines.push(line);
+        if (isInSection) lines.push(line);
     }
     const entryRe = lines.some((l) => /^### /.test(l)) ? /^### / : /^-\s/;
     return lines
@@ -334,7 +357,7 @@ function outcomeEntriesForChangeset(cf, projects) {
 function buildHubAppliedInfo(packageName, changesetFiles, projects) {
     if (changesetFiles.length === 0) return { text: "no changeset", anyApplicable: false };
     const blocks = [];
-    let anyApplicable = false;
+    let hasAnyApplicable = false;
     for (const cf of changesetFiles) {
         const content = readFileSync(cf.absPath, "utf8");
         const applicableTitles = extractSectionTitles(content, /^## Applicable/, packageName);
@@ -344,7 +367,7 @@ function buildHubAppliedInfo(packageName, changesetFiles, projects) {
             packageName,
         ).length;
         if (applicableTitles.length === 0 && inapplicableCount === 0) continue;
-        if (applicableTitles.length > 0) anyApplicable = true;
+        if (applicableTitles.length > 0) hasAnyApplicable = true;
         const outcomeEntries = outcomeEntriesForChangeset(cf, projects);
         const statuses = [
             ...new Set(outcomeEntries.map((entry) => changesetStatusText(entry.changeset?.status))),
@@ -354,12 +377,15 @@ function buildHubAppliedInfo(packageName, changesetFiles, projects) {
                 `#### ${outcomeEntries[0]?.projectName ?? cf.project ?? "project"}`,
                 "",
                 ...(statuses.length > 0 ? [`- changeset: ${statuses.join(", ")}`] : []),
-                `- applicable: ${applicableTitles.length ? applicableTitles.join("; ") : "none"}`,
+                `- applicable: ${applicableTitles.length > 0 ? applicableTitles.join("; ") : "none"}`,
                 `- inapplicable: ${inapplicableCount ? `${inapplicableCount} title(s)` : "none"}`,
             ].join("\n"),
         );
     }
-    return { text: blocks.length ? blocks.join("\n\n") : "_no findings_", anyApplicable };
+    return {
+        text: blocks.length > 0 ? blocks.join("\n\n") : "_no findings_",
+        anyApplicable: hasAnyApplicable,
+    };
 }
 
 function packageOutcomeWord({ text, anyApplicable }) {
@@ -391,8 +417,8 @@ function carryFilledSlots(oldContent, newContent) {
 function replaceOrAppendSection(body, runId, newSection) {
     const lines = body.split("\n");
     const headingIdxs = [];
-    for (let i = 0; i < lines.length; i++) {
-        if (/^## /.test(lines[i])) headingIdxs.push(i);
+    for (const [i, line] of lines.entries()) {
+        if (/^## /.test(line)) headingIdxs.push(i);
     }
     for (let h = 0; h < headingIdxs.length; h++) {
         const start = headingIdxs[h];
@@ -409,7 +435,7 @@ function replaceOrAppendSection(body, runId, newSection) {
 }
 
 function maxVersionString(ranges) {
-    return ranges.map((r) => r.split("..")[1]).reduce((a, b) => (compare(a, b) >= 0 ? a : b));
+    return ranges.map((r) => r.split("..", 2)[1]).reduce((a, b) => (compare(a, b) >= 0 ? a : b));
 }
 
 function upsertHub(existingContent, params) {
@@ -619,31 +645,35 @@ export function copyRunKnowledge({ runDir, outcome = null, synthetic = false, ro
     let distillCount = 0;
     let noResearchCount = 0;
 
-    for (const pkg of packages) {
-        const slug = pkgSlug(pkg.name);
+    for (const package_ of packages) {
+        const slug = packageSlug(package_.name);
         const hubRelPath = `packages/${slug}.md`;
         const hubAbsPath = join(knowledgeRoot, hubRelPath);
         const existing = existsSync(hubAbsPath)
             ? stripPreimageMarker(readFileSync(hubAbsPath, "utf8"))
             : null;
-        const researchMissing = pkg.research === null;
-        const distillNeeded = !researchMissing && universalContent(pkg.research) === null;
+        const isResearchMissing = package_.research === null;
+        const isDistillNeeded = !isResearchMissing && universalContent(package_.research) === null;
         const universalText =
-            researchMissing || distillNeeded ? null : universalContent(pkg.research);
-        const appliedInfo = buildHubAppliedInfo(pkg.name, changesetFiles, resolvedOutcome.projects);
+            isResearchMissing || isDistillNeeded ? null : universalContent(package_.research);
+        const appliedInfo = buildHubAppliedInfo(
+            package_.name,
+            changesetFiles,
+            resolvedOutcome.projects,
+        );
 
         const updated = upsertHub(existing, {
-            name: pkg.name,
-            from: pkg.from,
-            to: pkg.to,
+            name: package_.name,
+            from: package_.from,
+            to: package_.to,
             runId: meta.planDirName,
             level: meta.level,
             mode: meta.mode,
             createdAt: meta.createdAt,
             synthetic,
             universalText,
-            distillNeeded,
-            researchMissing,
+            distillNeeded: isDistillNeeded,
+            researchMissing: isResearchMissing,
             appliedText: appliedInfo.text,
         });
         mkdirSync(dirname(hubAbsPath), { recursive: true });
@@ -651,12 +681,12 @@ export function copyRunKnowledge({ runDir, outcome = null, synthetic = false, ro
 
         hubs.push(hubRelPath);
         slotCount += 2; // ### Universal + ### Summary
-        if (distillNeeded) distillCount += 1;
-        if (researchMissing) noResearchCount += 1;
+        if (isDistillNeeded) distillCount += 1;
+        if (isResearchMissing) noResearchCount += 1;
         packageRows.push({
-            name: pkg.name,
-            from: pkg.from,
-            to: pkg.to,
+            name: package_.name,
+            from: package_.from,
+            to: package_.to,
             hubPath: hubRelPath,
             outcome: packageOutcomeWord(appliedInfo),
         });
@@ -723,9 +753,9 @@ const invokedDirectly =
 if (invokedDirectly) {
     try {
         main();
-    } catch (err) {
+    } catch (error) {
         // Configuration errors return one line, never a stack trace.
-        process.stderr.write(`Error: ${err?.message ?? err}\n`);
+        process.stderr.write(`Error: ${error?.message ?? error}\n`);
         process.exit(2);
     }
 }

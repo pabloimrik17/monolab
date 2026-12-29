@@ -1,0 +1,87 @@
+{
+  "src/application/client/use-case/portfolio-item-create.use-case.integration.ts": {
+    "@typescript-eslint/no-unsafe-assignment": {
+      "count": 2
+    }
+  },
+  "src/application/server/use-case/portfolio-item-delete.use-case.integration.ts": {
+    "unicorn/no-non-function-verb-prefix": {
+      "count": 1
+    }
+  },
+  "src/data/client/query/portfolio-item-list-api.query.ts": {
+    "unicorn/no-array-callback-reference": {
+      "count": 1
+    }
+  },
+  "src/data/server/repository/portfolio-item-pg.repository.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 3
+    },
+    "unicorn/no-array-callback-reference": {
+      "count": 1
+    }
+  },
+  "src/data/shared/dto/portfolio-item.dto.legacy.test.ts": {
+    "unicorn/no-non-function-verb-prefix": {
+      "count": 1
+    },
+    "unicorn/prefer-string-repeat": {
+      "count": 2
+    }
+  },
+  "src/data/shared/dto/portfolio-item.dto.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 3
+    },
+    "unicorn/no-non-function-verb-prefix": {
+      "count": 1
+    }
+  },
+  "src/domain/model/portfolio-item.model.test.ts": {
+    "unicorn/prefer-early-return": {
+      "count": 5
+    },
+    "unicorn/prefer-string-repeat": {
+      "count": 1
+    }
+  },
+  "src/domain/model/portfolio-item.model.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 4
+    },
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 1
+    },
+    "array-callback-return": {
+      "count": 1
+    },
+    "eqeqeq": {
+      "count": 2
+    },
+    "no-eq-null": {
+      "count": 2
+    },
+    "unicorn/consistent-class-member-order": {
+      "count": 1
+    }
+  },
+  "src/testing/client/given.ts": {
+    "@typescript-eslint/explicit-function-return-type": {
+      "count": 2
+    },
+    "unicorn/no-non-function-verb-prefix": {
+      "count": 1
+    }
+  },
+  "src/testing/server/vitest-integration-global-setup.ts": {
+    "unicorn/prefer-url-href": {
+      "count": 1
+    }
+  },
+  "src/testing/server/vitest-integration-setup.ts": {
+    "unicorn/prefer-url-href": {
+      "count": 1
+    }
+  }
+}
