@@ -8,12 +8,16 @@ The `/experiments:commander-update-deep-engines` command is the deep cross-proje
 
 ### Requirement: Command location, frontmatter, and invocation contract
 
-The `experiments` plugin SHALL include a slash command at `claude-plugins/experiments/commands/commander-update-deep-engines.md` with YAML frontmatter declaring a non-empty `description`, invocable as `/experiments:commander-update-deep-engines`. The command SHALL accept no positional arguments and no flags; stray input is reported with a one-line warning, not an early exit. It is the deep cross-project sibling of `/experiments:commander-update-deep-major` and the cross-project counterpart of `/experiments:npm-update-deep-engines`.
+The `experiments` plugin SHALL include a slash command at `claude-plugins/experiments/commands/commander-update-deep-engines.md` with YAML frontmatter declaring a non-empty `description`, invocable as `/experiments:commander-update-deep-engines`. It is the deep cross-project sibling of `/experiments:commander-update-deep-major` and the cross-project counterpart of `/experiments:npm-update-deep-engines`.
 
 #### Scenario: Command file exists with frontmatter
 
 - **WHEN** examining `claude-plugins/experiments/commands/`
 - **THEN** the file `commander-update-deep-engines.md` SHALL exist with YAML frontmatter and a non-empty `description`
+
+### Requirement: No arguments or flags
+
+`/experiments:commander-update-deep-engines` SHALL accept no positional arguments and no flags; stray input is reported with a one-line warning, not an early exit.
 
 #### Scenario: Stray arguments reported and ignored, not fatal
 
@@ -22,7 +26,7 @@ The `experiments` plugin SHALL include a slash command at `claude-plugins/experi
 
 ### Requirement: Single invocation of the orchestrator with the deep engines input set
 
-The command SHALL invoke `commander-update-orchestrator` exactly **once**, via the `Skill` tool, with `level: "engines"`, `target: "engines"`, `mode: "deep"`, `overrideRegistryPath` omitted, and `projectsFilter` omitted (project selection is orchestrator-owned: `AskUserQuestion` multi-select when ≤3 projects are selectable, free-form selection when ≥4). The command SHALL NOT override `level`/`target` to anything other than `engines`, SHALL NOT override `mode` to anything other than `"deep"`, SHALL NOT pass a `projectsFilter`, and SHALL NOT invoke `detect-toolchain-surfaces`, `apply-engine-bumps`, `parallel-research-workflow`, `group-packages-for-research`, `scan-npm-updates`, `ncu`, or any package-manager command directly.
+The command SHALL invoke `commander-update-orchestrator` exactly **once**, via the `Skill` tool, with `level: "engines"`, `target: "engines"`, `mode: "deep"`, `overrideRegistryPath` omitted, and `projectsFilter` omitted (project selection is orchestrator-owned: `AskUserQuestion` multi-select when ≤3 projects are selectable, free-form selection when ≥4).
 
 #### Scenario: Dossier includes the engines-specific sections
 
@@ -36,9 +40,18 @@ The command SHALL invoke `commander-update-orchestrator` exactly **once**, via t
 - **WHEN** the orchestrator emits prompts, the dossier digest, summaries, or errors
 - **THEN** the command surfaces every line verbatim and exits with the orchestrator's exit code
 
+### Requirement: The command leaves the inputs and the work to the orchestrator
+
+The `commander-update-deep-engines` command SHALL NOT override `level`/`target` to anything other than `engines`, SHALL NOT override `mode` to anything other than `"deep"`, SHALL NOT pass a `projectsFilter`, and SHALL NOT invoke `detect-toolchain-surfaces`, `apply-engine-bumps`, `parallel-research-workflow`, `group-packages-for-research`, `scan-npm-updates`, `ncu`, or any package-manager command directly.
+
+#### Scenario: Nothing called directly
+
+- **WHEN** `/experiments:commander-update-deep-engines` runs
+- **THEN** it calls the scan, apply, grouping and research skills only through the orchestrator, never directly
+
 ### Requirement: Hard rules inherited from the orchestrator and the deep flow
 
-The command SHALL inherit and preserve every hard rule from `commander-update-orchestrator` (deep mode): SHALL NOT create commits, push, or open PRs (branch/worktree isolation via `update-isolation` is permitted); SHALL NOT modify files on `cancel`; on changeset-gate rejection it SHALL NOT apply any migration edit while already-applied bumps are preserved; SHALL NOT mutate `<HOME>/.claude/commander/projects.json` (byte-identical, verifiable via `shasum`); SHALL NOT modify publishable-library `engines.node` support ranges; SHALL NOT expand the changeset gate round beyond items present in `dossier.md`.
+The command SHALL inherit and preserve every hard rule from `commander-update-orchestrator` (deep mode): SHALL NOT create commits, push, or open PRs (branch/worktree isolation via `update-isolation` is permitted); SHALL NOT modify files on `cancel`; on changeset-gate rejection it SHALL NOT apply any migration edit while already-applied bumps are preserved; SHALL NOT mutate `<HOME>/.claude/commander/projects.json` (byte-identical, verifiable via `shasum`).
 
 #### Scenario: Cancel at the gate leaves everything untouched
 
@@ -49,3 +62,12 @@ The command SHALL inherit and preserve every hard rule from `commander-update-or
 
 - **WHEN** the user rejects a project's changeset after some bumps landed
 - **THEN** the already-applied bumps are preserved and no migration edit is applied
+
+### Requirement: Support ranges and the dossier limit the deep engines edits
+
+The `commander-update-deep-engines` command SHALL NOT modify publishable-library `engines.node` support ranges; SHALL NOT expand the changeset gate round beyond items present in `dossier.md`.
+
+#### Scenario: Support range left alone
+
+- **WHEN** the run bumps Node and a publishable library declares an `engines.node` support range
+- **THEN** that range is not modified

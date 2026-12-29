@@ -41,7 +41,7 @@ The system SHALL return tickers sorted alphabetically by symbol.
 
 ### Requirement: Persist tickers to storage
 
-The system SHALL persist the followed tickers through the quotes module's ticker repository, which stores them in the platform's key-value storage under the key `investlab-tickers`, as a list of `{ symbol, addedAt }` with `addedAt` in ISO 8601. Lists saved under the web's former key are not migrated. The ticker repository SHALL be bound only in the quotes module's browser container module, exported from its `./browser` entry, which only the web's browser-only container `di/container.client.ts` loads, so server rendering never reads browser storage.
+The system SHALL persist the followed tickers through the quotes module's ticker repository, which stores them in the platform's key-value storage under the key `investlab-tickers`, as a list of `{ symbol, addedAt }` with `addedAt` in ISO 8601. Lists saved under the web's former key are not migrated.
 
 #### Scenario: Persist on add
 
@@ -58,12 +58,6 @@ The system SHALL persist the followed tickers through the quotes module's ticker
 - **WHEN** the key-value storage holds a list with "AAPL" and "MSFT" under `investlab-tickers`
 - **THEN** listing the followed tickers returns "AAPL" and "MSFT"
 
-#### Scenario: Server render does not touch storage
-
-- **WHEN** the ticker page is rendered on the server
-- **THEN** no quotes browser container module is loaded and `localStorage` is not accessed
-- **AND** the followed tickers are read after the page mounts in the browser, through `di/container.client.ts`
-
 #### Scenario: Stored dates load
 
 - **WHEN** the browser holds a ticker list under `investlab-tickers`
@@ -73,6 +67,16 @@ The system SHALL persist the followed tickers through the quotes module's ticker
 
 - **WHEN** the value under `investlab-tickers` is not a valid ticker list
 - **THEN** the followed ticker list is empty and no error is thrown
+
+### Requirement: The ticker repository is bound only in the browser
+
+The ticker repository SHALL be bound only in the quotes module's browser container module, exported from its `./browser` entry, which only the web's browser-only container `di/container.client.ts` loads, so server rendering never reads browser storage.
+
+#### Scenario: Server render does not touch storage
+
+- **WHEN** the ticker page is rendered on the server
+- **THEN** no quotes browser container module is loaded and `localStorage` is not accessed
+- **AND** the followed tickers are read after the page mounts in the browser, through `di/container.client.ts`
 
 ### Requirement: Track ticker metadata
 The system SHALL track when each ticker was added.

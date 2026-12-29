@@ -1,7 +1,7 @@
 # mutation-testing Specification
 
 ## Purpose
-TBD - created by archiving change add-mutation-testing. Update Purpose after archive.
+Defines how Stryker mutation testing checks test quality beyond code coverage: its shared configuration, incremental runs, reports, CI integration and score thresholds.
 
 ## Requirements
 

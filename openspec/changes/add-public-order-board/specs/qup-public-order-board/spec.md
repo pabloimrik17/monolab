@@ -8,15 +8,6 @@ Gives guests a read-only, shared view of a session's orders — reachable with t
 
 The system SHALL define a public order board projection exposing only: session name, session code, and for each order its identifier, guest name, status, at most 3 product lines (name and quantity) ordered by product name, the count of product lines not listed, and an absolute visibility deadline (`visibleUntil`, or null when the order does not expire).
 
-The projection SHALL NOT expose order notes, item customizations, menu item identifiers, the session identifier, or any timestamp other than `visibleUntil`. The order identifier is a stable rendering key and SHALL NOT be displayed. Possession of that identifier SHALL NOT authorize any read or mutation.
-
-Leverages the existing `@m0n0lab/qup-shared` DTO package and the `Order` aggregate's single status (ADR 0011); no entity, database, or item-level status change is introduced.
-
-#### Scenario: Projection omits private fields
-
-- **WHEN** a board snapshot is produced for a session whose orders carry notes and per-item customizations
-- **THEN** the response body contains no notes, no customizations, no menu item identifiers, and no session identifier
-
 #### Scenario: Order with more than three product lines
 
 - **WHEN** an order contains 5 distinct product lines
@@ -26,6 +17,21 @@ Leverages the existing `@m0n0lab/qup-shared` DTO package and the `Order` aggrega
 
 - **WHEN** an order contains 2 product lines
 - **THEN** the projection lists both, ordered by product name, and reports a hidden count of 0
+
+### Requirement: Private fields stay out of the board projection
+
+The projection SHALL NOT expose order notes, item customizations, menu item identifiers, the session identifier, or any timestamp other than `visibleUntil`.
+
+The projection leverages the existing `@m0n0lab/qup-shared` DTO package and the `Order` aggregate's single status (ADR 0011); no entity, database, or item-level status change is introduced.
+
+#### Scenario: Projection omits private fields
+
+- **WHEN** a board snapshot is produced for a session whose orders carry notes and per-item customizations
+- **THEN** the response body contains no notes, no customizations, no menu item identifiers, and no session identifier
+
+### Requirement: The board order identifier grants no access
+
+The order identifier of the board projection is a stable rendering key and SHALL NOT be displayed. Possession of that identifier SHALL NOT authorize any read or mutation.
 
 #### Scenario: Order identifier grants no access
 
@@ -62,12 +68,19 @@ The endpoint SHALL return 422 when the code is malformed, 404 when no session ha
 
 The server SHALL decide which finished orders appear on the board. An order in `DONE` SHALL remain visible for 5 minutes after its last status change; an order in `CANCELLED` SHALL remain visible for 2 minutes after its last status change. Orders in `PENDING` or `PREPARING` SHALL have no visibility deadline.
 
-The snapshot SHALL omit orders whose deadline has already passed and SHALL report `visibleUntil` as an absolute timestamp for every order that has one. Retention SHALL NOT delete or alter stored orders; it only governs board visibility.
-
 #### Scenario: Recently served order is visible
 
 - **WHEN** an order reached `DONE` 2 minutes ago
 - **THEN** the snapshot includes it with a `visibleUntil` 5 minutes after its status change
+
+#### Scenario: Active orders never expire
+
+- **WHEN** an order is `PENDING` or `PREPARING`
+- **THEN** the snapshot includes it with a null `visibleUntil` regardless of age
+
+### Requirement: Visibility deadline in the board snapshot
+
+The snapshot SHALL omit orders whose deadline has already passed and SHALL report `visibleUntil` as an absolute timestamp for every order that has one. Retention SHALL NOT delete or alter stored orders; it only governs board visibility.
 
 #### Scenario: Expired served order is omitted
 
@@ -78,11 +91,6 @@ The snapshot SHALL omit orders whose deadline has already passed and SHALL repor
 
 - **WHEN** an order was cancelled 3 minutes ago
 - **THEN** the snapshot omits it
-
-#### Scenario: Active orders never expire
-
-- **WHEN** an order is `PENDING` or `PREPARING`
-- **THEN** the snapshot includes it with a null `visibleUntil` regardless of age
 
 #### Scenario: Expiry does not delete data
 
@@ -152,8 +160,6 @@ The system SHALL serve the board at `/session/:code/board`, openable with only t
 
 The board SHALL present three sections — `Pending`, `Preparing`, and `Recently served` — as columns on wide screens and as the same sections stacked vertically on narrow screens. All three sections SHALL always be rendered, including when empty, so the layout does not shift.
 
-`Pending` and `Preparing` SHALL sort oldest first. `Recently served` SHALL sort newest first. Each order SHALL occupy its own card; multiple orders from the same guest SHALL NOT be merged. Overflow SHALL be handled by normal vertical scrolling.
-
 #### Scenario: Wide screen
 
 - **WHEN** the board is displayed on a wide screen
@@ -168,6 +174,10 @@ The board SHALL present three sections — `Pending`, `Preparing`, and `Recently
 
 - **WHEN** no order is currently `PREPARING`
 - **THEN** the `Preparing` section is still rendered, empty
+
+### Requirement: Sort order and cards of the board
+
+`Pending` and `Preparing` SHALL sort oldest first. `Recently served` SHALL sort newest first. Each order SHALL occupy its own card; multiple orders from the same guest SHALL NOT be merged. Overflow SHALL be handled by normal vertical scrolling.
 
 #### Scenario: Sort order
 
@@ -218,7 +228,7 @@ The board SHALL request a screen wake lock when the browser supports it and SHAL
 
 The board SHALL offer a discreet `Enter fullscreen` control and SHALL hide that control while fullscreen is active.
 
-The board SHALL use brief transitions when a card moves between sections and SHALL briefly highlight a newly arrived order. When the viewer's system requests reduced motion, these transitions and highlights SHALL be suppressed. The board SHALL emit no sound.
+The board SHALL emit no sound.
 
 #### Scenario: Wake lock supported
 
@@ -235,15 +245,19 @@ The board SHALL use brief transitions when a card moves between sections and SHA
 - **WHEN** the viewer activates `Enter fullscreen`
 - **THEN** the board enters fullscreen and the control is hidden
 
-#### Scenario: Reduced motion
-
-- **WHEN** the viewer's system requests reduced motion
-- **THEN** card transitions and new-order highlighting are suppressed
-
 #### Scenario: No sound
 
 - **WHEN** an order reaches `DONE`
 - **THEN** no sound is played
+
+### Requirement: Board transitions and reduced motion
+
+The board SHALL use brief transitions when a card moves between sections and SHALL briefly highlight a newly arrived order. When the viewer's system requests reduced motion, these transitions and highlights SHALL be suppressed.
+
+#### Scenario: Reduced motion
+
+- **WHEN** the viewer's system requests reduced motion
+- **THEN** card transitions and new-order highlighting are suppressed
 
 ### Requirement: Board states
 

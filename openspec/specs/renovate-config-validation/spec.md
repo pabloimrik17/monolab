@@ -1,11 +1,11 @@
 # renovate-config-validation Specification
 
 ## Purpose
-TBD - created by archiving change switch-renovate-best-practices. Update Purpose after archive.
+Defines how the Renovate configuration is validated, in CI and before each commit, with a pinned validator version that Renovate keeps up to date.
 ## Requirements
 ### Requirement: CI SHALL validate Renovate config on pull requests
 
-A GitHub Actions workflow SHALL run `renovate-config-validator` against the repository's Renovate config files. The workflow SHALL be triggered only when a Renovate config file changes (a `pull_request` `paths` filter covering `renovate.json`, `renovate.json5`, `.renovaterc*`, and `.github/renovate.json*`). The validator SHALL be invoked with a pinned Renovate version (no floating `npx renovate-config-validator`) and SHALL run in `--strict` mode. Action `uses:` references in the workflow SHALL be SHA-pinned per the `ci-github-actions-pinning` capability.
+A GitHub Actions workflow SHALL run `renovate-config-validator` against the repository's Renovate config files. The workflow SHALL be triggered only when a Renovate config file changes (a `pull_request` `paths` filter covering `renovate.json`, `renovate.json5`, `.renovaterc*`, and `.github/renovate.json*`). The validator SHALL be invoked with a pinned Renovate version (no floating `npx renovate-config-validator`) and SHALL run in `--strict` mode.
 
 #### Scenario: Validator workflow runs on renovate config change
 
@@ -26,6 +26,15 @@ A GitHub Actions workflow SHALL run `renovate-config-validator` against the repo
 
 - **WHEN** a pull request introduces an invalid Renovate config (e.g., unknown option or malformed JSON)
 - **THEN** the validator exits non-zero and the workflow fails
+
+### Requirement: Actions of the Renovate validator workflow SHALL be SHA-pinned
+
+Action `uses:` references in the Renovate validator workflow SHALL be SHA-pinned per the `ci-github-actions-pinning` capability.
+
+#### Scenario: Action references are pinned
+
+- **WHEN** the validator workflow is inspected
+- **THEN** every action `uses:` reference is pinned to a commit SHA
 
 ### Requirement: Pre-commit SHALL validate Renovate config via Husky/lint-staged
 

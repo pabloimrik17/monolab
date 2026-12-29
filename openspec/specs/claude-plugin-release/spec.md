@@ -42,6 +42,13 @@ The double-dash separator (`--`) is required; it is the convention recognized by
 
 Plugin releases SHALL be driven by the configured release-please workflow at `.github/workflows/release-please.yml` (`target-branch: main`). The workflow's GitHub Actions, including `googleapis/release-please-action`, SHALL be pinned to a 40-character commit digest per the repo's OpenSSF Scorecard policy — never a floating major tag.
 
+#### Scenario: Release workflow and its actions
+
+- **WHEN** a plugin is released
+- **THEN** `.github/workflows/release-please.yml` drives the release, and each GitHub Action it uses is pinned to a 40-character commit digest
+
+### Requirement: One release-please entry per plugin
+
 The configuration files `release-please-config.json` and `.release-please-manifest.json` SHALL contain one entry per plugin with:
 
 - `release-type: simple`
@@ -88,8 +95,6 @@ For every plugin release PR opened by release-please, the PR SHALL update both `
 
 For the `experiments` and `commander` plugins, the PR SHALL also update `claude-plugins/<plugin>/package.json` to the same version.
 
-If any of these files would be left at the previous version after the PR is merged, the configuration SHALL be considered broken and the PR SHALL NOT be merged.
-
 #### Scenario: minor bump synchronizes both manifests
 
 - **WHEN** release-please opens a release PR bumping `experiments` from 0.7.0 to 0.8.0
@@ -109,6 +114,15 @@ If any of these files would be left at the previous version after the PR is merg
 - **WHEN** examining `.claude-plugin/marketplace.json`
 - **THEN** the file SHALL include guidance (in repo documentation or as commentary in the README) noting that the order of entries in `plugins[]` is significant for release-please's `extra-files` jsonpath resolution
 
+### Requirement: A release PR that leaves a version behind is not merged
+
+If any of the files that a plugin release PR SHALL update would be left at the previous version after the PR is merged, the configuration SHALL be considered broken and the PR SHALL NOT be merged.
+
+#### Scenario: Version file left behind
+
+- **WHEN** a `commander` release PR would leave `claude-plugins/commander/package.json` at the previous version after it is merged
+- **THEN** the configuration is considered broken and the PR is not merged
+
 ---
 
 ### Requirement: Conventional Commit Bump Mapping
@@ -122,22 +136,24 @@ Plugin version bumps SHALL be derived from conventional commit types in the comm
 | `feat!:` / `BREAKING CHANGE:` footer affecting plugin path | major |
 | `chore`, `docs`, `refactor`, `test`, `build`, `ci` (no `!`) | no bump |
 
-When no bumping commit exists for a plugin since its last tag, release-please SHALL NOT open a release PR for that plugin.
-
 #### Scenario: feature commit triggers minor bump
 
 - **WHEN** a `feat(experiments): add new skill` commit lands on main and the previous experiments tag was `experiments--v0.7.0`
 - **THEN** release-please SHALL propose `experiments--v0.8.0` in the next release PR
 
-#### Scenario: docs-only commit does not trigger release
-
-- **WHEN** only `docs(experiments): clarify README` commits have landed since the last experiments tag
-- **THEN** release-please SHALL NOT propose a new experiments release
-
 #### Scenario: breaking change triggers major bump
 
 - **WHEN** a commit affecting the experiments plugin contains `BREAKING CHANGE:` in its footer and the previous tag was `experiments--v0.7.0`
 - **THEN** release-please SHALL propose `experiments--v1.0.0` in the next release PR
+
+### Requirement: No release PR without a bumping commit
+
+When no bumping commit exists for a plugin since its last tag, release-please SHALL NOT open a release PR for that plugin.
+
+#### Scenario: docs-only commit does not trigger release
+
+- **WHEN** only `docs(experiments): clarify README` commits have landed since the last experiments tag
+- **THEN** release-please SHALL NOT propose a new experiments release
 
 ---
 
@@ -173,7 +189,6 @@ The documentation SHALL include:
 - The tag format `{plugin-name}--v{version}` and the rationale for the double-dash separator.
 - The conventional-commit-to-bump mapping.
 - The `develop → main` weekly cadence and the role of `main` as the release branch.
-- The note that the GitHub default branch is currently `develop` and what that means for marketplace consumers until the flip.
 
 #### Scenario: root README references plugin release flow
 
@@ -184,3 +199,12 @@ The documentation SHALL include:
 
 - **WHEN** reading `claude-plugins/experiments/README.md`, `claude-plugins/expo-developer/README.md`, or `claude-plugins/commander/README.md`
 - **THEN** the README SHALL describe how a release is triggered for that plugin (or link to the central release flow document)
+
+### Requirement: The release documentation explains the default branch
+
+The documentation of the plugin release flow SHALL also include the note that the GitHub default branch is currently `develop` and what that means for marketplace consumers until the flip.
+
+#### Scenario: Default branch explained
+
+- **WHEN** a contributor reads the documentation of the release flow
+- **THEN** it notes that the GitHub default branch is currently `develop` and what that means for marketplace consumers until the flip

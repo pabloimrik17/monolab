@@ -60,7 +60,7 @@ Detection signals:
 
 ### Requirement: Curated Skills Manifest
 
-The skill SHALL contain the following embedded curated list:
+The skill SHALL contain the following embedded curated list, plus the entries of "Curated skills for every frontend":
 
 | Condition | Repo | Skill |
 |-----------|------|-------|
@@ -68,17 +68,30 @@ The skill SHALL contain the following embedded curated list:
 | `react` in deps | `vercel-labs/agent-skills` | `vercel-composition-patterns` |
 | `react` in deps + `components.json` | `shadcn/ui` | `shadcn` |
 | `next` in deps | `vercel-labs/next-skills` | `next-best-practices` |
-| frontend (universal) | `vercel-labs/agent-skills` | `web-design-guidelines` |
-| frontend (universal) | `anthropics/skills` | `frontend-design` |
-
-Each entry SHALL map to a `bunx skills add <repo> --skill <name> --agent claude-code -y` command.
-
-Skills from the same repo MAY be batched in a single `skills add` with multiple `--skill` flags.
 
 #### Scenario: Manifest contains all 6 skills
 
 - **WHEN** the skill is read
-- **THEN** it SHALL contain exactly the 6 skills listed above
+- **THEN** it SHALL contain exactly the 6 skills of this list and of "Curated skills for every frontend"
+
+### Requirement: Curated skills for every frontend
+
+The embedded curated list SHALL also contain:
+| Condition | Repo | Skill |
+|-----------|------|-------|
+| frontend (universal) | `vercel-labs/agent-skills` | `web-design-guidelines` |
+| frontend (universal) | `anthropics/skills` | `frontend-design` |
+
+#### Scenario: Frontend without react
+
+- **WHEN** a frontend project has no `react` dependency
+- **THEN** the list offers `web-design-guidelines` and `frontend-design`
+
+### Requirement: Install command of a curated skill
+
+Each entry of the curated list SHALL map to a `bunx skills add <repo> --skill <name> --agent claude-code -y` command.
+
+Skills from the same repo MAY be batched in a single `skills add` with multiple `--skill` flags.
 
 #### Scenario: Entry format is actionable
 

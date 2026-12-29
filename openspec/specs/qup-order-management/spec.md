@@ -131,11 +131,19 @@ The system SHALL provide a `GetSessionOrdersUseCase` that retrieves all orders f
 
 ### Requirement: Drizzle orders and order_items tables
 
-The system SHALL define an `orders` table: `id` (UUID PK), `session_id` (UUID FK→sessions.id, NOT NULL), `guest_name` (VARCHAR 50, NOT NULL), `status` (VARCHAR 15, NOT NULL, default 'PENDING'), `notes` (TEXT, nullable), `created_at` (TIMESTAMP, NOT NULL, default now), `updated_at` (TIMESTAMP, NOT NULL, default now). And an `order_items` table: `id` (UUID PK), `order_id` (UUID FK→orders.id, NOT NULL), `menu_item_id` (UUID FK→menu_items.id, NOT NULL), `menu_item_name` (VARCHAR 100, NOT NULL), `quantity` (INTEGER, NOT NULL, >0), `customization` (TEXT, nullable).
+The system SHALL define an `orders` table: `id` (UUID PK), `session_id` (UUID FK→sessions.id, NOT NULL), `guest_name` (VARCHAR 50, NOT NULL), `status` (VARCHAR 15, NOT NULL, default 'PENDING'), `notes` (TEXT, nullable), `created_at` (TIMESTAMP, NOT NULL, default now), `updated_at` (TIMESTAMP, NOT NULL, default now).
 
 #### Scenario: Tables match domain model
 - **WHEN** the orders and order_items tables are inspected
 - **THEN** they have the specified columns, types, constraints, and foreign keys
+
+### Requirement: Drizzle order_items table
+
+The system SHALL define an `order_items` table: `id` (UUID PK), `order_id` (UUID FK→orders.id, NOT NULL), `menu_item_id` (UUID FK→menu_items.id, NOT NULL), `menu_item_name` (VARCHAR 100, NOT NULL), `quantity` (INTEGER, NOT NULL, >0), `customization` (TEXT, nullable).
+
+#### Scenario: Item rows match the domain model
+- **WHEN** the order_items table is inspected
+- **THEN** it has the specified columns, types, constraints, and foreign keys
 
 ### Requirement: Order domain-persistence mapping
 

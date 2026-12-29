@@ -37,13 +37,7 @@ The skill SHALL read the comment policy from `${CLAUDE_PLUGIN_ROOT}/skills/writi
 
 By default the skill SHALL consider the branch's changes against its base branch plus uncommitted working-tree changes.
 
-The scope SHALL also include untracked files that git's ignore rules do not exclude (`git ls-files --others --exclude-standard`), in every scope mode: under the default and under a ref override alike, since a ref override moves only the scope base; and under a path override, narrowed by the same pathspec. Each such file SHALL be treated as wholly added: it SHALL be read whole, every one of its lines SHALL be a candidate line, and its added-line count SHALL weigh the same as a diffed file's at every threshold in this capability.
-
 Only comments on lines added or modified by that diff SHALL be candidates. Pre-existing comments in a touched file SHALL NOT be modified.
-
-The skill SHALL resolve the scope base from the first of its candidate base refs that resolves. When no candidate base ref resolves, the skill SHALL stop and ask for an explicit ref rather than guessing one. When the resolved base is `HEAD` — the checkout is itself the base branch — the skill SHALL proceed with the uncommitted working tree alone as the scope, and SHALL say so in its report.
-
-The skill SHALL accept an override argument naming either a git ref or one or more paths, and SHALL restrict the scope to it when given. Override paths SHALL be interpreted relative to the repository root, and a path given relative to the invocation directory SHALL be normalised to a root-relative path before it is used.
 
 #### Scenario: Default scope
 
@@ -51,21 +45,14 @@ The skill SHALL accept an override argument naming either a git ref or one or mo
 - **THEN** the candidate set SHALL be the comments on lines added or modified in `develop...HEAD` plus the uncommitted working tree
 - **AND** SHALL include the untracked files git's ignore rules do not exclude
 
-#### Scenario: Untracked file is wholly in scope
-
-- **WHEN** an untracked, non-ignored source file is in scope
-- **THEN** the file SHALL be read whole and every line of it SHALL be a candidate line
-- **AND** its added-line count SHALL weigh the same as a diffed file's at every threshold
-
 #### Scenario: Pre-existing comment left alone
 
 - **WHEN** a touched file contains a prose comment on a line the diff did not add or modify
 - **THEN** that comment SHALL NOT be deleted or edited
 
-#### Scenario: Ref override
+### Requirement: Untracked files are in scope in every mode
 
-- **WHEN** the skill is invoked with `HEAD~3`
-- **THEN** the scope SHALL be the changes since that ref
+The scope SHALL also include untracked files that git's ignore rules do not exclude (`git ls-files --others --exclude-standard`), in every scope mode: under the default and under a ref override alike, since a ref override moves only the scope base; and under a path override, narrowed by the same pathspec.
 
 #### Scenario: Untracked files in scope under a ref override
 
@@ -73,17 +60,19 @@ The skill SHALL accept an override argument naming either a git ref or one or mo
 - **THEN** the override SHALL move only the scope base
 - **AND** those untracked files SHALL still be in scope, each wholly added
 
-#### Scenario: Path override
+### Requirement: An untracked file counts as wholly added
 
-- **WHEN** the skill is invoked with one or more paths
-- **THEN** only those paths SHALL be considered
-- **AND** the untracked files in scope SHALL be narrowed by the same pathspec
+Each untracked file in the scope SHALL be treated as wholly added: it SHALL be read whole, every one of its lines SHALL be a candidate line, and its added-line count SHALL weigh the same as a diffed file's at every threshold in this capability.
 
-#### Scenario: Relative path override normalised
+#### Scenario: Untracked file is wholly in scope
 
-- **WHEN** the skill is invoked from a subdirectory with a path relative to that directory
-- **THEN** the path SHALL be normalised to root-relative before it is used
-- **AND** the files it names SHALL be in scope
+- **WHEN** an untracked, non-ignored source file is in scope
+- **THEN** the file SHALL be read whole and every line of it SHALL be a candidate line
+- **AND** its added-line count SHALL weigh the same as a diffed file's at every threshold
+
+### Requirement: Scope base resolution
+
+The skill SHALL resolve the scope base from the first of its candidate base refs that resolves. When no candidate base ref resolves, the skill SHALL stop and ask for an explicit ref rather than guessing one. When the resolved base is `HEAD` — the checkout is itself the base branch — the skill SHALL proceed with the uncommitted working tree alone as the scope, and SHALL say so in its report.
 
 #### Scenario: No base ref resolves
 
@@ -96,6 +85,27 @@ The skill SHALL accept an override argument naming either a git ref or one or mo
 - **WHEN** the checkout is itself the base branch and the resolved base is `HEAD`
 - **THEN** the scope SHALL be the uncommitted working tree alone
 - **AND** the skill SHALL proceed rather than stop
+
+### Requirement: Scope override
+
+The skill SHALL accept an override argument naming either a git ref or one or more paths, and SHALL restrict the scope to it when given. Override paths SHALL be interpreted relative to the repository root, and a path given relative to the invocation directory SHALL be normalised to a root-relative path before it is used.
+
+#### Scenario: Ref override
+
+- **WHEN** the skill is invoked with `HEAD~3`
+- **THEN** the scope SHALL be the changes since that ref
+
+#### Scenario: Path override
+
+- **WHEN** the skill is invoked with one or more paths
+- **THEN** only those paths SHALL be considered
+- **AND** the untracked files in scope SHALL be narrowed by the same pathspec
+
+#### Scenario: Relative path override normalised
+
+- **WHEN** the skill is invoked from a subdirectory with a path relative to that directory
+- **THEN** the path SHALL be normalised to root-relative before it is used
+- **AND** the files it names SHALL be in scope
 
 ---
 
@@ -137,10 +147,6 @@ An agent evaluating the trigger SHALL measure the scope (for example with `git d
 
 Explicit invocation SHALL bypass the threshold entirely.
 
-When the run fired autonomously, the skill SHALL emit a one-line scope pre-announcement before its first edit, naming the number of files and added lines in the filtered scope — the file list that remains after the exclusions above (for example `Purging comment noise across N files / M added lines`) — so an unrequested run announces itself instead of surprising the user with a table at the end.
-
-The pre-announcement SHALL follow the exclusion filter, never precede it. When the filtered list is empty, the skill SHALL announce nothing.
-
 #### Scenario: Below threshold
 
 - **WHEN** a refinement changes 2 files and 30 lines
@@ -156,10 +162,20 @@ The pre-announcement SHALL follow the exclusion filter, never precede it. When t
 - **WHEN** the user invokes the skill explicitly on a 1-file change
 - **THEN** the skill SHALL run
 
+### Requirement: Autonomous scope pre-announcement
+
+When the run fired autonomously, the skill SHALL emit a one-line scope pre-announcement before its first edit, naming the number of files and added lines in the filtered scope — the file list that remains after the exclusions above (for example `Purging comment noise across N files / M added lines`) — so an unrequested run announces itself instead of surprising the user with a table at the end.
+
+The pre-announcement SHALL follow the exclusion filter, never precede it.
+
 #### Scenario: Autonomous run announces its filtered scope
 
 - **WHEN** the skill triggers autonomously and the filtered scope is 9 files and 300 added lines
 - **THEN** it SHALL emit a one-line scope pre-announcement naming those filtered counts before its first edit
+
+### Requirement: An empty filtered scope is not announced
+
+When the filtered file list of an autonomous run is empty, the skill SHALL announce nothing.
 
 #### Scenario: Autonomous run with an empty filtered scope announces nothing
 
@@ -174,14 +190,6 @@ When the filtered scope — the file list that remains after the exclusions abov
 
 Distribution SHALL prefer teammates and SHALL fall back to subagents when teammates are unavailable.
 
-Work SHALL be split by whole file. A file SHALL NOT be split across agents by hunk.
-
-Above the threshold, every file in the filtered scope SHALL be assigned to an agent, dispatched in successive waves under a concurrency cap; the orchestrator SHALL hold no files of its own.
-
-Each agent SHALL receive its file list and the scope base, the scope base being the commit the skill already resolved rather than a shell variable, since each agent runs in its own shell and process.
-
-Each agent SHALL apply its edits directly to its assigned files and SHALL return only a count of deletions and edits, structured metadata for each unreferenced `TODO` or `FIXME` it deleted (file, line, and a short paraphrase, never the comment body), plus at most 5 cases it judged doubtful. Agents SHALL NOT return comment bodies or file contents.
-
 #### Scenario: Below fan-out threshold
 
 - **WHEN** the filtered scope is 6 files and 200 added lines
@@ -193,21 +201,40 @@ Each agent SHALL apply its edits directly to its assigned files and SHALL return
 - **THEN** the filtered scope SHALL be 2 files
 - **AND** the skill SHALL process in line without spawning agents
 
+#### Scenario: Teammates unavailable
+
+- **WHEN** the scope exceeds the threshold and teammates are unavailable
+- **THEN** subagents SHALL be used
+
+### Requirement: Whole-file assignment of fan-out work
+
+Fan-out work SHALL be split by whole file. A file SHALL NOT be split across agents by hunk.
+
+Above the fan-out threshold, every file in the filtered scope SHALL be assigned to an agent, dispatched in successive waves under a concurrency cap; the orchestrator SHALL hold no files of its own.
+
 #### Scenario: Above fan-out threshold
 
 - **WHEN** the filtered scope is 20 files
 - **THEN** the work SHALL be distributed, preferring teammates
 - **AND** all 20 files SHALL be assigned to agents, none retained by the orchestrator
 
-#### Scenario: Teammates unavailable
-
-- **WHEN** the scope exceeds the threshold and teammates are unavailable
-- **THEN** subagents SHALL be used
-
 #### Scenario: Whole-file assignment
 
 - **WHEN** work is distributed
 - **THEN** every file SHALL be assigned in full to exactly one agent
+
+### Requirement: Input of each fan-out agent
+
+Each fan-out agent SHALL receive its file list and the scope base, the scope base being the commit the skill already resolved rather than a shell variable, since each agent runs in its own shell and process.
+
+#### Scenario: Agent in its own shell
+
+- **WHEN** an agent starts in its own shell and process
+- **THEN** it has received its file list and the resolved base commit, not a shell variable
+
+### Requirement: Return payload of each fan-out agent
+
+Each fan-out agent SHALL apply its edits directly to its assigned files and SHALL return only a count of deletions and edits, structured metadata for each unreferenced `TODO` or `FIXME` it deleted (file, line, and a short paraphrase, never the comment body), plus at most 5 cases it judged doubtful. Agents SHALL NOT return comment bodies or file contents.
 
 #### Scenario: Agent return payload
 
@@ -243,14 +270,6 @@ The report SHALL NOT include the bodies of deleted or edited comments.
 
 When the resolved scope base was `HEAD`, the report SHALL state that the scope was the uncommitted working tree alone.
 
-When nothing was deleted or edited, the report SHALL be a single line stating that, and SHALL omit the table, the `TODO` list, and the gate recommendation. The `Doubtful — left as-is` section and the working-tree-only statement SHALL be exempt from that omission: when doubtful cases exist, the report SHALL still carry that section, and when the resolved scope base was `HEAD`, the report SHALL still state that the scope was the uncommitted working tree alone.
-
-When the run fired autonomously and the filtered file list is empty, the skill SHALL report nothing at all — not even the single line — since nobody asked and there was nothing to process.
-
-The report SHALL list any `TODO` or `FIXME` deleted for lacking an issue reference, and SHALL note that these could be filed as tracker issues. The skill SHALL NOT create tracker issues itself.
-
-The report SHALL carry a `Doubtful — left as-is` section listing each case judged doubtful, with its file, its line, and a one-line reason. When there are no doubtful cases, the section SHALL be omitted.
-
 #### Scenario: Compact report
 
 - **WHEN** the purge completes across 12 files
@@ -261,6 +280,10 @@ The report SHALL carry a `Doubtful — left as-is` section listing each case jud
 
 - **WHEN** the resolved scope base was `HEAD`
 - **THEN** the report SHALL state that the scope was the uncommitted working tree alone
+
+### Requirement: Report when nothing was purged
+
+When nothing was deleted or edited, the report SHALL be a single line stating that, and SHALL omit the table, the `TODO` list, and the gate recommendation. The `Doubtful — left as-is` section and the working-tree-only statement SHALL be exempt from that omission: when doubtful cases exist, the report SHALL still carry that section, and when the resolved scope base was `HEAD`, the report SHALL still state that the scope was the uncommitted working tree alone.
 
 #### Scenario: Nothing to purge
 
@@ -281,15 +304,27 @@ The report SHALL carry a `Doubtful — left as-is` section listing each case jud
 - **THEN** the report SHALL be the single line stating that nothing was deleted or edited
 - **AND** SHALL still state that the scope was the uncommitted working tree alone
 
+### Requirement: An autonomous run with nothing to process reports nothing
+
+When the run fired autonomously and the filtered file list is empty, the skill SHALL report nothing at all — not even the single line — since nobody asked and there was nothing to process.
+
 #### Scenario: Autonomous run with an empty filtered list
 
 - **WHEN** the run fired autonomously and the filtered file list is empty
 - **THEN** the skill SHALL report nothing at all
 
+### Requirement: Doubtful section of the report
+
+The report SHALL carry a `Doubtful — left as-is` section listing each case judged doubtful, with its file, its line, and a one-line reason. When there are no doubtful cases, the section SHALL be omitted.
+
 #### Scenario: Doubtful case reported
 
 - **WHEN** a comment is judged doubtful and left as-is
 - **THEN** the report SHALL list it under `Doubtful — left as-is` with its file, its line, and a one-line reason
+
+### Requirement: Deleted TODO and FIXME in the report
+
+The report SHALL list any `TODO` or `FIXME` deleted for lacking an issue reference, and SHALL note that these could be filed as tracker issues. The skill SHALL NOT create tracker issues itself.
 
 #### Scenario: Unreferenced TODO removed
 

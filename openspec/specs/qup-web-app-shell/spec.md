@@ -1,7 +1,7 @@
 # qup-web-app-shell Specification
 
 ## Purpose
-TBD - created by archiving change fix-qup-web-wiring. Update Purpose after archive.
+Defines the app-level wiring of `qup-web`: the registered middleware that protects the admin routes and the global stylesheet loaded by the app root.
 
 ## Requirements
 

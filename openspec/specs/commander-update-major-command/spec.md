@@ -1,7 +1,7 @@
 # commander-update-major-command Specification
 
 ## Purpose
-TBD - created by archiving change add-major-update-cascade. Update Purpose after archive.
+Defines the `/experiments:commander-update-major` command, a thin wrapper that invokes the update orchestrator once with the major input set and inherits its hard rules.
 ## Requirements
 ### Requirement: Command location, frontmatter, and invocation contract
 
@@ -21,7 +21,7 @@ The `experiments` plugin SHALL include a slash command at `claude-plugins/experi
 
 ### Requirement: Single invocation of the orchestrator with the major input set
 
-The command SHALL invoke `commander-update-orchestrator` exactly **once** per execution, via the `Skill` tool, with `level: "major"`, `target: "major"`, `mode` omitted (defaults to `shallow`), `overrideRegistryPath` omitted (shared default), and `projectsFilter` omitted (interactive picker). The command SHALL NOT override `level`/`target` to anything other than `major`, SHALL NOT set `mode` to `deep`, SHALL NOT override `overrideRegistryPath`, SHALL NOT pass a `projectsFilter`, and SHALL NOT call `scan-npm-updates`, `npm-check-updates`, or any package-manager command directly.
+The command SHALL invoke `commander-update-orchestrator` exactly **once** per execution, via the `Skill` tool, with `level: "major"`, `target: "major"`, `mode` omitted (defaults to `shallow`), `overrideRegistryPath` omitted (shared default), and `projectsFilter` omitted (interactive picker).
 
 #### Scenario: Orchestrator invoked with major inputs
 
@@ -34,14 +34,32 @@ The command SHALL invoke `commander-update-orchestrator` exactly **once** per ex
 - **WHEN** the orchestrator emits the project picker, plan table, conflict-policy prompt, override prompts, the apply gate, per-project `ncu`/install output, the summary, or error messages
 - **THEN** the command surfaces every line verbatim and exits with the orchestrator's exit code
 
+### Requirement: The command leaves the inputs and the work to the orchestrator
+
+The `commander-update-major` command SHALL NOT override `level`/`target` to anything other than `major`, SHALL NOT set `mode` to `deep`, SHALL NOT override `overrideRegistryPath`, SHALL NOT pass a `projectsFilter`, and SHALL NOT call `scan-npm-updates`, `npm-check-updates`, or any package-manager command directly.
+
+#### Scenario: Nothing called directly
+
+- **WHEN** `/experiments:commander-update-major` runs
+- **THEN** it calls the scan skill and `npm-check-updates` only through the orchestrator, never directly
+
 ### Requirement: Hard rules inherited from the orchestrator
 
-The command SHALL inherit and preserve every hard rule from `/experiments:npm-update-major` and the orchestrator: SHALL NOT create commits, push, or open PRs (branch/worktree isolation via `update-isolation` is permitted); SHALL NOT modify files on `cancel`; SHALL NOT mutate `<HOME>/.claude/commander/projects.json` (byte-identical, verifiable via `shasum`); SHALL NOT mutate a `catalog:` consumer `package.json`; SHALL NOT auto-execute an override without explicit `run-override`; SHALL NOT run `ncu --upgrade` as a fallback after an override fails.
+The command SHALL inherit and preserve every hard rule from `/experiments:npm-update-major` and the orchestrator: SHALL NOT create commits, push, or open PRs (branch/worktree isolation via `update-isolation` is permitted); SHALL NOT modify files on `cancel`; SHALL NOT mutate `<HOME>/.claude/commander/projects.json` (byte-identical, verifiable via `shasum`); SHALL NOT mutate a `catalog:` consumer `package.json`.
 
 #### Scenario: Registry is read-only
 
 - **WHEN** any `/experiments:commander-update-major` run completes
 - **THEN** the `shasum` of `<HOME>/.claude/commander/projects.json` is unchanged from before the run
+
+### Requirement: Override limits
+
+The `commander-update-major` command SHALL NOT auto-execute an override without explicit `run-override`; SHALL NOT run `ncu --upgrade` as a fallback after an override fails.
+
+#### Scenario: Override not selected
+
+- **WHEN** an override entry matches and the user does not select `run-override` for it
+- **THEN** its command is not executed
 
 ### Requirement: Non-goals deferred to follow-ups
 
