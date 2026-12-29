@@ -94,7 +94,7 @@ jobs:
               run: pnpm exec nx run-many -t lint:legacy-tests
 
             - name: 🔍 Validate OpenSpec change proposals
-              run: pnpx @fission-ai/openspec@1.15.0 validate --changes --no-interactive
+              run: pnpx @fission-ai/openspec@2.4.2 validate --changes --no-interactive
 
             - name: 🔍 Check Markdown schema version
               run: pnpm run lint:markdownlint:schema
