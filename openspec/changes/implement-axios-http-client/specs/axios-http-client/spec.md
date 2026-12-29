@@ -6,6 +6,9 @@ The axios adapter MUST implement the `HttpClient` interface with full type safet
 
 #### Scenario: GET request with type inference
 
+- **WHEN** `client.get<User>('/users/1')` resolves
+- **THEN** `response.data` is typed as `User` and holds the user the server returned
+
 ```typescript
 import { createHttpClient } from '@m0n0lab/http-client'
 
@@ -24,6 +27,9 @@ expect(response.data.name).toBe('John')
 
 #### Scenario: POST request with request body
 
+- **WHEN** `client.post<User, typeof newUser>('/users', newUser)` resolves
+- **THEN** the response includes the created user, with its `id` and the name that was sent
+
 ```typescript
 const newUser = { name: 'Jane', email: 'jane@example.com' }
 const response = await client.post<User, typeof newUser>('/users', newUser)
@@ -34,6 +40,9 @@ expect(response.data.name).toBe('Jane')
 ```
 
 #### Scenario: Request with custom headers and timeout
+
+- **WHEN** a GET request is made with `headers`, `timeout` and `params`
+- **THEN** axios receives that configuration and the response status is 200
 
 ```typescript
 const response = await client.get('/api/data', {
@@ -47,6 +56,9 @@ expect(response.status).toBe(200)
 ```
 
 #### Scenario: All HTTP methods are supported
+
+- **WHEN** `get`, `post`, `put`, `patch`, `delete`, `head` and `options` are called on the client
+- **THEN** all methods execute successfully
 
 ```typescript
 await client.get('/resource')
@@ -66,6 +78,9 @@ The adapter MUST support interceptors following the contract onFulfilled/onRejec
 
 #### Scenario: Add request interceptor for authentication
 
+- **WHEN** a request interceptor whose `onFulfilled` sets the `Authorization` header is added and a request is made
+- **THEN** the request includes the `Authorization` header
+
 ```typescript
 client.addRequestInterceptor({
   onFulfilled: (config) => {
@@ -81,6 +96,9 @@ expect(response.config.headers['Authorization']).toBe('Bearer token')
 ```
 
 #### Scenario: Add response interceptor for logging
+
+- **WHEN** a response interceptor whose `onFulfilled` logs the status is added and a request succeeds with 200
+- **THEN** the interceptor was called and logged `Response: 200`
 
 ```typescript
 const logs: string[] = []
@@ -100,6 +118,9 @@ expect(logs).toContain('Response: 200')
 
 #### Scenario: Response interceptor error recovery
 
+- **WHEN** a request fails with 404 and a response interceptor's `onRejected` returns a response with `data: null` and status 200
+- **THEN** the error is recovered: the request resolves with that response
+
 ```typescript
 client.addResponseInterceptor({
   onRejected: (error) => {
@@ -118,6 +139,9 @@ expect(response.status).toBe(200)
 ```
 
 #### Scenario: Multiple interceptors execute in order
+
+- **WHEN** two request interceptors are added and a request is made
+- **THEN** the interceptors execute in registration order
 
 ```typescript
 const order: number[] = []
@@ -148,6 +172,9 @@ The adapter MUST implement automatic retry with configurable strategies.
 
 #### Scenario: Exponential backoff retry strategy
 
+- **WHEN** a client with `maxAttempts: 3`, the `exponential` strategy and `baseDelay: 100` requests a resource whose first two calls fail
+- **THEN** the request is retried 2 times and succeeds on the 3rd attempt with status 200
+
 ```typescript
 const client = createHttpClient({
   retry: {
@@ -169,6 +196,9 @@ expect(response.status).toBe(200)
 
 #### Scenario: Linear retry strategy
 
+- **WHEN** a client retries with `maxAttempts: 3`, the `linear` strategy and `baseDelay: 100`
+- **THEN** the delays are 100ms and 200ms
+
 ```typescript
 const client = createHttpClient({
   retry: {
@@ -184,6 +214,9 @@ const client = createHttpClient({
 
 #### Scenario: Fixed delay retry strategy
 
+- **WHEN** a client retries with `maxAttempts: 3`, the `fixed` strategy and `baseDelay: 100`
+- **THEN** all delays are 100ms
+
 ```typescript
 const client = createHttpClient({
   retry: {
@@ -197,6 +230,9 @@ const client = createHttpClient({
 ```
 
 #### Scenario: Retry only on safe HTTP methods
+
+- **WHEN** a client with `maxAttempts: 3` makes a GET and a POST request and both fail with a network error
+- **THEN** the GET request is tried 3 times and the POST request only once, and both reject
 
 ```typescript
 const client = createHttpClient({
@@ -216,6 +252,9 @@ expect(mockAxios.history.post).toHaveLength(1)
 
 #### Scenario: Custom retry condition
 
+- **WHEN** `shouldRetry` accepts only errors with status 503 and a request gets 503 and then 200
+- **THEN** the request is retried on the 503 and succeeds with status 200
+
 ```typescript
 const client = createHttpClient({
   retry: {
@@ -233,6 +272,9 @@ expect(response.status).toBe(200)
 ```
 
 #### Scenario: Retry lifecycle hooks
+
+- **WHEN** a client with `onBeforeRetry`, `onAfterRetry` and `onRetryExhausted` hooks retries a request
+- **THEN** the hooks are called: `onBeforeRetry` with the attempt and the delay, `onAfterRetry` with the attempt and the response, and `onRetryExhausted` with the error
 
 ```typescript
 const events: string[] = []
@@ -261,6 +303,9 @@ The adapter MUST prevent concurrent identical requests from executing multiple t
 
 #### Scenario: Concurrent identical GET requests deduplicated
 
+- **WHEN** a client with `deduplicate: true` makes three identical GET requests at the same time
+- **THEN** only one actual request is made and the three calls get the same response
+
 ```typescript
 const client = createHttpClient({ deduplicate: true })
 
@@ -280,6 +325,9 @@ expect(response2).toBe(response3)
 
 #### Scenario: Different requests are not deduplicated
 
+- **WHEN** GET requests to `/users`, `/posts` and `/users?page=2` are made at the same time
+- **THEN** 3 separate requests are made
+
 ```typescript
 await Promise.all([
   client.get('/users'),
@@ -292,6 +340,9 @@ expect(mockAxios.history.get).toHaveLength(3)
 ```
 
 #### Scenario: Deduplication key includes method, URL, params, body
+
+- **WHEN** two GET requests to `/users` with different `params` and two POST requests to `/users` with different bodies are made at the same time
+- **THEN** 4 separate requests are made, 2 of each method
 
 ```typescript
 await Promise.all([
@@ -308,6 +359,9 @@ expect(mockAxios.history.post).toHaveLength(2)
 
 #### Scenario: Deduplication cleared after response
 
+- **WHEN** a second identical GET request is made after the first one completes
+- **THEN** 2 separate requests are made, because they are not concurrent
+
 ```typescript
 await client.get('/users')
 await client.get('/users')  // Second call after first completes
@@ -317,6 +371,9 @@ expect(mockAxios.history.get).toHaveLength(2)
 ```
 
 #### Scenario: Opt-out of deduplication per request
+
+- **WHEN** two identical GET requests are made at the same time with `deduplicate: false`
+- **THEN** 2 separate requests are made despite being identical
 
 ```typescript
 await Promise.all([
@@ -333,6 +390,9 @@ expect(mockAxios.history.get).toHaveLength(2)
 The adapter MUST provide pluggable caching with TTL and automatic invalidation.
 
 #### Scenario: Cache hit returns cached response
+
+- **WHEN** a client with a memory cache and a `ttl` of 60000 makes the same GET request twice
+- **THEN** the second call is served from the cache and only one request is made
 
 ```typescript
 const client = createHttpClient({
@@ -354,6 +414,9 @@ expect(cachedResponse.data).toEqual({ data: 'users' })
 
 #### Scenario: Cache respects TTL
 
+- **WHEN** a client with a cache `ttl` of 100ms repeats a GET request 150ms later
+- **THEN** the second call makes a new request, because the cache expired
+
 ```typescript
 const client = createHttpClient({
   cache: { ttl: 100 }  // 100ms
@@ -369,6 +432,9 @@ expect(mockAxios.history.get).toHaveLength(2)
 
 #### Scenario: POST invalidates cache for resource
 
+- **WHEN** a GET request to `/users` is followed by a POST to `/users` and the same GET again
+- **THEN** the POST invalidates the cache and the second GET makes a new request
+
 ```typescript
 await client.get('/users')
 await client.post('/users', { name: 'John' })
@@ -381,6 +447,9 @@ expect(mockAxios.history.post).toHaveLength(1)
 
 #### Scenario: Cache key excludes body for GET requests
 
+- **WHEN** the same GET request is made twice with the same `params`
+- **THEN** the second one is a cache hit, because the params are included in the key, and only one request is made
+
 ```typescript
 await client.get('/search', { params: { q: 'test' } })
 await client.get('/search', { params: { q: 'test' } })
@@ -390,6 +459,9 @@ expect(mockAxios.history.get).toHaveLength(1)
 ```
 
 #### Scenario: Custom cache adapter
+
+- **WHEN** a client is created with a `cache.adapter` that implements `CacheAdapter`
+- **THEN** the custom adapter is used for caching
 
 ```typescript
 class CustomCacheAdapter implements CacheAdapter {
@@ -416,6 +488,9 @@ const client = createHttpClient({
 
 #### Scenario: Opt-out of caching per request
 
+- **WHEN** a cached GET request is repeated with `cache: false`
+- **THEN** the second request is made despite the cache being available
+
 ```typescript
 await client.get('/users')
 await client.get('/users', { cache: false })
@@ -430,6 +505,9 @@ The adapter MUST transform axios errors into contract-compliant error taxonomy.
 
 #### Scenario: Network error transformed to NetworkError
 
+- **WHEN** axios reports a network error for a request
+- **THEN** the request rejects with `NetworkError`
+
 ```typescript
 mockAxios.onGet('/users').networkError()
 
@@ -438,6 +516,9 @@ await expect(client.get('/users')).rejects.toThrow(NetworkError)
 
 #### Scenario: Timeout error transformed to TimeoutError
 
+- **WHEN** axios reports a timeout for a request
+- **THEN** the request rejects with `TimeoutError`
+
 ```typescript
 mockAxios.onGet('/users').timeout()
 
@@ -445,6 +526,9 @@ await expect(client.get('/users')).rejects.toThrow(TimeoutError)
 ```
 
 #### Scenario: HTTP error status transformed to ResponseError
+
+- **WHEN** the server answers a request with 404 and a body
+- **THEN** the request rejects with `ResponseError`, whose `statusCode` is 404 and whose `response.data` is that body
 
 ```typescript
 mockAxios.onGet('/users').reply(404, { message: 'Not found' })
@@ -460,6 +544,9 @@ try {
 
 #### Scenario: Request cancellation transformed to CancelError
 
+- **WHEN** the `AbortController` whose signal a request uses is aborted
+- **THEN** the request rejects with `CancelError`
+
 ```typescript
 const controller = new AbortController()
 const promise = client.get('/users', { signal: controller.signal })
@@ -469,6 +556,9 @@ await expect(promise).rejects.toThrow(CancelError)
 ```
 
 #### Scenario: Original axios error preserved as cause
+
+- **WHEN** a request rejects with a transformed error
+- **THEN** its `cause` is the original `AxiosError`, with the request's configuration
 
 ```typescript
 try {
@@ -484,6 +574,9 @@ try {
 The adapter MUST provide a factory for creating pre-configured client instances.
 
 #### Scenario: Factory creates client with shared base config
+
+- **WHEN** a factory with `baseURL`, `timeout` and `headers` creates a client and the client makes a request
+- **THEN** the factory's `baseURL` and headers are applied to the request
 
 ```typescript
 const factory = createHttpClientFactory({
@@ -503,6 +596,9 @@ expect(mockAxios.history.get[0].headers['X-API-Key']).toBe('secret')
 
 #### Scenario: Instance-level config overrides factory config
 
+- **WHEN** a factory with `timeout: 5000` creates a client with `timeout: 10000`
+- **THEN** the instance config takes precedence
+
 ```typescript
 const factory = createHttpClientFactory({
   timeout: 5000
@@ -517,6 +613,9 @@ const client = factory.createClient({
 ```
 
 #### Scenario: Multiple clients from same factory are isolated
+
+- **WHEN** a factory creates two clients and a request interceptor is added to the first
+- **THEN** the interceptor only affects the first client's requests
 
 ```typescript
 const client1 = factory.createClient()
@@ -539,6 +638,9 @@ expect(mockAxios.history.get[1].headers['X-Client']).toBeUndefined()
 
 #### Scenario: Factory with environment presets
 
+- **WHEN** a factory with `production` and `staging` presets creates one client with each preset
+- **THEN** each client uses the correct preset
+
 ```typescript
 const factory = createHttpClientFactory({
   presets: {
@@ -559,6 +661,9 @@ The adapter MUST preserve full generic type information throughout request/respo
 
 #### Scenario: Response data typed correctly
 
+- **WHEN** `client.get<User>('/users/1')` resolves
+- **THEN** TypeScript infers `response.data` as `User`
+
 ```typescript
 interface User {
   id: number
@@ -574,6 +679,9 @@ const userName: string = response.data.name  // No type error
 
 #### Scenario: Request body typed correctly
 
+- **WHEN** `client.post<User, CreateUserRequest>('/users', body)` is called
+- **THEN** TypeScript validates the structure of the body
+
 ```typescript
 interface CreateUserRequest {
   name: string
@@ -587,6 +695,9 @@ await client.post<User, CreateUserRequest>('/users', body)
 ```
 
 #### Scenario: Error types are generic
+
+- **WHEN** `client.get<User, ApiError>('/users/1')` rejects with a `ResponseError`
+- **THEN** its `response.data` is typed as `ApiError`
 
 ```typescript
 interface ApiError {
