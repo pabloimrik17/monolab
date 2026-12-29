@@ -8,7 +8,16 @@ The `/experiments:npm-update-deep-engines` command is the deep single-project si
 
 ### Requirement: Command location, frontmatter, and deep engines-level contract
 
-The `experiments` plugin SHALL include a slash command at `claude-plugins/experiments/commands/npm-update-deep-engines.md` with YAML frontmatter declaring a non-empty `description`, invocable as `/experiments:npm-update-deep-engines`. The command SHALL operate exclusively at **engines level** with deep research: it drives `detect-toolchain-surfaces` → engine release-note research (via `parallel-research-workflow` with `level=engines`) → user-gated `apply-engine-bumps` + migration edits through the changeset gate. It SHALL NOT invoke `scan-npm-updates`/`apply-npm-updates`/`ncu`. It is the deep single-project sibling of `/experiments:npm-update-deep-major`.
+The `experiments` plugin SHALL include a slash command at `claude-plugins/experiments/commands/npm-update-deep-engines.md` with YAML frontmatter declaring a non-empty `description`, invocable as `/experiments:npm-update-deep-engines`. It is the deep single-project sibling of `/experiments:npm-update-deep-major`.
+
+#### Scenario: Command file exists with frontmatter
+
+- **WHEN** the `commands/` directory of the plugin is read
+- **THEN** it holds `npm-update-deep-engines.md` with a non-empty `description` in its frontmatter
+
+### Requirement: Deep engines flow without ncu
+
+The command SHALL operate exclusively at **engines level** with deep research: it drives `detect-toolchain-surfaces` → engine release-note research (via `parallel-research-workflow` with `level=engines`) → user-gated `apply-engine-bumps` + migration edits through the changeset gate. It SHALL NOT invoke `scan-npm-updates`/`apply-npm-updates`/`ncu`.
 
 #### Scenario: Engines-level deep flow, no ncu
 
@@ -17,7 +26,7 @@ The `experiments` plugin SHALL include a slash command at `claude-plugins/experi
 
 ### Requirement: Deep research over engine release notes with breaking-change synthesis
 
-The command SHALL invoke `parallel-research-workflow` with `level=engines` so research targets **engine release notes** (Node/pnpm/npm/yarn/Deno/Bun), deduplicated once per engine/version. The produced `dossier.md` SHALL include the `## Breaking changes & migration` section (populated from engine release notes) and the script-assembled `## Changelogs` chronology section. Breaking-change and migration items SHALL be presented as candidate edits in `changeset.md` through the per-project changeset gate, applied by the apply teammate only on user approval.
+The command SHALL invoke `parallel-research-workflow` with `level=engines` so research targets **engine release notes** (Node/pnpm/npm/yarn/Deno/Bun), deduplicated once per engine/version. The produced `dossier.md` SHALL include the `## Breaking changes & migration` section (populated from engine release notes) and the script-assembled `## Changelogs` chronology section.
 
 #### Scenario: Dossier carries engine breaking-changes section
 
@@ -29,9 +38,18 @@ The command SHALL invoke `parallel-research-workflow` with `level=engines` so re
 - **WHEN** `dossier.md` is synthesized for the engines level
 - **THEN** the `## Changelogs` section links engine release notes rather than npm package changelogs
 
+### Requirement: Migration items are gated candidate edits
+
+Breaking-change and migration items SHALL be presented as candidate edits in `changeset.md` through the per-project changeset gate, applied by the apply teammate only on user approval.
+
+#### Scenario: Migration item not approved
+
+- **WHEN** the dossier has a migration item and the user rejects the changeset
+- **THEN** the item was presented in `changeset.md` and is not applied
+
 ### Requirement: Apply via apply-engine-bumps; gated migration edits
 
-After the gate, the command SHALL invoke `apply-engine-bumps` once with the confirmed targets, then run the changeset gate round for approved breaking-change/migration items (apply-teammate reconnaissance → `changeset.md` → pre-gate check → orchestrator-owned human gate → teammate applies on approval, per the experiments-plugin gate requirements). On gate rejection, already-applied bumps are preserved (not reverted) and no migration edit is applied. The summary heading SHALL be `## npm-update-deep-engines summary`.
+After the gate, the command SHALL invoke `apply-engine-bumps` once with the confirmed targets, then run the changeset gate round for approved breaking-change/migration items (apply-teammate reconnaissance → `changeset.md` → pre-gate check → orchestrator-owned human gate → teammate applies on approval, per the experiments-plugin gate requirements). On gate rejection, already-applied bumps are preserved (not reverted) and no migration edit is applied.
 
 #### Scenario: Bumps then gated migration edits
 
@@ -42,6 +60,15 @@ After the gate, the command SHALL invoke `apply-engine-bumps` once with the conf
 
 - **WHEN** the user rejects the changeset after bumps landed
 - **THEN** the bumps are preserved and no migration edit is applied
+
+### Requirement: Deep engines summary heading
+
+The summary heading SHALL be `## npm-update-deep-engines summary`.
+
+#### Scenario: Summary printed
+
+- **WHEN** a deep engines run ends
+- **THEN** its summary starts with `## npm-update-deep-engines summary`
 
 ### Requirement: Hard rules
 

@@ -101,16 +101,6 @@ For repos with known split patterns (Vue-style), the skill SHALL also try `chang
 
 For repos with archive files (Angular-style), the skill SHALL also try `CHANGELOG_ARCHIVE.md`.
 
-The skill SHALL resolve `{default_branch}` via `gh api /repos/{owner}/{repo}` → `default_branch` field before Strategy A requests. If resolution fails, the version SHALL proceed to Strategy B with failure context recorded.
-
-The skill SHALL fetch via `curl -sL https://raw.githubusercontent.com/{owner}/{repo}/{default_branch}/{path}`.
-
-For monorepo packages (`_meta.json.isMonorepo=true` AND `_meta.json.monorepoDirectory` is non-null), the skill SHALL probe the subdirectory path `{monorepoDirectory}/{filename}` for the full filename chain BEFORE falling back to the repo root. Versions not found at the subdirectory SHALL fall through to the root chain; versions still unresolved SHALL proceed to Strategy B.
-
-For single-repo packages (no `monorepoDirectory`), the skill SHALL fetch from the repo root only, preserving prior behavior.
-
-Successfully fetched subdirectory files SHALL be cached under `_source/` using a key that encodes the full path (path separators replaced with `__`), so a subdirectory file does not collide with a root file of the same name.
-
 #### Scenario: CHANGELOG.md found
 
 - **WHEN** fetching raw CHANGELOG.md for `react` (facebook/react, no `repository.directory`)
@@ -125,6 +115,23 @@ Successfully fetched subdirectory files SHALL be cached under `_source/` using a
 
 - **WHEN** `CHANGELOG.md` does not contain entries for the requested version range
 - **THEN** the skill SHALL try `changelogs/CHANGELOG-{major}.{minor}.md` for the relevant minor version
+
+### Requirement: Strategy A Source URL
+
+The skill SHALL resolve `{default_branch}` via `gh api /repos/{owner}/{repo}` → `default_branch` field before Strategy A requests. If resolution fails, the version SHALL proceed to Strategy B with failure context recorded.
+
+The skill SHALL fetch via `curl -sL https://raw.githubusercontent.com/{owner}/{repo}/{default_branch}/{path}`.
+
+For single-repo packages (no `monorepoDirectory`), the skill SHALL fetch from the repo root only, preserving prior behavior.
+
+#### Scenario: Default branch not resolved
+
+- **WHEN** `gh api /repos/{owner}/{repo}` fails
+- **THEN** the version proceeds to Strategy B with the failure context recorded
+
+### Requirement: Strategy A Monorepo Subdirectory
+
+For monorepo packages (`_meta.json.isMonorepo=true` AND `_meta.json.monorepoDirectory` is non-null), the skill SHALL probe the subdirectory path `{monorepoDirectory}/{filename}` for the full filename chain BEFORE falling back to the repo root. Versions not found at the subdirectory SHALL fall through to the root chain; versions still unresolved SHALL proceed to Strategy B.
 
 #### Scenario: Monorepo root fetch
 
@@ -146,6 +153,10 @@ Successfully fetched subdirectory files SHALL be cached under `_source/` using a
 - **WHEN** resolving `@angular/core` whose `repository.directory` is `packages/core` but the project maintains a single root `CHANGELOG.md`
 - **THEN** the skill SHALL probe the subdirectory path (which 404s), fall through to the root chain (which 200s), and proceed with the root file
 
+### Requirement: Strategy A Subdirectory Cache Keys
+
+Successfully fetched subdirectory files SHALL be cached under `_source/` using a key that encodes the full path (path separators replaced with `__`), so a subdirectory file does not collide with a root file of the same name.
+
 #### Scenario: Subdirectory cache isolation
 
 - **WHEN** a successful subdirectory fetch returns a file named `CHANGELOG.md`
@@ -159,25 +170,38 @@ If Strategy A fails or does not cover all requested versions, the skill SHALL fa
 
 The skill SHALL use `gh api /repos/{owner}/{repo}/releases/tags/{tag}` to fetch individual releases.
 
-On entry, the skill SHALL read `_meta.json.tagFormat`. If set, the skill SHALL attempt that format first. On miss, the skill SHALL fall through to the standard probe chain below without invalidating the cached value.
-
-The skill SHALL probe tag formats in order, stopping at the first success:
-1. `v{version}`
-2. `{version}` (no prefix)
-3. For monorepo packages (`_meta.json.isMonorepo=true`), also probe: `{package}@{version}`, then `{packageBasename}@{version}` when the package is scoped, then `{package}-v{version}`, then `{packageBasename}-v{version}` when the package is scoped.
-
-On first success, the skill SHALL persist the successful format to `_meta.json.tagFormat` as a templated string (e.g., `"v{version}"`, `"{package}@{version}"`, `"{packageBasename}@{version}"`, `"{package}-v{version}"`, `"{packageBasename}-v{version}"`). The skill SHALL update `tagFormat` only when the successful format differs from the currently cached value, to avoid redundant writes.
-
-For unscoped packages, the scope-stripped variants (`{packageBasename}@{version}`, `{packageBasename}-v{version}`) SHALL be skipped because they are identical to the non-stripped variants.
-
-The skill SHALL extract the `body` field as the changelog content. For Strategy B, the fetched release `body` corresponds to the requested tag/version and SHALL be treated as the final version entry directly — no heading-pattern detection or section extraction is required. If `body` is non-empty, the version is considered retrieved.
-
-The skill SHALL rate-limit requests: max 30 per batch with 100ms delay between requests. Each tag-format probe counts as one request against this budget.
+The skill SHALL extract the `body` field as the changelog content. If `body` is non-empty, the version is considered retrieved.
 
 #### Scenario: Release found with v prefix
 
 - **WHEN** fetching release for react v19.0.0
 - **THEN** `gh api /repos/facebook/react/releases/tags/v19.0.0` SHALL return the release body
+
+#### Scenario: Empty release body
+
+- **WHEN** the release exists but `body` is empty or null
+- **THEN** the version SHALL be passed to Strategy C
+
+### Requirement: Strategy B Tries the Cached Tag Format First
+
+On entry to Strategy B, the skill SHALL read `_meta.json.tagFormat`. If set, the skill SHALL attempt that format first. On miss, the skill SHALL fall through to the standard probe chain without invalidating the cached value.
+
+#### Scenario: tagFormat cache short-circuit
+
+- **WHEN** `_meta.json.tagFormat` is `"{package}@{version}"` from a prior successful fetch of `@tanstack/query-core@5.90.19`
+- **THEN** on a fresh request for `5.90.20`, the skill SHALL probe `@tanstack/query-core@5.90.20` first and SHALL NOT probe `v5.90.20` or `5.90.20` unless the cached-format probe misses
+
+#### Scenario: tagFormat cache fallthrough on miss
+
+- **WHEN** the cached `tagFormat` probe returns 404 (e.g., repo changed tagging convention mid-history)
+- **THEN** the skill SHALL silently fall through the standard probe chain and SHALL NOT invalidate the cached `tagFormat`. If a different format succeeds, the skill SHALL update `tagFormat` to the new value.
+
+### Requirement: Strategy B Tag Format Probe Chain
+
+In Strategy B, the skill SHALL probe tag formats in order, stopping at the first success:
+1. `v{version}`
+2. `{version}` (no prefix)
+3. For monorepo packages (`_meta.json.isMonorepo=true`), also probe: `{package}@{version}`, then `{packageBasename}@{version}` when the package is scoped, then `{package}-v{version}`, then `{packageBasename}-v{version}` when the package is scoped.
 
 #### Scenario: Release found without v prefix
 
@@ -194,25 +218,36 @@ The skill SHALL rate-limit requests: max 30 per batch with 100ms delay between r
 - **WHEN** `{package}@{version}` returns 404 for a scoped monorepo package
 - **THEN** the skill SHALL probe `{packageBasename}@{version}` (e.g., `query-core@5.90.20`) before moving on to hyphenated variants
 
-#### Scenario: tagFormat cache short-circuit
+### Requirement: Strategy B Persists the Tag Format
 
-- **WHEN** `_meta.json.tagFormat` is `"{package}@{version}"` from a prior successful fetch of `@tanstack/query-core@5.90.19`
-- **THEN** on a fresh request for `5.90.20`, the skill SHALL probe `@tanstack/query-core@5.90.20` first and SHALL NOT probe `v5.90.20` or `5.90.20` unless the cached-format probe misses
-
-#### Scenario: tagFormat cache fallthrough on miss
-
-- **WHEN** the cached `tagFormat` probe returns 404 (e.g., repo changed tagging convention mid-history)
-- **THEN** the skill SHALL silently fall through the standard probe chain and SHALL NOT invalidate the cached `tagFormat`. If a different format succeeds, the skill SHALL update `tagFormat` to the new value.
+On the first success of the tag format probe, the skill SHALL persist the successful format to `_meta.json.tagFormat` as a templated string (e.g., `"v{version}"`, `"{package}@{version}"`, `"{packageBasename}@{version}"`, `"{package}-v{version}"`, `"{packageBasename}-v{version}"`). The skill SHALL update `tagFormat` only when the successful format differs from the currently cached value, to avoid redundant writes.
 
 #### Scenario: tagFormat no-op write skip
 
 - **WHEN** the successful format equals the currently cached `tagFormat`
 - **THEN** the skill SHALL NOT rewrite `_meta.json` for this field
 
-#### Scenario: Empty release body
+### Requirement: Strategy B With Unscoped Packages
 
-- **WHEN** the release exists but `body` is empty or null
-- **THEN** the version SHALL be passed to Strategy C
+For unscoped packages, in the tag format probe, the scope-stripped variants (`{packageBasename}@{version}`, `{packageBasename}-v{version}`) SHALL be skipped because they are identical to the non-stripped variants.
+
+#### Scenario: Unscoped package
+
+- **WHEN** the package name has no scope
+- **THEN** `{packageBasename}@{version}` and `{packageBasename}-v{version}` are not probed
+
+### Requirement: Strategy B Release Body Is the Version Entry
+
+For Strategy B, the fetched release `body` corresponds to the requested tag/version and SHALL be treated as the final version entry directly — no heading-pattern detection or section extraction is required.
+
+#### Scenario: Release body with headings
+
+- **WHEN** a fetched release `body` holds several headings
+- **THEN** the whole body is the version entry and no section is extracted
+
+### Requirement: Strategy B Rate Limit
+
+The skill SHALL rate-limit the requests of Strategy B: max 30 per batch with 100ms delay between requests. Each tag-format probe counts as one request against this budget.
 
 #### Scenario: Rate limiting
 
@@ -263,25 +298,33 @@ The skill SHALL NOT output changelog content in the chat.
 
 ### Requirement: Engine release-note retrieval
 
-In addition to npm-registry package changelogs, the skill SHALL retrieve **engine release notes** for the toolchain engines (`node`, `pnpm`, `npm`, `yarn`, `deno`, `bun`) over a `current → target` version range, keyed by engine name plus version range, and cached using the same caching mechanism as package changelogs. Canonical sources per engine:
+In addition to npm-registry package changelogs, the skill SHALL retrieve **engine release notes** for the toolchain engines (`node`, `pnpm`, `npm`, `yarn`, `deno`, `bun`) over a `current → target` version range, keyed by engine name plus version range, and cached using the same caching mechanism as package changelogs.
+
+Engine retrieval reuses the existing per-version body + source-link output shape so downstream `## Changelogs` / `## Breaking changes & migration` rendering is unchanged.
+
+#### Scenario: Package changelog behavior unchanged
+
+- **WHEN** the skill is asked for an npm package's changelog (not an engine)
+- **THEN** it behaves exactly as before (Strategy A/B/C resolution), unaffected by the engine path
+
+### Requirement: Canonical sources of engine release notes
+
+The canonical sources per engine SHALL be:
 
 - **node** — the Node release record (`https://nodejs.org/dist/index.json` for the version set; release notes from `github.com/nodejs/node` releases / `nodejs.org/en/blog`).
 - **pnpm / yarn / npm** — their GitHub Releases / `CHANGELOG`.
 - **deno / bun** — their GitHub Releases.
-
-When notes for a requested engine/version cannot be retrieved, the skill SHALL emit the existing `_no changelog available_` sentinel rather than fabricating content. Engine retrieval reuses the existing per-version body + source-link output shape so downstream `## Changelogs` / `## Breaking changes & migration` rendering is unchanged.
 
 #### Scenario: Node release notes retrieved by range
 
 - **WHEN** the skill is asked for `node` notes from `24.12.0 → 26.0.0`
 - **THEN** it returns the per-version release notes (with source links) for the stable releases in that range, cached for reuse
 
+### Requirement: Engine release notes not found
+
+When notes for a requested engine/version cannot be retrieved, the skill SHALL emit the existing `_no changelog available_` sentinel rather than fabricating content.
+
 #### Scenario: Missing engine notes use the sentinel
 
 - **WHEN** release notes for a requested engine/version are unavailable
 - **THEN** the skill emits `_no changelog available_` and does not fabricate content
-
-#### Scenario: Package changelog behavior unchanged
-
-- **WHEN** the skill is asked for an npm package's changelog (not an engine)
-- **THEN** it behaves exactly as before (Strategy A/B/C resolution), unaffected by the engine path
