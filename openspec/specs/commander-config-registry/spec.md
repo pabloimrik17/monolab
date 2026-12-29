@@ -1,7 +1,7 @@
 # commander-config-registry Specification
 
 ## Purpose
-TBD - created by archiving change add-commander-config-add-command. Update Purpose after archive.
+Defines the config registry: its file location, versioned schema and entry shape, how entries are read and added, and how its consumers report orphan entries and missing files.
 ## Requirements
 ### Requirement: Config Registry File Location
 
@@ -58,8 +58,6 @@ Each entry in a project's config array SHALL be a JSON object with the following
 
 Entries SHALL be objects (not bare strings) so that future per-file metadata can be added as additional optional fields without a breaking shape change.
 
-Archetype and config `type` SHALL NOT be persisted on the entry. The applicable archetype of a tracked file is derived from the owning project's `keywords` in `projects.json` (resolved via the project-name key); the config `type` is derived from the path. A v1 writer SHALL NOT synthesize either field.
-
 #### Scenario: Entry carries only a project-relative path
 
 - **WHEN** a config entry is persisted
@@ -67,6 +65,15 @@ Archetype and config `type` SHALL NOT be persisted on the entry. The applicable 
 - **AND** `path` SHALL be project-relative, POSIX-separated, with no leading `./` and no `..` segments
 - **AND** the entry SHALL NOT contain an `archetypes` field
 - **AND** the entry SHALL NOT contain a synthesized `type` field
+
+### Requirement: Archetype and Type Are Not Stored on the Entry
+
+Archetype and config `type` SHALL NOT be persisted on a config entry. The applicable archetype of a tracked file is derived from the owning project's `keywords` in `projects.json` (resolved via the project-name key); the config `type` is derived from the path. A v1 writer SHALL NOT synthesize either field.
+
+#### Scenario: Archetype and type derived
+
+- **WHEN** a v1 writer adds an entry for a tracked file
+- **THEN** the entry holds neither an archetype nor a `type`, which are derived from the owning project's `keywords` and from the path
 
 ---
 
@@ -103,11 +110,7 @@ The operation SHALL:
 
 1. Reject with `"path already tracked"` if an entry whose normalized `path` equals `entry.path` already exists for `projectName`. The on-disk file SHALL remain unchanged.
 2. Create `configs[projectName]` as an empty array if it does not yet exist, then append `entry`.
-3. Preserve the insertion order of existing entries and of other projects' arrays.
-4. Preserve the config registry `version` value.
-5. Persist via the atomic write recipe (see "Config Registry Atomic Write").
-
-The `add` operation is the low-level persistence primitive. It does not consult `projects.json`; verifying that `projectName` is a registered project is the responsibility of the command layer (see `commander-config-add-command`).
+3. Persist via the atomic write recipe (see "Config Registry Atomic Write").
 
 #### Scenario: First config for a project creates the array
 
@@ -115,17 +118,33 @@ The `add` operation is the low-level persistence primitive. It does not consult 
 - **AND** `configs` has no `investlab` key
 - **THEN** `configs.investlab` SHALL be created as `[ { "path": "eslint.config.js" } ]`
 
+#### Scenario: Duplicate path rejected
+
+- **WHEN** `add(projectName, entry)` is invoked with a `path` already present for that project
+- **THEN** the operation SHALL fail with a `"path already tracked"` error
+- **AND** the on-disk file SHALL remain unchanged
+
+### Requirement: Config Registry Add Preserves Order and Version
+
+The `add(projectName, entry)` operation of the config registry SHALL:
+
+1. Preserve the insertion order of existing entries and of other projects' arrays.
+2. Preserve the config registry `version` value.
+
 #### Scenario: Subsequent config appends in order
 
 - **WHEN** `add("investlab", { path: ".prettierrc" })` is invoked
 - **AND** `configs.investlab` already contains `[ { "path": "eslint.config.js" } ]`
 - **THEN** `configs.investlab` SHALL be `[ { "path": "eslint.config.js" }, { "path": ".prettierrc" } ]`
 
-#### Scenario: Duplicate path rejected
+### Requirement: Config Registry Add Does Not Check the Project Registry
 
-- **WHEN** `add(projectName, entry)` is invoked with a `path` already present for that project
-- **THEN** the operation SHALL fail with a `"path already tracked"` error
-- **AND** the on-disk file SHALL remain unchanged
+The `add` operation of the config registry is the low-level persistence primitive. It SHALL NOT consult `projects.json`; verifying that `projectName` is a registered project is the responsibility of the command layer (see `commander-config-add-command`).
+
+#### Scenario: Project not verified by add
+
+- **WHEN** `add` is called with a `projectName`
+- **THEN** it does not consult `projects.json`: the command layer has verified that the project is registered
 
 ---
 
@@ -157,12 +176,18 @@ If any step fails, `configs.json` SHALL remain in its previous state.
 
 The config registry contract SHALL recognize the following as "drift" — conditions that read consumers (such as a future `config-list`) MUST surface without auto-fixing. Drift SHALL NOT cause read operations to fail; surfacing is the caller's responsibility.
 
-The two recognized drift signals are:
-
-- **Orphan entry**: a `configs` key whose project name is not present in `projects.json`. This arises when a project is deleted from the project registry without its config entries being cleaned up. Cleanup is out of scope for this change (config CRUD, MON-157).
-- **Missing file**: a config entry whose resolved absolute path (`<project.path>/<entry.path>`) does not exist on disk at read time. The path is validated only at add time and not re-validated on read.
+The two recognized drift signals are the **orphan entry** and the **missing file**.
 
 Read operations (`read`, `list`) SHALL continue to return such entries as-is. The config registry SHALL NOT auto-remove orphan or missing-file entries.
+
+#### Scenario: Read with drifted entries
+
+- **WHEN** a read operation meets an orphan entry or a missing file
+- **THEN** it does not fail, returns the entry as-is and removes nothing
+
+### Requirement: Orphan Entry Drift
+
+The config registry contract SHALL recognize as drift the **orphan entry**: a `configs` key whose project name is not present in `projects.json`. This arises when a project is deleted from the project registry without its config entries being cleaned up. Cleanup is out of scope for this change (config CRUD, MON-157).
 
 #### Scenario: Read returns orphan entry unchanged
 
@@ -171,10 +196,13 @@ Read operations (`read`, `list`) SHALL continue to return such entries as-is. Th
 - **AND** SHALL NOT raise an error
 - **AND** SHALL NOT mutate the file
 
+### Requirement: Missing File Drift
+
+The config registry contract SHALL recognize as drift the **missing file**: a config entry whose resolved absolute path (`<project.path>/<entry.path>`) does not exist on disk at read time. The path is validated only at add time and not re-validated on read.
+
 #### Scenario: Read returns missing-file entry unchanged
 
 - **WHEN** `list(projectName)` is invoked and one entry's resolved absolute path no longer exists on disk
 - **THEN** the operation SHALL return the entry with its `path` intact
 - **AND** SHALL NOT raise an error
 - **AND** SHALL NOT mutate the file
-

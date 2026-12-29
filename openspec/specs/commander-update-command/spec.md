@@ -70,7 +70,7 @@ The command SHALL resolve which project record to edit using a two-step priority
 - **A) Explicit name** — first positional argument or `--name <value>`. When supplied, the command SHALL skip Priority B.
 - **B) Interactive picker** — when no name is supplied, the command SHALL invoke `list()` and present projects via a single `AskUserQuestion`, one option per project plus a final `"Cancel"`.
 
-Option labels in the picker SHALL be `<name> — <path>`, mirroring `commander-delete`. The empty-registry path is the only exit before picker render.
+The empty-registry path is the only exit before picker render.
 
 #### Scenario: Explicit name resolves directly
 
@@ -106,6 +106,15 @@ Option labels in the picker SHALL be `<name> — <path>`, mirroring `commander-d
 - **THEN** the command SHALL exit with `"update cancelled"`
 - **AND** SHALL NOT modify the registry
 
+### Requirement: Picker Option Labels
+
+Option labels in the project picker of `commander-update` SHALL be `<name> — <path>`, mirroring `commander-delete`.
+
+#### Scenario: Label of a project
+
+- **WHEN** the picker lists a registered project
+- **THEN** its option label is `<name> — <path>`
+
 ---
 
 ### Requirement: Editable Field Set
@@ -137,17 +146,17 @@ The command SHALL NOT support editing `name`, `path`, `monorepoRoot`, `createdAt
 For each editable field, the command SHALL resolve its proposed value with the following priority:
 
 - **A) Explicit flag value** — `--keywords <csv>`, `--description <text>`, `--rules <csv>`, `--repo-type <enum>`. Used verbatim (lowercased and trimmed for csv inputs).
-- **B) Haiku re-scan** — opt-in only. Triggered by `--refresh` or by the user selecting `"Re-scan via Haiku"` in the Edit menu. Re-runs the same subagent prompt as `commander-add` Step 2 against the record's current `path`, then re-normalizes via `commander-normalize`.
+- **B) Haiku re-scan** — opt-in only, as "Haiku Re-Scan Is Opt-In" says.
 - **C) `AskUserQuestion` per field** — pre-fills the question copy with the current value so the user sees what is being replaced.
 
-When Priority A supplies a field, Priorities B and C SHALL NOT be invoked for that field.
+#### Scenario: Field asked to the user
 
-#### Scenario: Explicit --description flag bypasses prompts
+- **WHEN** no flag supplies a field and no Haiku re-scan was requested
+- **THEN** the command asks for it via `AskUserQuestion`, with the current value pre-filled in the question copy
 
-- **WHEN** the user passes `--description "..."` 
-- **THEN** the new `description` SHALL be set to the flag value verbatim
-- **AND** `AskUserQuestion` SHALL NOT be raised for `description`
-- **AND** Haiku SHALL NOT be invoked for `description`
+### Requirement: Haiku Re-Scan Is Opt-In
+
+Priority **B) Haiku re-scan** SHALL be opt-in only, triggered by `--refresh` or by the user selecting `"Re-scan via Haiku"` in the Edit menu. Re-runs the same subagent prompt as `commander-add` Step 2 against the record's current `path`, then re-normalizes via `commander-normalize`.
 
 #### Scenario: --refresh re-runs Haiku once
 
@@ -161,6 +170,17 @@ When Priority A supplies a field, Priorities B and C SHALL NOT be invoked for th
 - **WHEN** the user invokes the command without `--refresh` and no explicit flags for `keywords`/`description`/`specialRules`
 - **THEN** Haiku SHALL NOT be dispatched
 - **AND** the initial diff SHALL render the existing record (no changes) and the Edit menu shall present field-pick options
+
+### Requirement: An Explicit Flag Skips the Other Priorities
+
+When Priority A supplies a field, Priorities B and C SHALL NOT be invoked for that field.
+
+#### Scenario: Explicit --description flag bypasses prompts
+
+- **WHEN** the user passes `--description "..."` 
+- **THEN** the new `description` SHALL be set to the flag value verbatim
+- **AND** `AskUserQuestion` SHALL NOT be raised for `description`
+- **AND** Haiku SHALL NOT be invoked for `description`
 
 ---
 
@@ -196,10 +216,6 @@ The diff SHALL:
 1. Include only fields whose normalized proposed value differs from the current value.
 2. Render `keywords` and `specialRules` as sorted lists per side with `+`/`–` markers on added/removed entries.
 3. Render `description` as the literal old and new strings.
-4. Render `repoType` as `<current> → <proposed>`, with `(none — legacy v1 record)` substituted for an absent current value, annotated with `← drift backfill`.
-5. Refresh `updatedAt` in the proposed record at diff time, but NOT count `updatedAt` as a diff row.
-
-If the diff is empty (every resolved field matches its current value), the command SHALL print `"no changes"` and exit without writing.
 
 #### Scenario: Only changed fields appear in diff
 
@@ -207,12 +223,23 @@ If the diff is empty (every resolved field matches its current value), the comma
 - **THEN** the diff SHALL show one row for `description`
 - **AND** SHALL NOT show rows for `keywords`, `specialRules`, `repoType`
 
+### Requirement: repoType and updatedAt in the Diff
+
+The diff that `commander-update` presents SHALL also:
+
+1. Render `repoType` as `<current> → <proposed>`, with `(none — legacy v1 record)` substituted for an absent current value, annotated with `← drift backfill`.
+2. Refresh `updatedAt` in the proposed record at diff time, but NOT count `updatedAt` as a diff row.
+
 #### Scenario: Legacy v1 backfill annotated
 
 - **WHEN** the target record has no `repoType` (legacy v1)
 - **AND** the user (or `--repo-type` flag) sets `repoType` to `single-repo`
 - **THEN** the diff row SHALL render `"(none — legacy v1 record)" → "single-repo"`
 - **AND** SHALL include the `← drift backfill` annotation
+
+### Requirement: Empty Diff
+
+If the diff is empty (every resolved field matches its current value), the `commander-update` command SHALL print `"no changes"` and exit without writing.
 
 #### Scenario: Empty diff short-circuits
 
@@ -306,13 +333,19 @@ The command SHALL surface the following user-facing error messages, all without 
 - `"no projects registered"` — registry file is missing or `projects` is `{}` (target resolution Step A→B or Step 4 defensive race).
 - `"project '<name>' is not registered"` — explicit name (Step A) or defensive race (Step 4) targeted a key not present in `projects`.
 - `"unknown flag: <flag>"` — Step 1 saw an unsupported flag in `ARGUMENTS`.
+
+#### Scenario: Unsupported flag
+
+- **WHEN** Step 1 sees an unsupported flag in `ARGUMENTS`
+- **THEN** the command surfaces `"unknown flag: <flag>"` and the registry is not modified
+
+### Requirement: Error Messages for Invalid Input
+
+The `commander-update` command SHALL also surface the following user-facing error messages, all without modifying the registry:
+
 - `"conflicting target name inputs"` — Step 1 saw both a positional `<name>` and `--name <value>` with non-equal values.
 - `"invalid repoType: <value>"` — `--repo-type` supplied a value outside the enum.
 - `"field '<name>' is not editable"` — a patch built by the command tried to set a non-editable field (defensive — should be unreachable through normal flow).
-- `"unsupported registry version: <n>"` — read path hit a `version` greater than the highest known version. Reused from `commander-add`.
-- `"registry file is not valid JSON"` — `Read` succeeded but parsing failed. Reused from `commander-add`.
-
-`"update cancelled"` and `"no changes"` are neutral exit messages (not errors).
 
 #### Scenario: Invalid --repo-type rejected
 
@@ -320,3 +353,17 @@ The command SHALL surface the following user-facing error messages, all without 
 - **THEN** the command SHALL abort with `"invalid repoType: foo"`
 - **AND** SHALL NOT prompt the user further
 - **AND** SHALL NOT modify the registry
+
+### Requirement: Error Messages for an Unreadable Registry
+
+The `commander-update` command SHALL also surface the following user-facing error messages, all without modifying the registry:
+
+- `"unsupported registry version: <n>"` — read path hit a `version` greater than the highest known version. Reused from `commander-add`.
+- `"registry file is not valid JSON"` — `Read` succeeded but parsing failed. Reused from `commander-add`.
+
+`"update cancelled"` and `"no changes"` are neutral exit messages (not errors).
+
+#### Scenario: Registry of a newer version
+
+- **WHEN** the read path hits a `version` greater than the highest known version
+- **THEN** the command surfaces `"unsupported registry version: <n>"` and the registry is not modified
