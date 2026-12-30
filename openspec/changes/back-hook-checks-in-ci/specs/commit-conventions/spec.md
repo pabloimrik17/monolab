@@ -36,7 +36,7 @@ On every pull request, CI SHALL check the head branch's name against that patter
 
 ### Requirement: CI checks the commits of a pull request
 
-On a pull request, CI SHALL run commitlint, with the configuration the `commit-msg` hook uses, over the commits its head has and its base branch does not. Pull requests from `develop` to `main`, and from `backmerge/*` to `develop`, SHALL be exempt: their commits are already on a protected branch.
+On a pull request, CI SHALL run commitlint, with the configuration the `commit-msg` hook uses, over the commits its head has and its base branch does not. Pull requests from `develop` to `main`, and from `backmerge/*` to `develop`, SHALL be exempt when the head branch is in this repository: their commits are already on a protected branch.
 
 #### Scenario: Non-conventional commit
 
@@ -55,7 +55,7 @@ On a pull request, CI SHALL run commitlint, with the configuration the `commit-m
 
 ### Requirement: CI checks the title of a pull request
 
-CI SHALL run commitlint over the pull request's current title with ` (#<number>)` appended, as a squash merge writes it. A re-run SHALL read the title again. Pull requests from `develop` to `main` SHALL be exempt, because they land as a merge commit.
+CI SHALL run commitlint over the pull request's current title with ` (#<number>)` appended, as a squash merge writes it. A re-run SHALL read the title again. Pull requests from this repository's `develop` to `main` SHALL be exempt, because they land as a merge commit.
 
 #### Scenario: Non-conventional title
 

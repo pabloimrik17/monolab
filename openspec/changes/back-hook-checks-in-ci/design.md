@@ -100,7 +100,10 @@ Decided during the implementation, without a human:
 
 - **D4 compares with `origin/$BASE_REF`, not with `pull_request.base.sha`.** On #512 the event kept the base of 2026-12-26 after `develop` was merged in, and the CVE job, which uses it, scanned for a lockfile change that came from `develop`.
 - **A push of `openspec/` files still type-checks the root project.** Those files belong to it, and `affected.legacy` in `nx.json` selects whole projects. It is one task of about 3 s, cached afterwards, so the spec scenario allows it. #495 removes that setting.
-- **Negative tests ran locally first.** The implementation session could not open other pull requests or push other branches, so A4 did not hold for it. Each case ran the exact script of its step in `ci.yml`; the runs on real pull requests are tasks 7.2 and 7.3.
+- **Only this repository's branches are exempt from the naming checks.** A fork can name its branch `develop` or `backmerge/x`.
+- **The loop of `lint:claude-plugins` runs inside `sh -c`.** With a bare `for`, fallow reported three unlisted binaries.
+- **Negative tests ran locally first.** The implementation session could not open other pull requests or push other branches, so A4 did not hold for it, and tasks 7.2 and 7.3 stay open. Each case ran the exact script of its step in `ci.yml`, once passing and once failing. The title case also ran on #512: attempt 2 of [run 52747965654](https://github.com/pabloimrik17/monolab/actions/runs/52747965654) failed with the title `Fix the hooks`, and attempt 3 passed the title step after the title was corrected, without a commit.
+- **`main` is red on #512 only because of `cve`** (task 7.1 stays open). The job scans because of the frozen base described above, and finds the `node-forge` and `tar` advisories of `develop`, which #529 and #531 fix. `cve-scan.yml` keeps its comparison here: that fix is agentic-task-haw7g.
 
 ## Assumptions
 
