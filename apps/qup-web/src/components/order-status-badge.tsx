@@ -1,3 +1,4 @@
+import { cn } from "../cn.ts";
 import type { PublicOrderSummaryDto } from "@m0n0lab/qup-shared";
 
 // `OrderDto` and `PublicOrderSummaryDto` carry the same status union, so one badge serves
@@ -12,7 +13,10 @@ const STATUS_COLORS: Record<PublicOrderSummaryDto["status"], string> = {
 export function OrderStatusBadge(props: { status: PublicOrderSummaryDto["status"] }) {
     return (
         <span
-            class={`px-2 py-0.5 rounded-full text-xs font-semibold ${STATUS_COLORS[props.status]}`}
+            class={cn(
+                "px-2 py-0.5 rounded-full text-xs font-semibold",
+                STATUS_COLORS[props.status],
+            )}
         >
             {props.status}
         </span>

@@ -1,4 +1,5 @@
 import { For, Show } from "solid-js";
+import { cn } from "../cn.ts";
 import type { PublicOrderSummaryDto } from "@m0n0lab/qup-shared";
 import type { JSX } from "solid-js";
 
@@ -44,32 +45,30 @@ export function PublicOrderCard(props: PublicOrderCardProps) {
     const tone = () => TONES[props.tone ?? "default"];
     const scale = () => SCALES[props.scale ?? "screen"];
     const cardClass = () =>
-        [
+        cn(
             "rounded-xl shadow p-4 space-y-2",
             tone().card,
             scale().card,
             props.highlighted === true && "board-card-new",
-        ]
-            .filter(Boolean)
-            .join(" ");
+        );
 
     return (
         <li class={cardClass()}>
             <div class="flex items-baseline justify-between gap-3">
-                <p class={`${scale().name} ${tone().name}`}>{props.order.guestName}</p>
+                <p class={cn(scale().name, tone().name)}>{props.order.guestName}</p>
                 {props.children}
             </div>
             <ul class="space-y-1">
                 <For each={props.order.items}>
                     {(line) => (
-                        <li class={scale().item}>
+                        <li class={cn(scale().item)}>
                             {line.quantity}× {line.name}
                         </li>
                     )}
                 </For>
             </ul>
             <Show when={props.order.hiddenItemCount > 0}>
-                <p class={scale().more}>+{props.order.hiddenItemCount} more</p>
+                <p class={cn(scale().more)}>+{props.order.hiddenItemCount} more</p>
             </Show>
         </li>
     );

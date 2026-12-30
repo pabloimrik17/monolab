@@ -41,6 +41,7 @@ export default defineConfig(
         "**/.react-router/**",
         "**/.vinxi/**",
         "**/.output/**",
+        "**/app.config.timestamp_*.js",
         "**/.nx/**",
         "**/.svelte-kit/**",
         "**/.vercel/**",
@@ -683,6 +684,23 @@ export default defineConfig(
             "unicorn/prefer-uint8array-base64": "off",
             // Revisit when Node has `Uint8Array#toHex()`.
             "unicorn/prefer-uint8array-hex": "off",
+        },
+    },
+
+    // qup-web composes dynamic classes written inline with `cn` (src/cn.ts). The rest,
+    // such as variables, lookups, calls and `classList`, is left to review.
+    {
+        files: ["apps/qup-web/**/*.tsx"],
+        rules: {
+            // ESLint rules
+            "no-restricted-syntax": [
+                "error",
+                {
+                    selector:
+                        "JSXAttribute[name.name=/^class(Name)?$/] > JSXExpressionContainer > :matches(TemplateLiteral[expressions.length>0], ConditionalExpression, LogicalExpression, BinaryExpression)",
+                    message: "Compose dynamic classes with cn (src/cn.ts).",
+                },
+            ],
         },
     },
 

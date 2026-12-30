@@ -75,7 +75,7 @@ export class MenuManagementViewModel extends BaseViewModel {
                 this.patchItem(editId, editFields);
             } else {
                 const created = await createMenuItem(fields);
-                this._items[1]((prev) => [...prev, created]);
+                this._items[1]((previous) => [...previous, created]);
             }
             this.resetForm();
         } catch (e) {
@@ -94,7 +94,7 @@ export class MenuManagementViewModel extends BaseViewModel {
     }
 
     private patchItem(id: string, changes: Partial<MenuItemDto>): void {
-        this._items[1]((prev) => prev.map((i) => (i.id === id ? { ...i, ...changes } : i)));
+        this._items[1]((previous) => previous.map((i) => (i.id === id ? { ...i, ...changes } : i)));
     }
 
     startEdit(item: MenuItemDto): void {
@@ -115,7 +115,7 @@ export class MenuManagementViewModel extends BaseViewModel {
         this._error[1]("");
         try {
             await deleteMenuItem(itemId);
-            this._items[1]((prev) => prev.filter((i) => i.id !== itemId));
+            this._items[1]((previous) => previous.filter((i) => i.id !== itemId));
         } catch (e) {
             this._error[1](e instanceof Error ? e.message : "Failed to delete item");
         }

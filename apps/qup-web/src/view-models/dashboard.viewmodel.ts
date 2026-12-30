@@ -55,7 +55,7 @@ export class DashboardViewModel extends BaseViewModel {
         this._error[1]("");
         try {
             const session = await createSession({ name });
-            this._sessions[1]((prev) => [...prev, session]);
+            this._sessions[1]((previous) => [...previous, session]);
             this._newSessionName[1]("");
         } catch (e) {
             this._error[1](e instanceof Error ? e.message : "Failed to create session");
@@ -66,7 +66,7 @@ export class DashboardViewModel extends BaseViewModel {
         this._error[1]("");
         try {
             await closeSession(sessionId);
-            this._sessions[1]((prev) => prev.filter((s) => s.id !== sessionId));
+            this._sessions[1]((previous) => previous.filter((s) => s.id !== sessionId));
             await this.computeOrderSummary(this._sessions[0]());
         } catch (e) {
             this._error[1](e instanceof Error ? e.message : "Failed to close session");

@@ -4,7 +4,10 @@
         // type-level test files are entries for their assertions
         "**/*.test-d.ts",
         // tool-loaded config (validate-branch-name via husky)
-        "validate-branch-name.config.cjs"
+        "validate-branch-name.config.cjs",
+        // SolidStart file routes: fallow below 3.42.0 has no solid-start plugin, and the Claude Code commit gate runs
+        // whichever fallow is on PATH
+        "apps/qup-web/src/routes/**/*.tsx"
     ],
     "ignorePatterns": [
         // agent tooling, not part of the analyzed codebase

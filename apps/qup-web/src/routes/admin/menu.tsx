@@ -1,5 +1,6 @@
 import { For, Show } from "solid-js";
 import { useViewModel } from "@m0n0lab/solid-clean";
+import { cn } from "../../cn.ts";
 import { container } from "../../container.ts";
 import { TOKENS } from "../../tokens.ts";
 import type { MenuManagementViewModel } from "../../view-models/menu-management.viewmodel.ts";
@@ -50,9 +51,7 @@ export default function MenuPage() {
                     />
                     <select
                         value={vm.formCategory()}
-                        onChange={(e) =>
-                            vm.setFormCategory(e.currentTarget.value as (typeof CATEGORIES)[number])
-                        }
+                        onChange={(e) => vm.setFormCategory(e.currentTarget.value)}
                         class="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
                     >
                         <For each={CATEGORIES}>{(cat) => <option value={cat}>{cat}</option>}</For>
@@ -95,7 +94,12 @@ export default function MenuPage() {
                             <div class="bg-white rounded-lg shadow p-4 flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center">
                                 <div class="min-w-0">
                                     <p
-                                        class={`font-medium ${item.available ? "text-stone-800" : "text-stone-400 line-through"}`}
+                                        class={cn(
+                                            "font-medium",
+                                            item.available
+                                                ? "text-stone-800"
+                                                : "text-stone-400 line-through",
+                                        )}
                                     >
                                         {item.name}
                                     </p>
@@ -107,11 +111,12 @@ export default function MenuPage() {
                                 <div class="flex gap-2 shrink-0">
                                     <button
                                         onClick={() => vm.handleToggleAvailability(item)}
-                                        class={`px-3 py-2 rounded-md text-sm font-medium ${
+                                        class={cn(
+                                            "px-3 py-2 rounded-md text-sm font-medium",
                                             item.available
                                                 ? "bg-green-100 text-green-700"
-                                                : "bg-stone-100 text-stone-500"
-                                        }`}
+                                                : "bg-stone-100 text-stone-500",
+                                        )}
                                     >
                                         {item.available ? "Available" : "Unavailable"}
                                     </button>

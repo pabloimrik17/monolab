@@ -6,6 +6,8 @@
     "scripts": {
         "build": "vinxi build",
         "dev": "portless run vinxi dev --host",
+        "lint:eslint": "eslint --concurrency=auto --max-warnings 229 --prune-suppressions .",
+        "lint:eslint:fix": "eslint --concurrency=auto --max-warnings 229 --fix --prune-suppressions .",
         "lint:stylelint": "stylelint 'src/**/*.css'",
         "lint:stylelint:fix": "stylelint --fix 'src/**/*.css'",
         "start": "vinxi start",
@@ -22,6 +24,7 @@
         "@m0n0lab/solid-clean": "workspace:*",
         "@solidjs/router": "0.16.2",
         "@solidjs/start": "1.3.5",
+        "cn": "0.5.2",
         "inversify": "catalog:",
         "solid-js": "catalog:",
         "uqr": "0.1.3",
