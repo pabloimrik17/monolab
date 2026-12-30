@@ -488,7 +488,10 @@ must follow this format:
 #### Breaking Changes
 
 To trigger a MAJOR version bump, add `BREAKING CHANGE:` in the commit footer
-or append `!` after the type/scope:
+or append `!` after the type/scope. Below 1.0.0, a breaking change bumps the
+MINOR version instead (0.4.1 → 0.5.0). To release 1.0.0, land a commit that
+touches only that package and ends with the footer `Release-As: 1.0.0` (see
+[`RELEASE.md`](./RELEASE.md)).
 
 ```text
 feat(api)!: remove deprecated endpoint
@@ -515,7 +518,7 @@ feat(react-hooks): add useWillUnmount hook
 # Bug fix (patch version bump)
 fix(react-hooks): prevent memory leak in useDidMount
 
-# Breaking change (major version bump)
+# Breaking change (major version bump, minor below 1.0.0)
 feat(ts-configs)!: require Node.js 24.12.0 or higher
 
 BREAKING CHANGE: Dropped support for Node.js versions below 24.12.0
