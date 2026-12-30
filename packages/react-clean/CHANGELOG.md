@@ -15,6 +15,13 @@
 
 -   Pablo F. Guerra @pabloimrik17
 
+## [5.1.0](https://github.com/pabloimrik17/monolab/compare/react-clean-v5.0.1...react-clean-v5.1.0) (2026-12-30)
+
+
+### Features
+
+* **react-hooks:** add useMount and useUnmount ([#506](https://github.com/pabloimrik17/monolab/issues/506)) ([1a85356](https://github.com/pabloimrik17/monolab/commit/1a853566de4efc6c819c0dccace72fc7517283b6))
+
 ## [5.0.1](https://github.com/pabloimrik17/monolab/compare/react-clean-v5.0.0...react-clean-v5.0.1) (2026-11-29)
 
 
