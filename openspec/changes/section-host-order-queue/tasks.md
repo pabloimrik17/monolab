@@ -15,9 +15,9 @@
 
 ## 3. Integration checks
 
-- [ ] 3.1 Verify `pnpm nx run @m0n0lab/qup-web:typecheck`, `:build` and `pnpm run lint:knip` pass. No exports change, so no attw check, and no test files are added (design.md - No tests)
-- [ ] 3.2 Second click, in the real app at 390 and 1280 px, **with cards of equal height**: click "Start preparing" on the first Pending order, then the same point after 150, 300 and 500 ms. Cover 0, 1 and several orders preparing; one and several pending; page at the top, and scrolled so that the Pending title, then its first card, is at the top of the viewport. Verify through the API that only the first click changed an order
-- [ ] 3.3 Order: verify a started order stays last in Preparing after a refetch and after a reload, also with the browser's clock 10 minutes behind and ahead; and that a new guest order joins the end of Pending without a reload
-- [ ] 3.4 Finished: verify it starts collapsed, lists done and cancelled orders by most recently finished, and stays open while orders are placed, started, completed and cancelled
-- [ ] 3.5 Age: verify it advances on a screen left open with no changes, and that a failed first load shows the error and no sections
-- [ ] 3.6 Put the evidence on the pull request: screenshots at both widths, Finished collapsed and open, and the results of 3.2
+- [x] 3.1 Verify `pnpm nx run @m0n0lab/qup-web:typecheck`, `:build` and `pnpm run lint:knip` pass. No exports change, so no attw check, and no test files are added (design.md - No tests)
+- [x] 3.2 Second click, in the real app at 390 and 1280 px, **with cards of equal height**: click "Start preparing" on the first Pending order, then the same point after 150, 300 and 500 ms. Cover 0, 1 and several orders preparing; one and several pending; page at the top, and scrolled so that the Pending title, then its first card, is at the top of the viewport. Verify through the API that only the first click changed an order
+- [x] 3.3 Order: verify a started order stays last in Preparing after a refetch and after a reload, also with the browser's clock 10 minutes behind and ahead; and that a new guest order joins the end of Pending without a reload
+- [x] 3.4 Finished: verify it starts collapsed, lists done and cancelled orders by most recently finished, and stays open while orders are placed, started, completed and cancelled
+- [x] 3.5 Age: verify it advances on a screen left open with no changes, and that a failed first load shows the error and no sections
+- [x] 3.6 Put the evidence on the pull request: screenshots at both widths, Finished collapsed and open, and the results of 3.2

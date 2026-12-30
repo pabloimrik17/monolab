@@ -99,9 +99,11 @@ Taken without the owner (autonomous proposal):
 5. "At any scroll position" and the empty-Preparing case are part of the second-click criterion. The definition does not mention scrolling.
 6. If the API takes longer than the gap between the clicks, the second click sends "Start preparing" again for the same order. The API rejects it and no order changes, but the queue shows its existing error message. Accepted: blocking quick clicks is a non-goal.
 
+7. The gap from a section title to its first card equals the gap between cards. The next pending card then keeps its place when Preparing goes from empty to one order (implementation).
+
 ## Risks / Trade-offs
 
-- [The measurements come from a mock-up] → tasks.md repeats them in the app.
+- [The measurements come from a mock-up] → repeated in the app: 0 of 540 second clicks hit a button; 90 of 540 did with scroll anchoring forced on. A second click before the card has moved (assumption 6) was not exercised: the local API was too fast.
 - [With anchoring off, cards shift when something above the visible part changes, such as an order finished from another device] → accepted; the definition already lets orders move after "Mark done" and "Cancel".
 - [A refetch started before the mutation can land after the patch and briefly show the old status] → exists today; the mutation's own live event triggers the read that corrects it.
 - [`qup-module-packages` will move these files] → whichever lands second moves or rebases; no shared decision.
