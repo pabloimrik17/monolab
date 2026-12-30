@@ -46,10 +46,10 @@ No task changes a package's exports, so no `attw` validation applies. Read desig
 
 Comparisons between repositories go only to Beads, never to this repository or its pull request.
 
-- [ ] 8.1 Append to the notes of agentic-task-v0if, without replacing them, the monolab table (group, hook, pull request, push, blocks, evidence, verdict), the general table (one row per repository, one column per group) and the rollout verdicts of the task's definition. Include OpenSpec validation as it runs since #527, and the new lessons: back-merge exemption, live title, git environment in pre-push, uncached root checks. Verify with `bd show agentic-task-v0if` that the earlier notes are intact.
-- [ ] 8.2 In the pre-push verdict, carry the comment of agentic-task-6f5k1: security checks are the clear content of that hook, and unit tests enter only where they are real unit tests; agentic-task-ijamb reviews one of them. Verify the verdict names both tasks.
-- [ ] 8.3 Update agentic-task-v0if.2 to agentic-task-v0if.13 with the verdicts that apply to each. Verify each one with `bd show`.
-- [ ] 8.4 Create one task: tell agents to use the `:since-last-run` scripts while they iterate. Create none for strict OpenSpec validation, and note on agentic-task-v0if.1 that agentic-task-lkolf.4 did it. Verify with `bd search` that no duplicate exists.
+- [x] 8.1 Append to the notes of agentic-task-v0if, without replacing them, the monolab table (group, hook, pull request, push, blocks, evidence, verdict), the general table (one row per repository, one column per group) and the rollout verdicts of the task's definition. Include OpenSpec validation as it runs since #527, and the new lessons: back-merge exemption, live title, git environment in pre-push, uncached root checks. Verify with `bd show agentic-task-v0if` that the earlier notes are intact.
+- [x] 8.2 In the pre-push verdict, carry the comment of agentic-task-6f5k1: security checks are the clear content of that hook, and unit tests enter only where they are real unit tests; agentic-task-ijamb reviews one of them. Verify the verdict names both tasks.
+- [x] 8.3 Update agentic-task-v0if.2 to agentic-task-v0if.13 with the verdicts that apply to each. Verify each one with `bd show`.
+- [x] 8.4 Create one task: tell agents to use the `:since-last-run` scripts while they iterate. Create none for strict OpenSpec validation, and note on agentic-task-v0if.1 that agentic-task-lkolf.4 did it. Verify with `bd search` that no duplicate exists.
 
 ## Workflow follow-up
 
