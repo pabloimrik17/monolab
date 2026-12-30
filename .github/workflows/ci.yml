@@ -138,6 +138,22 @@ jobs:
                           "Totals: \(.summary.totals.passed) passed, \(.summary.totals.failed) failed (\(.summary.totals.items) items)"
                       '
 
+            - name: 🔍 Validate the Renovate config
+              if: ${{ github.event_name == 'pull_request' }}
+              env:
+                  BASE_REF: ${{ github.base_ref }}
+              run: |
+                  changed="$(git diff --name-only "origin/$BASE_REF...HEAD" -- \
+                      .github/workflows/ci.yml lint-staged.config.ts \
+                      renovate.json renovate.json5 \
+                      .renovaterc .renovaterc.json .renovaterc.json5 \
+                      .github/renovate.json .github/renovate.json5)"
+                  if [ -z "$changed" ]; then
+                      echo "No Renovate config or validator pin changed: skipping."
+                      exit 0
+                  fi
+                  pnpx --package renovate@44.239.1 renovate-config-validator --strict renovate.json
+
             - name: 🔍 Check the formatting of the whole repository
               run: pnpm run lint:oxfmt
 

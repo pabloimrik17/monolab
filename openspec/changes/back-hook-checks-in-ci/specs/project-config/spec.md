@@ -16,10 +16,10 @@ The pre-push hook SHALL run the `typecheck` and `test:unit` targets of the proje
 - **WHEN** a pushed commit breaks only an integration test
 - **THEN** the push goes through and CI fails
 
-#### Scenario: No affected project
+#### Scenario: Only planning files changed
 
-- **WHEN** a push changes only files outside every project's inputs, such as `openspec/`
-- **THEN** no typecheck or test task runs
+- **WHEN** a push changes only files under `openspec/`
+- **THEN** no test task runs, and at most the root project is type-checked
 
 ### Requirement: Pre-push SHALL need no secret manager and no containers
 

@@ -14,8 +14,8 @@ No task changes a package's exports, so no `attw` validation applies. Read desig
 
 ## 3. Renovate validator
 
-- [ ] 3.1 Add the step to the `lint` job (design D4) and delete `.github/workflows/renovate-config-validator.yml`. Verify the step's script locally: a diff without the listed files exits 0 without calling `pnpx`; an unknown option in `renovate.json` exits non-zero.
-- [ ] 3.2 In `openspec/changes/align-renovate-validator-pnpx-managers/tasks.md`, point task 1.2 at `.github/workflows/ci.yml`. Verify `git grep renovate-config-validator.yml` finds it only in the records of changes under `openspec/changes/`.
+- [x] 3.1 Add the step to the `lint` job (design D4) and delete `.github/workflows/renovate-config-validator.yml`. Verify the step's script locally: a diff without the listed files exits 0 without calling `pnpx`; an unknown option in `renovate.json` exits non-zero.
+- [x] 3.2 In `openspec/changes/align-renovate-validator-pnpx-managers/tasks.md`, point task 1.2 at `.github/workflows/ci.yml`. Verify `git grep renovate-config-validator.yml` finds it only in the records of changes under `openspec/changes/`.
 
 ## 4. Plugin manifests
 

@@ -56,7 +56,7 @@ The root target gets no cache. The files of nested projects do not belong to the
 
 ### D4. Renovate validator
 
-One step, on pull requests: `git diff --name-only "$BASE_SHA" HEAD` over the paths of the deleted workflow, with `ci.yml` in place of the workflow file. No match ends the step with success. `cve-scan.yml` already detects its scope this way. A stale base only makes the validator run once too often.
+One step, on pull requests: `git diff --name-only "origin/$BASE_REF...HEAD"` over the paths of the deleted workflow, with `ci.yml` in place of the workflow file. No match ends the step with success, and a failing `git diff` fails it. The base is the fetched branch, as in D2, and not `pull_request.base.sha`: GitHub can leave that one at an old commit, so the diff would include what others merged into `develop`.
 
 The pin stays in the `pnpx --package renovate@<version>` form, which the Renovate managers already read in workflows and in `lint-staged.config.ts`.
 
@@ -93,6 +93,14 @@ and the report-only CVE scan last. #492 uses the same list of variables for the 
 - **`release-please.yml` changes.** Without the `prettify-pr` fix, a release pull request fails the new formatting check.
 - **The "make `openspec validate --all --strict` pass" task is not created.** #527 did it (agentic-task-lkolf.4), and CI now runs that command.
 - **The `--sinceLastRun` task shrinks.** #523 added the scripts and their README text. What is left is telling agents to use them.
+
+## Deviations from the proposal
+
+Decided during the implementation, without a human:
+
+- **D4 compares with `origin/$BASE_REF`, not with `pull_request.base.sha`.** On #512 the event kept the base of 2026-12-26 after `develop` was merged in, and the CVE job, which uses it, scanned for a lockfile change that came from `develop`.
+- **A push of `openspec/` files still type-checks the root project.** Those files belong to it, and `affected.legacy` in `nx.json` selects whole projects. It is one task of about 3 s, cached afterwards, so the spec scenario allows it. #495 removes that setting.
+- **Negative tests ran locally first.** The implementation session could not open other pull requests or push other branches, so A4 did not hold for it. Each case ran the exact script of its step in `ci.yml`; the runs on real pull requests are tasks 7.2 and 7.3.
 
 ## Assumptions
 
