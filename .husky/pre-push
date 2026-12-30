@@ -5,6 +5,11 @@ mise lock --check || exit 1
 gitleaks_bin="$(mise which gitleaks)" || exit 1
 "$gitleaks_bin" git --redact -v --no-banner --ignore-gitleaks-allow --log-opts="--remerge-diff HEAD --not --remotes" || exit 1
 
+pnpm run lint:knip || exit 1
+# In a linked worktree git exports GIT_DIR here, so a test that runs git in a temporary directory would write to this repository.
+env $(git rev-parse --local-env-vars | sed 's/^/-u /') APP_ENV=ci \
+    nx affected --base=origin/develop --head=HEAD -t typecheck test:unit || exit 1
+
 # OSV findings are advisory. Gitleaks above must still pass.
 changed=0
 git diff --quiet origin/develop...HEAD -- pnpm-lock.yaml 2>/dev/null || changed=$?

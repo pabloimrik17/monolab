@@ -147,6 +147,27 @@ pnpm exec portless clean
 
 Then revert the change. To use the URLs again instead, repeat the [one-time setup](#one-time-setup). `PORTLESS=0` is the immediate way out without a revert.
 
+### Git hooks
+
+`pnpm install` sets up the [husky](https://typicode.github.io/husky/) hooks. The first check that fails stops the commit or the push.
+
+| Hook         | What it runs                                                                                                                                                                                                                       |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pre-commit` | The branch name; oxfmt, markdownlint, the Renovate config validator, actionlint, zizmor and gitleaks on the staged changes; ESLint and Stylelint on the projects they affect; the fallow audit                                     |
+| `commit-msg` | commitlint                                                                                                                                                                                                                         |
+| `pre-push`   | gitleaks on the unpushed commits; knip on the whole repository; `typecheck` and `test:unit` of the projects affected since `origin/develop`; when `pnpm-lock.yaml` changed, OSV-Scanner, which reports advisories without blocking |
+
+The pre-push tests need neither 1Password nor Docker. Some unit tests run in a browser: install Chromium once with `pnpm run setup:browsers`.
+
+CI repeats these checks:
+
+- On every pull request, the branch name, the commits and the title. A `develop` → `main` pull request skips the commits and the title, and a `backmerge/*` → `develop` one skips the commits. The title is checked with the pull request's number appended, as it lands on `develop`.
+- On every pull request and push, oxfmt and knip on the whole repository, and `claude plugin validate --strict` on the plugin manifests.
+- On pull requests that change the files it reads, the Renovate config validator.
+- The rest of the hooks' checks: ESLint, Stylelint, markdownlint, fallow, `typecheck`, unit tests, gitleaks, actionlint, zizmor and the CVE scan.
+
+The integration, integration-platform, type and mutation tests run only in CI.
+
 ### External tools
 
 An external tool is a command-line program that a check runs and that is not an npm package. Node.js and pnpm are not external tools: they stay on `.nvmrc` and `packageManager`.

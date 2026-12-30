@@ -23,12 +23,12 @@ No task changes a package's exports, so no `attw` validation applies. Read desig
 
 ## 5. Hooks
 
-- [ ] 5.1 Remove knip from `lint-staged.config.ts`. Verify a commit no longer runs it.
-- [ ] 5.2 Add knip and the Nx command to `.husky/pre-push` (design D6). Verify, pushing scratch branches to a local bare repository:
+- [x] 5.1 Remove knip from `lint-staged.config.ts`. Verify a commit no longer runs it.
+- [x] 5.2 Add knip and the Nx command to `.husky/pre-push` (design D6). Verify, pushing scratch branches to a local bare repository:
     - A type error, a failing unit test and a knip failure each block the push.
     - From a linked worktree, a push that affects `@m0n0lab/plugin-experiments` leaves `git reflog`, `git status` and the branch unchanged.
     - A change to `apps/investlab` passes with 1Password locked and Docker stopped. If the machine's state cannot be set, run with an `op` stub that exits 1 and `DOCKER_HOST` set to a closed port, and record it.
-- [ ] 5.3 Describe in `README.md` what each hook runs, what CI repeats, and that browser unit tests need `pnpm run setup:browsers`. Verify `pnpm nx run @m0n0lab/source:lint:markdownlint` passes.
+- [x] 5.3 Describe in `README.md` what each hook runs, what CI repeats, and that browser unit tests need `pnpm run setup:browsers`. Verify `pnpm nx run @m0n0lab/source:lint:markdownlint` passes.
 
 ## 6. Releases
 

@@ -61,7 +61,6 @@ export default defineConfig({
         ],
         "oxfmt --no-error-on-unmatched-pattern",
         (filenames: readonly string[]): string[] => [
-            "pnpm run lint:knip",
             // New-only ratchet vs the merge-base; the full-repo lint:fallow gate stays in push CI.
             ...whenStaged(FALLOW_FILES, "fallow audit", filenames),
             ...forStaged(
