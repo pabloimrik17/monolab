@@ -56,3 +56,4 @@ Comparisons between repositories go only to Beads, never to this repository or i
 - At merge, close agentic-task-bl7q, agentic-task-bffb, agentic-task-3fld, agentic-task-ahyd, agentic-task-6c2p.19 and agentic-task-6c2p.29 with a link to the pull request. Leave agentic-task-i2bn.2 open with only the formatting of files Renovate rewrites.
 - On the next release, check that `prettify-pr` pushes its commit and that the release pull request is green.
 - Archive this change after the merge.
+- With the archive, correct the Purpose of the `codebase-intelligence` spec: knip is no longer "unchanged". A delta cannot change a Purpose.
