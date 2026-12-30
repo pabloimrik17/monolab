@@ -32,9 +32,9 @@ No task changes a package's exports, so no `attw` validation applies. Read desig
 
 ## 6. Releases
 
-- [ ] 6.1 Set `bump-minor-pre-major` at the top level of `release-please-config.json`. Verify with release-please's own versioning strategy, at the version the action bundles, that a breaking commit takes 0.2.0 to 0.3.0 and 2.0.1 to 3.0.0.
+- [x] 6.1 Set `bump-minor-pre-major` at the top level of `release-please-config.json`. Verify with release-please's own versioning strategy, at the version the action bundles, that a breaking commit takes 0.2.0 to 0.3.0 and 2.0.1 to 3.0.0.
 - [ ] 6.2 State the 0.x rule and `Release-As: 1.0.0` in `RELEASE.md` (bump table) and in the breaking-change example of `README.md`. Verify the markdownlint target passes.
-- [ ] 6.3 Set `HUSKY: 0` in the `env` of the `prettify-pr` job, with a comment saying why. Verify that a commit and a push with `HUSKY=0` run no hook, and that `oxfmt` on the head of #471 leaves `oxfmt --check` green.
+- [x] 6.3 Set `HUSKY: 0` in the `env` of the `prettify-pr` job, with a comment saying why. Verify that a commit and a push with `HUSKY=0` run no hook, and that `oxfmt` on the head of #471 leaves `oxfmt --check` green.
 
 ## 7. Integration
 

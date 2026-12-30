@@ -29,12 +29,16 @@ The `v` prefix on the version is required (`include-v-in-tag: true`).
 
 release-please derives bump levels from conventional-commit messages on commits that touch a plugin's path:
 
-| Commit                                                      | Bump  |
-| ----------------------------------------------------------- | ----- |
-| `feat(<plugin>): ...` or `feat: ...` affecting plugin path  | minor |
-| `fix(<plugin>): ...` or `fix: ...` affecting plugin path    | patch |
-| `feat!: ...` or any commit with `BREAKING CHANGE:` footer   | major |
-| `chore`, `docs`, `refactor`, `test`, `build`, `ci` (no `!`) | none  |
+| Commit                                                      | Bump                          |
+| ----------------------------------------------------------- | ----------------------------- |
+| `feat(<plugin>): ...` or `feat: ...` affecting plugin path  | minor                         |
+| `fix(<plugin>): ...` or `fix: ...` affecting plugin path    | patch                         |
+| `feat!: ...` or any commit with `BREAKING CHANGE:` footer   | major from 1.0.0, minor below |
+| `chore`, `docs`, `refactor`, `test`, `build`, `ci` (no `!`) | none                          |
+
+Below 1.0.0 a breaking change bumps the minor version (`bump-minor-pre-major`, which covers npm packages too). To reach 1.0.0, land a commit with the footer `Release-As: 1.0.0` that changes files of that one plugin or package only. The footer must end the message that lands: a footer in the middle of a squashed body, or above its `---------` co-author block, is ignored.
+
+The footer forces the version of every plugin and package whose files the landed commit changes, so a squashed pull request counts as a whole. A commit with no files (`--allow-empty`) applies it to all of them.
 
 When no bumping commit exists for a plugin since its last tag, release-please does **not** open a release PR for that plugin.
 

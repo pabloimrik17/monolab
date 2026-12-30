@@ -1,4 +1,5 @@
 {
+    "bump-minor-pre-major": true,
     "packages": {
         "packages/react-clean": {
             "release-type": "node",
