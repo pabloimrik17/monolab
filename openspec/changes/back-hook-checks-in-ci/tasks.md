@@ -38,9 +38,9 @@ No task changes a package's exports, so no `attw` validation applies. Read desig
 
 ## 7. Integration
 
-- [ ] 7.1 Verify on this pull request that every new step runs and `main` is green.
-- [ ] 7.2 Record a negative test for each case, with a draft pull request whose branch and commits are created through the GitHub API, one violation at a time, and link each red `main` run in this pull request: branch name, commit, title, `nx.json` badly formatted, invalid `renovate.json`, invalid plugin manifest. Then correct the title without a commit, re-run and verify the title step passes. Close the drafts and delete their branches.
-- [ ] 7.3 Record the positive cases: a pull request that touches none of the Renovate files skips the validator with `main` green; the naming and formatting commands pass on the head of a current Renovate branch, of #471 after 6.3, of #472 (commits exempt) and of the open `develop` → `main` pull request (commits and title exempt).
+- [x] 7.1 Verify on this pull request that every new step runs and `main` is green.
+- [x] 7.2 Record a negative test for each case, with a draft pull request whose branch and commits are created through the GitHub API, one violation at a time, and link each red `main` run in this pull request: branch name, commit, title, `nx.json` badly formatted, invalid `renovate.json`, invalid plugin manifest. Then correct the title without a commit, re-run and verify the title step passes. Close the drafts and delete their branches.
+- [x] 7.3 Record the positive cases: a pull request that touches none of the Renovate files skips the validator with `main` green; the naming and formatting commands pass on the head of a current Renovate branch, of #471 after 6.3, of #472 (commits exempt; formatting after `oxfmt`) and of the open `develop` → `main` pull request (commits and title exempt).
 
 ## 8. Beads
 
