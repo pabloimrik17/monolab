@@ -138,6 +138,9 @@ jobs:
                           "Totals: \(.summary.totals.passed) passed, \(.summary.totals.failed) failed (\(.summary.totals.items) items)"
                       '
 
+            - name: 🔍 Validate the Claude Code plugins and marketplace
+              run: pnpm run lint:claude-plugins
+
             - name: 🔍 Validate the Renovate config
               if: ${{ github.event_name == 'pull_request' }}
               env:

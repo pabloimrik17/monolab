@@ -12,6 +12,7 @@
         "investlab:dev": "nx run-many -t dev -p @m0n0lab/investlab @m0n0lab/investlab-api",
         "investlab:test": "nx run-many -t test -p @m0n0lab/investlab @m0n0lab/investlab-api",
         "health:coverage": "node scripts/merge-coverage.mjs && fallow health --coverage coverage/merged",
+        "lint:claude-plugins": "sh -c 'for dir in . claude-plugins/*/; do pnpx --package @anthropic-ai/claude-code@2.1.356 claude plugin validate --strict \"$dir\" || exit 1; done'",
         "lint:fallow": "fallow dead-code --fail-on-issues",
         "lint:knip": "knip --max-issues 40 && knip --cycles --max-issues 1",
         "lint:knip:production": "knip --production --max-issues 60",

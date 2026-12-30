@@ -19,7 +19,7 @@ No task changes a package's exports, so no `attw` validation applies. Read desig
 
 ## 4. Plugin manifests
 
-- [ ] 4.1 Add the root script `lint:claude-plugins` (design D5), pinned to a version older than the repository's release age, and a step that runs it on every event. Verify it passes, that an unknown field in one `plugin.json` makes it exit non-zero, and that the `matchStrings` for `package.json` in `renovate.json` match the pin.
+- [x] 4.1 Add the root script `lint:claude-plugins` (design D5), pinned to a version older than the repository's release age, and a step that runs it on every event. Verify it passes, that an unknown field in one `plugin.json` makes it exit non-zero, and that the `matchStrings` for `package.json` in `renovate.json` match the pin.
 
 ## 5. Hooks
 
