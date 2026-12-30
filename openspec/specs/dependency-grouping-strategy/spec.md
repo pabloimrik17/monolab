@@ -1,7 +1,7 @@
 # dependency-grouping-strategy Specification
 
 ## Purpose
-TBD - created by archiving change add-npm-update-deep-patch. Update Purpose after archive.
+Defines the deterministic strategy that groups scanned package updates by scope into capped research groups, with its input and output contracts.
 ## Requirements
 ### Requirement: Input contract
 
@@ -10,12 +10,14 @@ The skill SHALL accept a single input object with the following properties:
 - `updates` (required): an array of update records each conforming to the existing `ScanResult.updates[]` shape produced by `experiments:scan-npm-updates`. Each record SHALL have at minimum `name`, `currentVersion`, `targetVersion`, `location`, and `sourceFile`.
 - `maxPerGroup` (optional): integer override for the per-group cap (see the Per-group cap requirement). When omitted, the default cap applies.
 
-The skill SHALL NOT mutate the `updates` array.
-
 #### Scenario: Empty input returns empty groups
 
 - **WHEN** the input `updates` is `[]`
 - **THEN** the skill returns `{ groups: [], warnings: [] }`
+
+### Requirement: The input is not mutated
+
+The skill SHALL NOT mutate the `updates` array.
 
 #### Scenario: Input passthrough preserves order
 
@@ -42,8 +44,6 @@ The skill SHALL coalesce all updates that share the same `@scope/` prefix into a
 
 The bucket key for a scoped name `@scope/pkg` SHALL be `<scope>` (lowercased). The bucket key for an unscoped name `pkg` SHALL be `solo-<pkg>`.
 
-These keys are the **raw bucket keys** used internally for bucketing only. The output `bucketKey` and `groupId` fields (see Group id generation and Output contract) SHALL use the **sanitized bucket key** derived from the raw key by lowercasing, replacing any run of `[^a-z0-9]+` with `-`, and trimming leading and trailing `-`. Implementations SHALL NOT emit the raw key in the output.
-
 #### Scenario: Scoped packages coalesce
 
 - **WHEN** the input contains `@tanstack/react-query`, `@tanstack/react-table`, `@tanstack/query-core`
@@ -58,6 +58,15 @@ These keys are the **raw bucket keys** used internally for bucketing only. The o
 
 - **WHEN** the input contains `vitest` and `react`
 - **THEN** `vitest` is placed in a bucket keyed `solo-vitest` and `react` in a bucket keyed `solo-react`
+
+### Requirement: Raw bucket keys stay internal
+
+The keys `<scope>` and `solo-<pkg>` are the **raw bucket keys** used internally for bucketing only. The output `bucketKey` and `groupId` fields (see Group id generation and Output contract) SHALL use the **sanitized bucket key** derived from the raw key by lowercasing, replacing any run of `[^a-z0-9]+` with `-`, and trimming leading and trailing `-`. Implementations SHALL NOT emit the raw key in the output.
+
+#### Scenario: Scope with an underscore
+
+- **WHEN** the packages of the scope `@foo_bar/` are grouped
+- **THEN** the output's `bucketKey` is `foo-bar`, not the raw key `foo_bar`
 
 ### Requirement: Per-group cap
 
@@ -85,7 +94,7 @@ The skill SHALL split any bucket whose package count exceeds `MAX_PER_GROUP` (de
 
 ### Requirement: Group id generation
 
-Each group SHALL receive a deterministic id of the form `<sanitized-bucket-key>-<n>` where `<n>` is a 1-indexed sequence number within the bucket after splitting. The id SHALL be lowercase. The sanitized bucket key SHALL be derived from the raw bucket key (`<scope>` for scoped, `solo-<pkg>` for unscoped) by lowercasing, replacing any run of `[^a-z0-9]+` with `-`, and trimming leading and trailing `-`. The same sanitized value SHALL be emitted as `bucketKey` in the output (see Output contract); raw logical keys SHALL NOT appear in the output.
+Each group SHALL receive a deterministic id of the form `<sanitized-bucket-key>-<n>` where `<n>` is a 1-indexed sequence number within the bucket after splitting. The id SHALL be lowercase.
 
 #### Scenario: Single-chunk scoped bucket
 
@@ -96,6 +105,10 @@ Each group SHALL receive a deterministic id of the form `<sanitized-bucket-key>-
 
 - **WHEN** the `storybook` bucket has 18 packages and `MAX_PER_GROUP` is 8
 - **THEN** the resulting group ids are `storybook-1`, `storybook-2`, `storybook-3`
+
+### Requirement: Sanitized bucket key of a group id
+
+The sanitized bucket key of a group id SHALL be derived from the raw bucket key (`<scope>` for scoped, `solo-<pkg>` for unscoped) by lowercasing, replacing any run of `[^a-z0-9]+` with `-`, and trimming leading and trailing `-`. The same sanitized value SHALL be emitted as `bucketKey` in the output (see Output contract); raw logical keys SHALL NOT appear in the output.
 
 #### Scenario: Unscoped singleton id
 

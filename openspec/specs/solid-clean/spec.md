@@ -13,8 +13,6 @@ The system SHALL provide an abstract `BaseViewModel` class in `packages/solid-cl
 - `didMount?(owner?: Owner): Promise<void> | void` — optional lifecycle hook without a base implementation, receives optional Solid Owner for reactive scope access when implemented
 - `willUnmount(): void` — executes all cleanup functions and resets the array
 
-`BaseViewModel` SHALL NOT depend on inversify, rxjs, or any DI framework. It SHALL NOT use `@injectable()` — concrete ViewModels in consuming apps add that decorator themselves.
-
 #### Scenario: Add and execute cleanups
 - **WHEN** `addCleanup(fn1, fn2)` is called and then `willUnmount()` is called
 - **THEN** both fn1 and fn2 are executed
@@ -35,18 +33,22 @@ The system SHALL provide an abstract `BaseViewModel` class in `packages/solid-cl
 - **WHEN** a concrete subclass omits `didMount`
 - **THEN** it can be instantiated and its inherited `didMount` value is undefined
 
+### Requirement: BaseViewModel depends on no DI framework
+
+`BaseViewModel` SHALL NOT depend on inversify, rxjs, or any DI framework. It SHALL NOT use `@injectable()` — concrete ViewModels in consuming apps add that decorator themselves.
+
+#### Scenario: ViewModel in a consuming app
+- **WHEN** a consuming app needs its ViewModel to be injectable
+- **THEN** the concrete ViewModel adds the decorator itself
+
 ### Requirement: useViewModel hook
 
 The system SHALL provide a `useViewModel<T extends BaseViewModel>(factory: () => T): T` function that:
-1. Calls the factory function once to create the ViewModel instance (no ref needed — Solid components execute once)
+1. Calls the factory function once to create the ViewModel instance
 2. Captures the current Solid owner via `getOwner()`
 3. Calls `vm.didMount?.(owner ?? undefined)` inside `onMount()` without awaiting, preserving the ViewModel receiver and skipping invocation when absent
 4. Registers `vm.willUnmount()` via `onCleanup()`
 5. Returns the ViewModel instance
-
-#### Scenario: ViewModel created once
-- **WHEN** `useViewModel(() => new MyVM())` is called
-- **THEN** the factory is invoked exactly once and the VM instance is returned
 
 #### Scenario: Lifecycle wired to Solid
 - **WHEN** the component mounts and the ViewModel implements `didMount`
@@ -59,6 +61,14 @@ The system SHALL provide a `useViewModel<T extends BaseViewModel>(factory: () =>
 #### Scenario: Cleanup on unmount
 - **WHEN** the component is unmounted, whether or not the ViewModel implements `didMount`
 - **THEN** `willUnmount()` is called, executing all registered cleanups
+
+### Requirement: useViewModel keeps the instance without a ref
+
+`useViewModel` SHALL create the ViewModel instance with no ref needed — Solid components execute once.
+
+#### Scenario: ViewModel created once
+- **WHEN** `useViewModel(() => new MyVM())` is called
+- **THEN** the factory is invoked exactly once and the VM instance is returned
 
 ### Requirement: Package structure and exports
 

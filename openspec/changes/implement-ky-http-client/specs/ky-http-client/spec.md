@@ -1,7 +1,3 @@
-# ky-http-client
-
-Specification for the ky-based HTTP client implementation.
-
 ## ADDED Requirements
 
 ### Requirement: KyHttpClient Implementation

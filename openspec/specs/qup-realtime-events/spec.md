@@ -34,8 +34,6 @@ The system SHALL provide an `InMemoryEventBus` class in `qup-api` decorated with
 The system SHALL emit the following events from use cases via the EventBus:
 - `order:created` — emitted by CreateOrderUseCase after successful persistence, payload: `{ order: Order, sessionId: string }`
 - `order:status` — emitted by UpdateOrderStatusUseCase after successful transition, payload: `{ orderId: string, sessionId: string, status: OrderStatus, updatedAt: Date }`
-- `order:cancelled` — emitted by CancelOrderUseCase after successful cancellation, payload: `{ orderId: string, sessionId: string }`
-- `session:closed` — emitted by CloseSessionUseCase after successful close, payload: `{ sessionId: string }`
 
 #### Scenario: Order creation emits event
 - **WHEN** an order is successfully created
@@ -44,6 +42,13 @@ The system SHALL emit the following events from use cases via the EventBus:
 #### Scenario: Order status change emits event
 - **WHEN** an order status is successfully updated
 - **THEN** the `order:status` event is emitted with orderId, sessionId, new status, and updatedAt
+
+### Requirement: Cancellation and closure events emitted by use cases
+
+The system SHALL also emit the following events from use cases via the EventBus:
+
+- `order:cancelled` — emitted by CancelOrderUseCase after successful cancellation, payload: `{ orderId: string, sessionId: string }`
+- `session:closed` — emitted by CloseSessionUseCase after successful close, payload: `{ sessionId: string }`
 
 #### Scenario: Order cancellation emits event
 - **WHEN** an order is successfully cancelled

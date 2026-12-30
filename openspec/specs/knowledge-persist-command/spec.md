@@ -47,8 +47,6 @@ The command SHALL accept `[<run-dir>…] [--synthetic]`: zero or more run direct
 
 Every explicitly passed path SHALL be validated before use: a path that does not exist, or that exists but contains no `_meta.json`, SHALL be refused with a one-line message naming it, and the command SHALL NOT persist it.
 
-`--synthetic` SHALL tag every run selected in that invocation as synthetic, whether the runs were passed explicitly or chosen by default selection. Without the flag, no run SHALL be tagged synthetic.
-
 #### Scenario: Explicit paths persisted
 
 - **WHEN** the command is invoked with two run directories that each contain a `_meta.json`
@@ -60,6 +58,10 @@ Every explicitly passed path SHALL be validated before use: a path that does not
 - **WHEN** a passed path does not exist or contains no `_meta.json`
 - **THEN** the command SHALL refuse it with a one-line message naming the path
 - **AND** SHALL NOT persist it
+
+### Requirement: `--synthetic` flag
+
+`--synthetic` SHALL tag every run selected in that invocation as synthetic, whether the runs were passed explicitly or chosen by default selection. Without `--synthetic`, no run SHALL be tagged synthetic.
 
 #### Scenario: Synthetic flag applies to the whole invocation
 
@@ -74,8 +76,6 @@ Invoked with no run directory, the command SHALL build the candidate set from ev
 
 The candidates SHALL be presented through `AskUserQuestion` as a multi-select defaulting to all of them, and only the runs the user confirms SHALL be persisted.
 
-When no candidate is eligible, the command SHALL print a single line saying so and SHALL exit without prompting and without writing anything.
-
 #### Scenario: Eligible runs offered
 
 - **WHEN** the command is invoked with no argument and six directories are `phase: "done"` and absent from `index.json`
@@ -85,6 +85,10 @@ When no candidate is eligible, the command SHALL print a single line saying so a
 
 - **WHEN** a `phase: "done"` directory's `runId` is already present in `index.json`
 - **THEN** it SHALL NOT appear in the default candidate set
+
+### Requirement: No eligible run to persist
+
+When the default selection finds no eligible candidate, the command SHALL print a single line saying so and SHALL exit without prompting and without writing anything.
 
 #### Scenario: Nothing eligible
 

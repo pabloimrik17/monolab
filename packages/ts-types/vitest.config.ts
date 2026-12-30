@@ -1,5 +1,5 @@
 import { configDefaults, defineConfig, mergeConfig } from "vitest/config";
-import { coverageThresholds, sharedConfig } from "@m0n0lab/vitest-config";
+import { coverageThresholds, sharedConfig, typesProject } from "@m0n0lab/vitest-config";
 
 export default mergeConfig(
     sharedConfig,
@@ -29,15 +29,7 @@ export default mergeConfig(
                 reporter: ["lcov", "text", "json", "html"],
                 reportsDirectory: "./coverage",
             },
-            projects: [
-                { test: { name: "unit" } },
-                {
-                    test: {
-                        name: "types",
-                        typecheck: { enabled: true, only: true, tsconfig: "./tsconfig.test.json" },
-                    },
-                },
-            ],
+            projects: [{ test: { name: "unit" } }, typesProject()],
         },
     }),
 );

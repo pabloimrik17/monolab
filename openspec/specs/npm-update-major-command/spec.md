@@ -1,17 +1,21 @@
 # npm-update-major-command Specification
 
 ## Purpose
-TBD - created by archiving change add-major-update-cascade. Update Purpose after archive.
+Defines the `/experiments:npm-update-major` command, which scans for major updates, renders them, and applies the selected ones through `npm-update-apply` after the user confirms.
 ## Requirements
 ### Requirement: Command location, frontmatter, and major-level contract
 
-The `experiments` plugin SHALL include a slash command at `claude-plugins/experiments/commands/npm-update-major.md` with YAML frontmatter declaring a non-empty `description` field, invocable as `/experiments:npm-update-major`. The command SHALL operate exclusively at **major level**: it always passes `level=major` to `scan-npm-updates` and `target: "major"` to `npm-update-apply`, and ignores any user-supplied level argument. It is the shallow single-project sibling of `/experiments:npm-update-minor`.
+The `experiments` plugin SHALL include a slash command at `claude-plugins/experiments/commands/npm-update-major.md` with YAML frontmatter declaring a non-empty `description` field, invocable as `/experiments:npm-update-major`. It is the shallow single-project sibling of `/experiments:npm-update-minor`.
 
 #### Scenario: Command file exists with frontmatter
 
 - **WHEN** examining `claude-plugins/experiments/commands/`
 - **THEN** the file `npm-update-major.md` SHALL exist
 - **AND** SHALL contain YAML frontmatter with a non-empty `description` field
+
+### Requirement: Major level is fixed
+
+The command SHALL operate exclusively at **major level**: it always passes `level=major` to `scan-npm-updates` and `target: "major"` to `npm-update-apply`, and ignores any user-supplied level argument.
 
 #### Scenario: Level is fixed at major
 
@@ -49,15 +53,27 @@ For `apply-all` and `pick-subset`, after the override-resolution procedure (R1â€
 
 ### Requirement: Hard rules
 
-The command SHALL NOT create commits, push, or open PRs; SHALL NOT modify files on `cancel` or when all accepted updates are skipped by override policy; SHALL NOT mutate a `catalog:` consumer `package.json` (only the catalog source file: `pnpm-workspace.yaml` for pnpm, the root `package.json` `catalog`/`catalogs.<name>` map for Bun); SHALL NOT auto-execute an override without explicit `run-override`; SHALL NOT run `ncu --upgrade` as a fallback after an override fails; SHALL always pass `level=major` and ignore any user-supplied level. The command stops for human-in-the-loop review before any commit/push/PR. The command MAY offer an opt-in isolation gate that delegates branch/worktree creation to `update-isolation` (default `none`); creating an isolation branch/worktree is permitted, committing/pushing/PR-ing is not.
-
-#### Scenario: Optional isolation creates a branch/worktree but never commits
-
-- **WHEN** the user opts into isolation at the gate
-- **THEN** the command calls `update-isolation` to create the branch/worktree, applies bumps in the resolved workdir, and performs no commit, push, or PR
+The command SHALL NOT create commits, push, or open PRs; SHALL NOT modify files on `cancel` or when all accepted updates are skipped by override policy; SHALL NOT mutate a `catalog:` consumer `package.json` (only the catalog source file: `pnpm-workspace.yaml` for pnpm, the root `package.json` `catalog`/`catalogs.<name>` map for Bun); SHALL always pass `level=major` and ignore any user-supplied level.
 
 #### Scenario: Cancel touches nothing
 
 - **WHEN** the user selects `cancel`
 - **THEN** no file is modified and the command exits
 
+### Requirement: Override limits
+
+The `npm-update-major` command SHALL NOT auto-execute an override without explicit `run-override`; SHALL NOT run `ncu --upgrade` as a fallback after an override fails.
+
+#### Scenario: Override not selected
+
+- **WHEN** an override entry matches and the user does not select `run-override` for it
+- **THEN** its command is not executed
+
+### Requirement: Human review and opt-in isolation
+
+The command SHALL stop for human-in-the-loop review before any commit/push/PR. The command MAY offer an opt-in isolation gate that delegates branch/worktree creation to `update-isolation` (default `none`); creating an isolation branch/worktree is permitted, committing/pushing/PR-ing is not.
+
+#### Scenario: Optional isolation creates a branch/worktree but never commits
+
+- **WHEN** the user opts into isolation at the gate
+- **THEN** the command calls `update-isolation` to create the branch/worktree, applies bumps in the resolved workdir, and performs no commit, push, or PR

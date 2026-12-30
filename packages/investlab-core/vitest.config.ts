@@ -1,5 +1,5 @@
 import { defineConfig, mergeConfig } from "vitest/config";
-import { coverageThresholds, sharedConfig } from "@m0n0lab/vitest-config";
+import { coverageThresholds, sharedConfig, typesProject } from "@m0n0lab/vitest-config";
 
 export default mergeConfig(
     sharedConfig,
@@ -26,6 +26,7 @@ export default mergeConfig(
                     statements: 60,
                 }),
             },
+            projects: [{ test: { name: "unit" } }, typesProject()],
         },
     }),
 );

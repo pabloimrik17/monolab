@@ -1,7 +1,7 @@
 # pr-coverage-checks Specification
 
 ## Purpose
-TBD - created by archiving change add-codecov. Update Purpose after archive.
+Defines the coverage feedback that pull requests receive from Codecov: comments, status checks, and the comparison against the correct base branch.
 
 ## Requirements
 
