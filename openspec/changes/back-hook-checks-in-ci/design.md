@@ -123,7 +123,7 @@ Each negative case held one violation, in a draft pull request based on this bra
 
 - The title step passed in attempt 3 of that run, after the title was corrected without a commit. `main` was also red in every attempt because of `cve`.
 - #533 touched no Renovate file: the validator was skipped and `main` was green ([run 52763086333](https://github.com/pabloimrik17/monolab/actions/runs/52763086333)).
-- #512 is green since `develop` brought #529 and #531 ([run 52764665197](https://github.com/pabloimrik17/monolab/actions/runs/52764665197)). The CVE job still scans on it, because of the frozen base; agentic-task-haw7g fixes that.
+- #512 is green since `develop` brought #529 and #531 ([run 52764665197](https://github.com/pabloimrik17/monolab/actions/runs/52764665197)). The CVE job skipped the scan in that run: its base was up to date again and the diff has no lockfile change. The stale base of run 52747965654 is what agentic-task-haw7g fixes.
 - The commands also passed locally on a Renovate branch, #471 after `oxfmt`, #472 and #530. The exemptions of #472 and #530 were checked by evaluating their `if:` expressions.
 
 ## Assumptions
