@@ -138,6 +138,7 @@ Made without a human:
 - A6. Claude Code is pinned at 2.1.356, 7 days old when it was added. That passes Renovate's 3-day rule for patches and the minimum of pnpm, not the 14 days for minors.
 - A7. A type error in a test file that a project's `typecheck` leaves out, as in `http-client`, passes pre-push. CI runs the same target, so the hook and CI agree; widening the target is not part of this change.
 - A8. pre-commit still reads 1Password when `investlab` is affected (agentic-task-clbo). The commits of this change ran every hook with `APP_ENV=ci`.
+- A9 (made during the verification). Titles that commitlint ignores by default, such as `fixup!` or `Merge branch … into …`, pass the title check. It keeps the rules of the `commit-msg` hook; without those ignores it would reject the Revert button's title. Of 480 pull request titles, one matches, on a `develop` → `main` pull request, which is exempt.
 
 ## Risks / Trade-offs
 
