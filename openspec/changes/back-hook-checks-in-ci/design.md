@@ -114,6 +114,9 @@ Made without a human:
 - A3. `pullfrog/*` and `claude/*` branches stay invalid, as they are in the hook today.
 - A4. Negative tests may use throwaway branches and draft pull requests, created through the GitHub API so that no hook is skipped, and closed afterwards.
 - A5. "Unit tests" means the `test:unit` target as each project defines it, browser projects included.
+- A6. Claude Code is pinned at 2.1.356, 7 days old when it was added. That passes Renovate's 3-day rule for patches and the minimum of pnpm, not the 14 days for minors.
+- A7. A type error in a test file that a project's `typecheck` leaves out, as in `http-client`, passes pre-push. CI runs the same target, so the hook and CI agree; widening the target is not part of this change.
+- A8. pre-commit still reads 1Password when `investlab` is affected (agentic-task-clbo). The commits of this change ran every hook with `APP_ENV=ci`.
 
 ## Risks / Trade-offs
 
