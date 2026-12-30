@@ -100,6 +100,7 @@ Taken without the owner (autonomous proposal):
 6. If the API takes longer than the gap between the clicks, the second click sends "Start preparing" again for the same order. The API rejects it and no order changes, but the queue shows its existing error message. Accepted: blocking quick clicks is a non-goal.
 
 7. The gap from a section title to its first card equals the gap between cards. The next pending card then keeps its place when Preparing goes from empty to one order (implementation).
+8. The second-click criterion does not hold if an error message appears above the sections between the two clicks. See the last item under Risks / Trade-offs (verify).
 
 ## Risks / Trade-offs
 
@@ -107,3 +108,4 @@ Taken without the owner (autonomous proposal):
 - [With anchoring off, cards shift when something above the visible part changes, such as an order finished from another device] → accepted; the definition already lets orders move after "Mark done" and "Cancel".
 - [A refetch started before the mutation can land after the patch and briefly show the old status] → exists today; the mutation's own live event triggers the read that corrects it.
 - [`qup-module-packages` will move these files] → whichever lands second moves or rebases; no shared decision.
+- [An error message (lost live updates or a failed refetch) appears above the sections between the two clicks] → it pushes the list 48 px down against the 69 px the started card moves up, so the second click can hit the same order's "Mark done" (offsets 0-14 of the 36 px button; static mock-up with the built CSS at 390 and 1280 px, not the app). Accepted: it needs a failure inside a window under half a second. This deviates from the definition's second-click criterion, decided at verify without the owner.
