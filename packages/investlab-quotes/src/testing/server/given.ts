@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw/http";
 import { PLATFORM } from "@m0n0lab/investlab-platform/server";
-import { container, FINNHUB_API_KEY, finnhub } from "./vitest-integration-setup.ts";
+import { container, finnhub, FINNHUB_API_KEY } from "./vitest-integration-setup.ts";
 
 const FINNHUB_QUOTE_URL = "https://finnhub.io/api/v1/quote";
 /** What Finnhub answers for a symbol it has no data for. */
@@ -35,12 +35,11 @@ export function givenQuotesFor(quotes: Readonly<Record<string, MarketQuote>>): v
 
 export function givenUnreadableMarketDataFor(symbol: string): void {
     finnhub.use(
-        http.get(FINNHUB_QUOTE_URL, ({ request }) => {
-            if (new URL(request.url).searchParams.get("symbol") !== symbol) {
-                return undefined;
-            }
-            return HttpResponse.json({ c: "190.5", d: "1.5", dp: "0.79" });
-        }),
+        http.get(FINNHUB_QUOTE_URL, ({ request }) =>
+            new URL(request.url).searchParams.get("symbol") === symbol
+                ? HttpResponse.json({ c: "190.5", d: "1.5", dp: "0.79" })
+                : undefined,
+        ),
     );
 }
 

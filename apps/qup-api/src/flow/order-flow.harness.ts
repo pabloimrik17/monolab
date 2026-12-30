@@ -12,11 +12,11 @@ const MIGRATIONS = join(
 );
 
 async function migrateDatabase(url: string): Promise<void> {
-    const db = drizzle(url);
+    const database = drizzle(url);
     try {
-        await migrate(db, { migrationsFolder: MIGRATIONS });
+        await migrate(database, { migrationsFolder: MIGRATIONS });
     } finally {
-        await db.$client.end();
+        await database.$client.end();
     }
 }
 
@@ -45,29 +45,29 @@ export class OrderFlowHarness extends ApiHarness {
         }
     }
 
-    addMenuItem(body: unknown) {
+    async addMenuItem(body: unknown) {
         return this.reply<MenuItemDto>(this.adminJson("/menu", "POST", body));
     }
 
-    openSession(name: string) {
+    async openSession(name: string) {
         return this.reply<SessionDto>(this.adminJson("/sessions", "POST", { name }));
     }
 
-    watchSession(code: string): Promise<EventStream> {
+    async watchSession(code: string): Promise<EventStream> {
         return this.stream(`/events/sessions/${code}`);
     }
 
-    placeOrder(body: unknown) {
+    async placeOrder(body: unknown) {
         return this.reply<OrderDto>(this.json("/orders", "POST", body));
     }
 
-    updateStatus(id: string, status: string) {
+    async updateStatus(id: string, status: string) {
         return this.reply<{ ok: boolean }>(
             this.adminJson(`/orders/${id}/status`, "PATCH", { status }),
         );
     }
 
-    sessionOrders(id: string) {
+    async sessionOrders(id: string) {
         return this.reply<OrderDto[]>(this.admin(`/sessions/${id}/orders`));
     }
 }

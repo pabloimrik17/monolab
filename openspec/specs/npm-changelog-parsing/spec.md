@@ -17,17 +17,24 @@ The skill SHALL test patterns in the following priority order and use the first 
 | 1 | conventional-changelog | `## [ver](url) (date)` | `## [3.5.28](https://...) (2026-02-09)` |
 | 2 | standard-h2-date | `## ver (date)` | `## 19.2.1 (Dec 3, 2025)` |
 | 3 | standard-h2-v-date | `## vVer (date)` | `## v8.0.0 (2026-01-31)` |
+
+#### Scenario: Conventional-changelog detection
+
+- **WHEN** the first 50 lines contain `## [3.5.28](https://github.com/vuejs/core/compare/v3.5.27...v3.5.28) (2026-02-09)`
+- **THEN** the skill SHALL detect pattern `conventional-changelog`
+
+### Requirement: Pattern Detection After the First Three
+
+When priorities 1 to 3 do not match, the skill SHALL use the first match of these, in order:
+
+| Priority | ID | Pattern | Example |
+|---|---|---|---|
 | 4 | h1-date | `# ver (date)` | `# 21.2.0 (2026-02-11)` |
 | 5 | h1-bare | `# ver` | `# 3.8.1` |
 | 6 | h2-bare | `## ver` | `## 5.105.1` |
 | 7 | setext | `ver / date\n===` | `5.2.1 / 2025-12-01` |
 | 8 | eslint-style | `vVer - date` | `v10.0.0 - February 6, 2026` |
 | 9 | universal-fallback | catch-all semver heading | any `#{0,2} [v]X.Y.Z` pattern |
-
-#### Scenario: Conventional-changelog detection
-
-- **WHEN** the first 50 lines contain `## [3.5.28](https://github.com/vuejs/core/compare/v3.5.27...v3.5.28) (2026-02-09)`
-- **THEN** the skill SHALL detect pattern `conventional-changelog`
 
 #### Scenario: Setext detection
 
@@ -53,16 +60,22 @@ Each detected pattern SHALL use its own specific regex for section extraction:
 | h1-date | `^# \d+\.\d+\.\d+.* \(.+\)$` |
 | h1-bare | `^# \d+\.\d+\.\d+[^ ]*$` |
 | h2-bare | `^## \d+\.\d+\.\d+[^ ]*$` |
-| setext | `^\d+\.\d+\.\d+ \/ .+$` |
-| eslint-style | `^v\d+\.\d+\.\d+.* - .+$` |
-| universal-fallback | `^#{0,2}\s*\[?v?\d+\.\d+\.\d+` |
-
-The skill SHALL NOT use the universal-fallback regex unless pattern detection explicitly fell through to it.
 
 #### Scenario: Correct regex applied
 
 - **WHEN** pattern `h2-bare` is detected (e.g., Webpack)
 - **THEN** the skill SHALL use `^## \d+\.\d+\.\d+[^ ]*$` for all section boundary detection in that file
+
+### Requirement: Regexes of the Last Three Patterns
+
+Each of these patterns, when detected, SHALL also use its own specific regex for section extraction:
+| Pattern | Regex |
+|---|---|
+| setext | `^\d+\.\d+\.\d+ \/ .+$` |
+| eslint-style | `^v\d+\.\d+\.\d+.* - .+$` |
+| universal-fallback | `^#{0,2}\s*\[?v?\d+\.\d+\.\d+` |
+
+The skill SHALL NOT use the universal-fallback regex unless pattern detection explicitly fell through to it.
 
 #### Scenario: Fallback avoids false matches
 

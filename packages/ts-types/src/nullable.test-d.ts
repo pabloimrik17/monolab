@@ -11,7 +11,10 @@ describe("nullable", () => {
         });
 
         it("should work with complex types", () => {
-            type User = { id: string; name: string };
+            interface User {
+                id: string;
+                name: string;
+            }
             expectTypeOf<Nullable<User>>().toEqualTypeOf<User | null>();
         });
     });

@@ -130,6 +130,7 @@ describe("createApp", () => {
 
         it("answers a hidden 500 with its code for a domain error the API does not map", async () => {
             class UnmappedError extends DomainError {
+                override name = "UnmappedError";
                 readonly code = "UNMAPPED";
             }
             await using api = await SessionRouteHarness.launch();

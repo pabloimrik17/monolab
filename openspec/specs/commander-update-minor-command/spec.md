@@ -40,7 +40,7 @@ The command SHALL invoke the `commander-update-orchestrator` skill exactly **onc
 - `overrideRegistryPath`: omitted (the skill defaults to the shared `pkg-upgrade-overrides.yaml`)
 - `projectsFilter`: omitted (the skill's interactive multi-select picker is the only project-selection surface in v1)
 
-`mode` SHALL be omitted (defaulting to `shallow`). The command SHALL NOT override `level`/`target` to anything other than `minor`, SHALL NOT set `mode` to `deep`, SHALL NOT override `overrideRegistryPath`, SHALL NOT pass a `projectsFilter`, and SHALL NOT invoke any other skill or package-manager command directly.
+`mode` SHALL be omitted (defaulting to `shallow`).
 
 #### Scenario: Orchestrator invoked with minor shallow inputs
 
@@ -54,11 +54,20 @@ The command SHALL invoke the `commander-update-orchestrator` skill exactly **onc
 - **THEN** the command surfaces every line verbatim, without wrapping, prefixing, or post-processing
 - **AND** the command exits with the same exit code the orchestrator returned
 
+### Requirement: The command leaves the inputs and the work to the orchestrator
+
+The `commander-update-minor` command SHALL NOT override `level`/`target` to anything other than `minor`, SHALL NOT set `mode` to `deep`, SHALL NOT override `overrideRegistryPath`, SHALL NOT pass a `projectsFilter`, and SHALL NOT invoke any other skill or package-manager command directly.
+
+#### Scenario: Nothing called directly
+
+- **WHEN** `/experiments:commander-update-minor` runs
+- **THEN** it calls any other skill or package-manager command only through the orchestrator, never directly
+
 ---
 
 ### Requirement: Hard rules inherited from the orchestrator
 
-The command SHALL inherit and preserve every hard rule from `commander-update-orchestrator` (shallow mode). The command SHALL NOT create commits, push, or open PRs (branch/worktree isolation via `update-isolation` is permitted); SHALL NOT modify any file when the user selects `cancel`; SHALL NOT mutate `<HOME>/.claude/commander/projects.json` (byte-identical before/after, verifiable via `shasum`); SHALL NOT mutate a `catalog:` consumer `package.json` (only `pnpm-workspace.yaml`); SHALL NOT auto-execute an override without explicit `run-override`; and SHALL NOT run `ncu --upgrade` as a fallback after an override fails.
+The command SHALL inherit and preserve every hard rule from `commander-update-orchestrator` (shallow mode). The command SHALL NOT create commits, push, or open PRs (branch/worktree isolation via `update-isolation` is permitted); SHALL NOT modify any file when the user selects `cancel`; SHALL NOT mutate `<HOME>/.claude/commander/projects.json` (byte-identical before/after, verifiable via `shasum`); SHALL NOT mutate a `catalog:` consumer `package.json` (only `pnpm-workspace.yaml`).
 
 #### Scenario: Cancel at the gate leaves the workspace untouched
 
@@ -69,6 +78,15 @@ The command SHALL inherit and preserve every hard rule from `commander-update-or
 
 - **WHEN** a full run completes (success, partial, or cancel)
 - **THEN** `<HOME>/.claude/commander/projects.json` SHALL be byte-identical to its pre-run state
+
+### Requirement: Override limits
+
+The `commander-update-minor` command SHALL NOT auto-execute an override without explicit `run-override`; and SHALL NOT run `ncu --upgrade` as a fallback after an override fails.
+
+#### Scenario: Override not selected
+
+- **WHEN** an override entry matches and the user does not select `run-override` for it
+- **THEN** its command is not executed
 
 ---
 

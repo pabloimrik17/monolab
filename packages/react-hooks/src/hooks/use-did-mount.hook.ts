@@ -1,25 +1,8 @@
-import { useEffect } from "react";
+import { useMount } from "./use-mount.hook.ts";
 
 /**
- * A React hook that executes a given function only once after the component
- * is mounted, effectively replicating the behavior of the componentDidMount
- * lifecycle method in class-based components.
+ * The former name of {@link useMount}.
  *
- * @param {() => Promise<void> | void} didMountFn - A callback function
- * to be executed once after the component is mounted. This function can
- * optionally return a promise for asynchronous operations.
- *
- * @returns {void}
+ * @deprecated Use {@link useMount}. This alias is removed in the next major version.
  */
-export const useDidMount = (didMountFn: () => Promise<void> | void): void => {
-    useEffect(() => {
-        async function execute(): Promise<void> {
-            try {
-                await didMountFn();
-            } catch (err) {
-                console.error("[useDidMount] error", err);
-            }
-        }
-        void execute();
-    }, []);
-};
+export const useDidMount = useMount;

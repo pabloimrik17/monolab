@@ -79,10 +79,12 @@ describe("Session", () => {
         it("returns false for closed session", () => {
             const session = Session.create({ name: "Test" });
             expect(session.isOk()).toBe(true);
-            if (session.isOk()) {
-                session.value.close();
-                expect(session.value.isOpen()).toBe(false);
+            if (!session.isOk()) {
+                return;
             }
+
+            session.value.close();
+            expect(session.value.isOpen()).toBe(false);
         });
     });
 

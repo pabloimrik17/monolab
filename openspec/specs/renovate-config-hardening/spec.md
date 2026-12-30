@@ -1,7 +1,7 @@
 # renovate-config-hardening Specification
 
 ## Purpose
-TBD - created by archiving change switch-renovate-best-practices. Update Purpose after archive.
+Defines the hardened Renovate configuration of the repository: its base and extra presets, its vulnerability alerts, and the release ages that updates wait for.
 ## Requirements
 ### Requirement: Base preset SHALL be config:best-practices
 
@@ -44,7 +44,7 @@ The `extends` array SHALL NOT list presets already bundled by `config:best-pract
 
 ### Requirement: Existing vulnerability-alert and repo presets SHALL be preserved
 
-`renovate.json` `extends` SHALL retain `:enableVulnerabilityAlertsWithLabel(security)` and `:semanticCommits`. The dependency dashboard SHALL remain enabled transitively via `config:best-practices` — the explicit `:dependencyDashboard` preset is dropped as redundant — and `dependencyDashboardTitle` SHALL be retained. `renovate.json` SHALL retain repo-specific top-level settings `rangeStrategy: "pin"`, `baseBranchPatterns`, `reviewers`, `labels`, `timezone`, and the existing `packageRules` and `customManagers`.
+`renovate.json` `extends` SHALL retain `:enableVulnerabilityAlertsWithLabel(security)` and `:semanticCommits`. The dependency dashboard SHALL remain enabled transitively via `config:best-practices` — the explicit `:dependencyDashboard` preset is dropped as redundant — and `dependencyDashboardTitle` SHALL be retained.
 
 #### Scenario: Vulnerability alerts remain enabled
 
@@ -56,6 +56,10 @@ The `extends` array SHALL NOT list presets already bundled by `config:best-pract
 - **WHEN** `renovate.json` is inspected
 - **THEN** `extends` does NOT contain `":dependencyDashboard"` (provided transitively by `config:best-practices`)
 - **AND** `dependencyDashboardTitle` is retained
+
+### Requirement: Repo-specific Renovate settings SHALL be retained
+
+`renovate.json` SHALL retain repo-specific top-level settings `rangeStrategy: "pin"`, `baseBranchPatterns`, `reviewers`, `labels`, `timezone`, and the existing `packageRules` and `customManagers`.
 
 #### Scenario: Repo-specific settings untouched
 

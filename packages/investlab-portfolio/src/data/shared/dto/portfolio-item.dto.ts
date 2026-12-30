@@ -6,20 +6,20 @@ const targetWeightSchema = z.number().min(0).max(100);
 const currentValueSchema = z.number().min(0).max(9_999_999_999.99);
 
 export const portfolioItemDtoSchema = z.object({
-    id: z.string().uuid(),
-    instrumentId: z.string().uuid(),
+    id: z.uuid(),
+    instrumentId: z.uuid(),
     broker: brokerSchema,
     targetWeight: targetWeightSchema,
     currentValue: currentValueSchema,
     notes: z.string().optional(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime(),
+    createdAt: z.iso.datetime(),
+    updatedAt: z.iso.datetime(),
 });
 
 export type PortfolioItemDto = z.infer<typeof portfolioItemDtoSchema>;
 
 export const createPortfolioItemDtoSchema = z.object({
-    instrumentId: z.string().uuid(),
+    instrumentId: z.uuid(),
     broker: brokerSchema,
     targetWeight: targetWeightSchema,
     currentValue: currentValueSchema.optional(),
@@ -35,7 +35,7 @@ export const updatePortfolioItemDtoSchema = z.object({
     // Omitted keeps the notes; `null` clears them (JSON has no `undefined`).
     notes: z.string().nullable().optional(),
     // Optimistic lock: the `updatedAt` the caller last read; a mismatch answers 409.
-    expectedUpdatedAt: z.string().datetime(),
+    expectedUpdatedAt: z.iso.datetime(),
 });
 
 export type UpdatePortfolioItemDto = z.infer<typeof updatePortfolioItemDtoSchema>;

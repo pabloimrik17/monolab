@@ -3,7 +3,7 @@ import { useState, type FC } from "react";
 import { BehaviorSubject } from "rxjs";
 import { describe, expect, test } from "vitest";
 import { render } from "vitest-browser-react";
-import { useDidMount, useWillUnmount } from "@m0n0lab/react-hooks";
+import { useMount, useUnmount } from "@m0n0lab/react-hooks";
 import { BaseViewModel } from "./base.viewmodel.ts";
 
 @injectable()
@@ -32,20 +32,26 @@ interface TestComponentProps {
 const TestComponent: FC<TestComponentProps> = ({ viewModel }) => {
     const [count, setCount] = useState(0);
 
-    useDidMount(() => {
+    useMount(() => {
         viewModel.didMount();
         const sub = viewModel.count$.subscribe(setCount);
         viewModel.addSub(sub);
     });
 
-    useWillUnmount(() => {
+    useUnmount(() => {
         viewModel.willUnmount();
     });
 
     return (
         <div>
             <span data-testid="count">{count}</span>
-            <button onClick={() => viewModel.increment()}>Increment</button>
+            <button
+                onClick={() => {
+                    viewModel.increment();
+                }}
+            >
+                Increment
+            </button>
         </div>
     );
 };
@@ -76,15 +82,15 @@ describe("BaseViewModel", () => {
         await unmount();
 
         // After unmount, observable should be completed
-        let emitted = false;
+        let wasEmitted = false;
         viewModel.count$.subscribe({
             next: () => {
-                emitted = true;
+                wasEmitted = true;
             },
             error: () => {},
             complete: () => {},
         });
 
-        expect(emitted).toBe(false);
+        expect(wasEmitted).toBe(false);
     });
 });

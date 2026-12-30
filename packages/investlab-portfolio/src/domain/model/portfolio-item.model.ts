@@ -24,7 +24,7 @@ export interface PortfolioItemChanges {
 const BROKER_MAX_LENGTH = 100;
 const CURRENT_VALUE_MAX = 9_999_999_999.99;
 
-const CHANGE_RULES: ReadonlyArray<readonly [(props: PortfolioItemChanges) => boolean, string]> = [
+const CHANGE_RULES: readonly (readonly [(props: PortfolioItemChanges) => boolean, string])[] = [
     [
         (props) => props.broker !== undefined && !props.broker.trim(),
         "PortfolioItem broker cannot be empty",
@@ -135,7 +135,9 @@ export class PortfolioItem {
     }
 
     update(props: PortfolioItemChanges): Result<void, ValidationError> {
-        return validateChanges(props).map(() => this.applyChanges(props));
+        return validateChanges(props).map(() => {
+            this.applyChanges(props);
+        });
     }
 
     private applyChanges(props: PortfolioItemChanges): void {

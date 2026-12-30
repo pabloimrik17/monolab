@@ -1,5 +1,5 @@
 import { inject, injectable } from "inversify";
-import { type ResultAsync, errAsync } from "neverthrow";
+import { errAsync, type ResultAsync } from "neverthrow";
 import { MenuItem } from "../entities/menu-item.ts";
 import { TOKENS } from "../tokens.ts";
 import type { PersistenceError, ValidationError } from "../errors.ts";
@@ -20,9 +20,6 @@ export class CreateMenuItemUseCase {
         sortOrder?: number;
     }): ResultAsync<MenuItem, ValidationError | PersistenceError> {
         const result = MenuItem.create(props);
-        if (result.isErr()) {
-            return errAsync(result.error);
-        }
-        return this.menuItemRepo.save(result.value);
+        return result.isErr() ? errAsync(result.error) : this.menuItemRepo.save(result.value);
     }
 }

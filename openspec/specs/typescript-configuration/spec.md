@@ -1,7 +1,7 @@
 # typescript-configuration Specification
 
 ## Purpose
-TBD - created by archiving change define-base-tsconfig. Update Purpose after archive.
+Defines the base TypeScript configuration that the specialized configurations extend: strict, platform-agnostic and optimized for monorepo builds.
 ## Requirements
 ### Requirement: Configuration File Structure
 

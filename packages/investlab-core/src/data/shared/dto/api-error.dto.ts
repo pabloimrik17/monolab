@@ -31,7 +31,7 @@ export type ApiErrorIssueDto = z.infer<typeof apiErrorIssueDtoSchema>;
 export const apiErrorDtoSchema = z.object({
     code: apiErrorCodeSchema,
     message: z.string(),
-    statusCode: z.number().int(),
+    statusCode: z.int(),
     issues: z.array(apiErrorIssueDtoSchema).optional(),
 });
 

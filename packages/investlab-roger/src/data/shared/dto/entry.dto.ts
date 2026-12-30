@@ -11,7 +11,7 @@ const rogerStateSchema = z.enum([
     "SOLD",
 ]);
 
-const hasAtMostDecimals = (decimals: number) => (value: number) =>
+const atMostDecimals = (decimals: number) => (value: number) =>
     Number(value.toFixed(decimals)) === value;
 
 // Mirror the roger_entries column limits: numeric(14,4), numeric(10,2) and integer.
@@ -19,13 +19,13 @@ const priceSchema = z
     .number()
     .gt(0)
     .max(9_999_999_999.9999)
-    .refine(hasAtMostDecimals(4), "At most 4 decimals");
+    .refine(atMostDecimals(4), "At most 4 decimals");
 const commissionSchema = z
     .number()
     .min(0)
     .max(99_999_999.99)
-    .refine(hasAtMostDecimals(2), "At most 2 decimals");
-const quantitySchema = z.number().int().gt(0).max(2_147_483_647);
+    .refine(atMostDecimals(2), "At most 2 decimals");
+const quantitySchema = z.int().gt(0).max(2_147_483_647);
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected YYYY-MM-DD");
 
 const entryValuesShape = {
@@ -39,14 +39,14 @@ const entryValuesShape = {
 };
 
 export const entryDtoSchema = z.object({
-    id: z.string().uuid(),
-    instrumentId: z.string().uuid(),
+    id: z.uuid(),
+    instrumentId: z.uuid(),
     state: rogerStateSchema,
     ...entryValuesShape,
     entryPrice: priceSchema,
-    stateSince: z.string().datetime(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime(),
+    stateSince: z.iso.datetime(),
+    createdAt: z.iso.datetime(),
+    updatedAt: z.iso.datetime(),
 });
 
 export type EntryDto = z.infer<typeof entryDtoSchema>;
@@ -74,17 +74,17 @@ export const createEntryDtoSchema = z
     .object({
         state: rogerStateSchema,
         ...entryValuesShape,
-        instrumentId: z.string().uuid().optional(),
+        instrumentId: z.uuid().optional(),
         newInstrument: newInstrumentDtoSchema.optional(),
     })
     .refine((dto) => (dto.instrumentId === undefined) !== (dto.newInstrument === undefined), {
-        message: "Give either instrumentId or newInstrument, not both or neither",
         path: ["instrumentId"],
+        error: "Give either instrumentId or newInstrument, not both or neither",
     });
 
 export type CreateEntryDto = z.infer<typeof createEntryDtoSchema>;
 
-const expectedUpdatedAtShape = { expectedUpdatedAt: z.string().datetime() };
+const expectedUpdatedAtShape = { expectedUpdatedAt: z.iso.datetime() };
 
 export const editEntryDtoSchema = z.object({
     ...entryValuesShape,

@@ -29,11 +29,13 @@ describe("MenuItem", () => {
                 sortOrder: 5,
             });
             expect(result.isOk()).toBe(true);
-            if (result.isOk()) {
-                expect(result.value.description).toBe("Milk coffee");
-                expect(result.value.available).toBe(false);
-                expect(result.value.sortOrder).toBe(5);
+            if (!result.isOk()) {
+                return;
             }
+
+            expect(result.value.description).toBe("Milk coffee");
+            expect(result.value.available).toBe(false);
+            expect(result.value.sortOrder).toBe(5);
         });
 
         it("returns ValidationError for empty name", () => {
@@ -134,12 +136,14 @@ describe("MenuItem", () => {
                 sortOrder: 1,
             });
             expect(result.isOk()).toBe(true);
-            if (result.isOk()) {
-                result.value.update({ sortOrder: 10 });
-                expect(result.value.name).toBe("Espresso");
-                expect(result.value.description).toBe("Short and strong");
-                expect(result.value.sortOrder).toBe(10);
+            if (!result.isOk()) {
+                return;
             }
+
+            result.value.update({ sortOrder: 10 });
+            expect(result.value.name).toBe("Espresso");
+            expect(result.value.description).toBe("Short and strong");
+            expect(result.value.sortOrder).toBe(10);
         });
     });
 

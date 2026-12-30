@@ -6,7 +6,7 @@ export const quoteDtoSchema = z.object({
     price: z.number(),
     change: z.number(),
     changePercent: z.number(),
-    updatedAt: z.string().datetime(),
+    updatedAt: z.iso.datetime(),
 });
 
 export type QuoteDto = z.infer<typeof quoteDtoSchema>;

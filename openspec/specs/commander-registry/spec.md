@@ -66,20 +66,21 @@ Each project record SHALL contain the following fields:
 - `name` (string, required): the unique identifier, kebab-case or plain lowercase.
 - `path` (string, required): absolute path to the effective project directory.
 - `keywords` (string[], required): non-empty list of technologies (frameworks, languages, tools, patterns), normalized via the `commander-normalize` skill's controlled vocabulary (`vocabulary.json`) and deterministic pipeline.
-- `description` (string, required): short summary, 10–15 words.
-- `createdAt` (string, required): ISO-8601 timestamp of first registration.
-- `updatedAt` (string, required): ISO-8601 timestamp of last modification.
-- `repoType` (string, required in v2): one of `"single-repo"`, `"monorepo"`, `"multi-monorepo"`.
-- `specialRules` (string[], optional): free-form rules not evident in code.
-- `monorepoRoot` (string, optional): absolute path to the monorepo root if `path` is a subproject.
-
-The `repoType` field is required for any record written by a v2-aware writer. Records that predate v2 and do not carry `repoType` remain readable; the absence of the field is treated as "drift" and SHALL be surfaced by future `commander-update`/`commander-list` commands (out of scope for this change).
 
 #### Scenario: Required fields present on v2 writes
 
 - **WHEN** a v2-aware writer persists a project record
 - **THEN** `name`, `path`, `keywords`, `description`, `createdAt`, `updatedAt`, `repoType` SHALL be present and non-empty
 - **AND** `keywords` SHALL contain at least one entry
+
+### Requirement: Project Record Description, Timestamps and repoType
+
+Each project record SHALL also contain the following fields:
+
+- `description` (string, required): short summary, 10–15 words.
+- `createdAt` (string, required): ISO-8601 timestamp of first registration.
+- `updatedAt` (string, required): ISO-8601 timestamp of last modification.
+- `repoType` (string, required in v2): one of `"single-repo"`, `"monorepo"`, `"multi-monorepo"`.
 
 #### Scenario: Timestamps are ISO-8601
 
@@ -91,6 +92,22 @@ The `repoType` field is required for any record written by a v2-aware writer. Re
 - **WHEN** a v2-aware writer persists a project record
 - **THEN** `repoType` SHALL be exactly one of `"single-repo"`, `"monorepo"`, or `"multi-monorepo"`
 - **AND** any other value SHALL be rejected at write time
+
+### Requirement: Project Record Optional Fields
+
+Each project record SHALL accept the following optional fields:
+
+- `specialRules` (string[], optional): free-form rules not evident in code.
+- `monorepoRoot` (string, optional): absolute path to the monorepo root if `path` is a subproject.
+
+#### Scenario: Record without optional fields
+
+- **WHEN** a record holds every required field but neither `specialRules` nor `monorepoRoot`
+- **THEN** it is a valid record
+
+### Requirement: Records Without repoType Remain Readable
+
+The `repoType` field is required for any record written by a v2-aware writer. Records that predate v2 and do not carry `repoType` remain readable; the absence of the field is treated as "drift" and SHALL be surfaced by future `commander-update`/`commander-list` commands (out of scope for this change).
 
 #### Scenario: Legacy records without repoType remain readable
 
@@ -159,16 +176,11 @@ The operation SHALL:
 
 The `delete(name)` operation SHALL remove a project record from the registry by its unique `name`.
 
-The operation SHALL:
+When "Delete Operation Rejections" does not reject the request, the operation SHALL:
 
-1. Reject the request if the registry file does not exist or contains no projects, with an explicit "no projects registered" error.
-2. Reject the request if `name` is not a key in `projects`, with an explicit "project '<name>' is not registered" error.
-3. On a valid target, remove the entry from `projects` and write the updated registry atomically (see "Atomic Write" requirement).
-4. Preserve all other project records byte-equivalent in their fields (no reordering, no synthetic field changes).
-5. Preserve the registry `version` value (no schema downgrade or upgrade triggered by deletion).
-6. Return the removed record so callers can render a success message.
-
-`delete` SHALL NOT create the registry file when none exists, and SHALL NOT modify the file when rejecting an unknown name.
+1. On a valid target, remove the entry from `projects` and write the updated registry atomically (see "Atomic Write" requirement).
+2. Preserve all other project records byte-equivalent in their fields (no reordering, no synthetic field changes).
+3. Return the removed record so callers can render a success message.
 
 #### Scenario: Successful delete
 
@@ -176,6 +188,21 @@ The operation SHALL:
 - **THEN** the registry file SHALL no longer contain a `projects.investlab` entry
 - **AND** every other project entry SHALL remain present with its fields unchanged
 - **AND** the operation SHALL return the removed record
+
+#### Scenario: Atomic write on delete
+
+- **WHEN** `delete(name)` succeeds
+- **THEN** the persistence SHALL follow the same atomic recipe as `add` (serialize → write `projects.json.tmp` → rename over `projects.json`)
+- **AND** if the process is interrupted before the rename, `projects.json` SHALL remain in its previous state with the target record still present
+
+### Requirement: Delete Operation Rejections
+
+The `delete(name)` operation SHALL:
+
+1. Reject the request if the registry file does not exist or contains no projects, with an explicit "no projects registered" error.
+2. Reject the request if `name` is not a key in `projects`, with an explicit "project '<name>' is not registered" error.
+
+`delete` SHALL NOT create the registry file when none exists, and SHALL NOT modify the file when rejecting an unknown name.
 
 #### Scenario: Delete on missing registry
 
@@ -197,11 +224,9 @@ The operation SHALL:
 - **THEN** the operation SHALL fail with a "project '<name>' is not registered" error
 - **AND** the on-disk file SHALL remain unchanged
 
-#### Scenario: Atomic write on delete
+### Requirement: Delete Operation Preserves the Version
 
-- **WHEN** `delete(name)` succeeds
-- **THEN** the persistence SHALL follow the same atomic recipe as `add` (serialize → write `projects.json.tmp` → rename over `projects.json`)
-- **AND** if the process is interrupted before the rename, `projects.json` SHALL remain in its previous state with the target record still present
+The `delete(name)` operation SHALL preserve the registry `version` value (no schema downgrade or upgrade triggered by deletion).
 
 #### Scenario: Version preserved across delete
 
@@ -214,21 +239,11 @@ The operation SHALL:
 
 The registry SHALL expose an `update(name, patch)` write primitive that mutates a single record's editable fields in place.
 
-The operation SHALL:
+When neither the target nor the patch is rejected, the operation SHALL:
 
-1. Reject with `"no projects registered"` if the registry file does not exist OR if it exists with `projects: {}`. MUST NOT create the file in this case.
-2. Reject with `"project '<name>' is not registered"` if `name` is not a key in `projects`. MUST NOT modify the file.
-3. Reject with `"field '<f>' is not editable"` if the patch contains a key outside the editable set `{ keywords, description, specialRules, repoType }`.
-4. Reject with `"invalid repoType: <value>"` if `patch.repoType` is present and not exactly one of `"single-repo"`, `"monorepo"`, `"multi-monorepo"`.
-5. Apply the patch field-by-field to a copy of the existing record. Fields absent from the patch SHALL remain byte-equivalent.
-6. Set `updatedAt` on the patched record to the current UTC ISO-8601 timestamp.
-7. Preserve `createdAt` byte-equivalent (the operation SHALL NOT touch `createdAt`).
-8. Preserve key insertion order in `projects` — the updated record SHALL remain at its original position.
-9. Preserve the registry `version` value (no schema downgrade or upgrade triggered by update).
-10. Persist via the atomic write recipe (serialize → write `projects.json.tmp` → rename over `projects.json`).
-11. Return the updated record so callers can render a success message.
-
-`update` SHALL NOT create the registry file when none exists, and SHALL NOT modify the file when rejecting a patch.
+1. Apply the patch field-by-field to a copy of the existing record. Fields absent from the patch SHALL remain byte-equivalent.
+2. Set `updatedAt` on the patched record to the current UTC ISO-8601 timestamp.
+3. Return the updated record so callers can render a success message.
 
 #### Scenario: Successful update refreshes updatedAt only
 
@@ -237,6 +252,23 @@ The operation SHALL:
 - **AND** `updatedAt` SHALL be set to the current UTC timestamp
 - **AND** `createdAt` SHALL be byte-equivalent to its previous value
 - **AND** all fields not in the patch SHALL be byte-equivalent to their previous values
+
+#### Scenario: Legacy v1 record gains repoType in place
+
+- **WHEN** the target record predates v2 and has no `repoType` field
+- **AND** `update(name, { repoType: "single-repo" })` is invoked
+- **THEN** the persisted record SHALL contain `"repoType": "single-repo"`
+- **AND** all other fields on that record SHALL be byte-equivalent
+- **AND** the record's position in `projects` insertion order SHALL be preserved
+
+### Requirement: Update Operation Rejects an Unknown Target
+
+The `update(name, patch)` operation SHALL:
+
+1. Reject with `"no projects registered"` if the registry file does not exist OR if it exists with `projects: {}`. MUST NOT create the file in this case.
+2. Reject with `"project '<name>' is not registered"` if `name` is not a key in `projects`. MUST NOT modify the file.
+
+`update` SHALL NOT create the registry file when none exists, and SHALL NOT modify the file when rejecting a patch.
 
 #### Scenario: Update on missing registry rejected
 
@@ -258,6 +290,15 @@ The operation SHALL:
 - **THEN** the operation SHALL fail with `"project '<name>' is not registered"`
 - **AND** the on-disk file SHALL remain unchanged
 
+### Requirement: Update Operation Rejects an Invalid Patch
+
+When the target is registered, the `update(name, patch)` operation SHALL:
+
+1. Reject with `"field '<f>' is not editable"` if the patch contains a key outside the editable set `{ keywords, description, specialRules, repoType }`.
+2. Reject with `"invalid repoType: <value>"` if `patch.repoType` is present and not exactly one of `"single-repo"`, `"monorepo"`, `"multi-monorepo"`.
+
+`update` SHALL NOT modify the file when rejecting a patch.
+
 #### Scenario: Non-editable field rejected
 
 - **WHEN** the patch contains a key not in `{ keywords, description, specialRules, repoType }` (e.g., `path`, `name`, `createdAt`)
@@ -269,6 +310,14 @@ The operation SHALL:
 - **WHEN** `update(name, { repoType: "foo" })` is invoked
 - **THEN** the operation SHALL fail with `"invalid repoType: foo"`
 - **AND** the on-disk file SHALL remain unchanged
+
+### Requirement: Update Operation Preserves the Rest of the Registry
+
+The `update(name, patch)` operation SHALL:
+
+1. Preserve `createdAt` byte-equivalent (the operation SHALL NOT touch `createdAt`).
+2. Preserve key insertion order in `projects` — the updated record SHALL remain at its original position.
+3. Preserve the registry `version` value (no schema downgrade or upgrade triggered by update).
 
 #### Scenario: Insertion order preserved
 
@@ -283,24 +332,20 @@ The operation SHALL:
 - **THEN** the persisted record's `createdAt` SHALL still be `"2026-04-19T12:00:00Z"`
 - **AND** `updatedAt` SHALL be a later UTC ISO-8601 timestamp
 
-#### Scenario: Atomic write on update
-
-- **WHEN** `update(name, patch)` succeeds
-- **THEN** the persistence SHALL follow the same atomic recipe as `add` and `delete` (serialize → write `projects.json.tmp` → rename over `projects.json`)
-- **AND** if the process is interrupted before the rename, `projects.json` SHALL remain in its previous state with the pre-update record intact
-
 #### Scenario: Version preserved across update
 
 - **WHEN** `update(name, patch)` succeeds on a registry with `"version": 2`
 - **THEN** the resulting file SHALL still have `"version": 2`
 
-#### Scenario: Legacy v1 record gains repoType in place
+### Requirement: Update Operation Persists Atomically
 
-- **WHEN** the target record predates v2 and has no `repoType` field
-- **AND** `update(name, { repoType: "single-repo" })` is invoked
-- **THEN** the persisted record SHALL contain `"repoType": "single-repo"`
-- **AND** all other fields on that record SHALL be byte-equivalent
-- **AND** the record's position in `projects` insertion order SHALL be preserved
+The `update(name, patch)` operation SHALL persist via the atomic write recipe (serialize → write `projects.json.tmp` → rename over `projects.json`).
+
+#### Scenario: Atomic write on update
+
+- **WHEN** `update(name, patch)` succeeds
+- **THEN** the persistence SHALL follow the same atomic recipe as `add` and `delete` (serialize → write `projects.json.tmp` → rename over `projects.json`)
+- **AND** if the process is interrupted before the rename, `projects.json` SHALL remain in its previous state with the pre-update record intact
 
 ---
 
@@ -330,24 +375,30 @@ If any step fails the registry file SHALL remain in its previous state.
 
 ### Requirement: Drift Signals Surfaced By Read Consumers
 
-The registry contract SHALL recognize the following as "drift" — conditions that read consumers (such as `commander-list`) MUST surface to the user without auto-fixing. Drift SHALL NOT cause read operations themselves to fail; the responsibility for surfacing is the caller's.
+The registry contract SHALL recognize the following as "drift" — conditions that read consumers (such as `commander-list`) MUST surface to the user without auto-fixing.
 
-The two recognized drift signals are:
+The two recognized drift signals are the **legacy v1 record** and the **missing path**.
 
-- **Legacy v1 record**: a project record loaded from a registry whose file is `version: 2` but that lacks the `repoType` field (or has it as an empty string). This is the expected state for records written before the v2 schema and is preserved byte-for-byte by the v2 writer (see Requirement: Versioned Schema, "Writer upgrades v1 file on first v2 write").
-- **Missing path**: a record whose `path` does not resolve to an existing directory at the time of the read. The path is recorded at write time and not validated again until a consumer surfaces this drift.
+Read operations (`read`, `list`, `getByName`) SHALL continue to return such records as-is.
 
-Read operations (`read`, `list`, `getByName`) SHALL continue to return such records as-is. The detection and presentation of drift is performed by the caller (e.g. the rendering logic of `commander-list`).
+#### Scenario: Read of drifted records
 
-Remediation of the `repoType` drift signal is supported by the `update(name, patch)` write primitive: a caller (e.g. `commander-update`) MAY set `repoType` on a legacy v1 record via `update`, which writes the field in place while preserving the rest of the record byte-for-byte. The registry contract SHALL NOT auto-migrate (silently inject `repoType` on read or on unrelated writes); remediation is always user-initiated via `update`.
+- **WHEN** a read operation meets a record with either drift signal
+- **THEN** it returns the record as-is, and nothing is fixed automatically
 
-Remediation of the missing-path drift signal is NOT supported by `update` — `path` is not in the editable field set. Recovering from a missing path requires `delete` + `add` (or a future dedicated command); the registry contract treats this as an out-of-band recovery flow.
+### Requirement: Legacy v1 Record Drift
+
+The registry contract SHALL recognize as drift the **legacy v1 record**: a project record loaded from a registry whose file is `version: 2` but that lacks the `repoType` field (or has it as an empty string). This is the expected state for records written before the v2 schema and is preserved byte-for-byte by the v2 writer (see Requirement: Versioned Schema, "Writer upgrades v1 file on first v2 write").
 
 #### Scenario: Read returns legacy record unchanged
 
 - **WHEN** `read()` or `list()` is invoked against a `version: 2` registry that contains a record without `repoType`
 - **THEN** the operation SHALL return that record with `repoType` absent (no synthetic value injected)
 - **AND** SHALL NOT raise an error
+
+### Requirement: Missing Path Drift
+
+The registry contract SHALL recognize as drift the **missing path**: a record whose `path` does not resolve to an existing directory at the time of the read. The path is recorded at write time and not validated again until a consumer surfaces this drift.
 
 #### Scenario: Read returns missing-path record unchanged
 
@@ -356,6 +407,12 @@ Remediation of the missing-path drift signal is NOT supported by `update` — `p
 - **AND** SHALL NOT raise an error
 - **AND** SHALL NOT mutate the registry file
 
+### Requirement: Callers Detect and Present Drift
+
+Drift SHALL NOT cause read operations themselves to fail; the responsibility for surfacing is the caller's.
+
+The detection and presentation of drift is performed by the caller (e.g. the rendering logic of `commander-list`).
+
 #### Scenario: Surfacing is the caller's job
 
 - **WHEN** a caller performing a read/surfacing operation (e.g. `commander-list`) wants to alert the user to drift
@@ -363,15 +420,22 @@ Remediation of the missing-path drift signal is NOT supported by `update` — `p
 - **AND** SHALL NOT call back into the registry from the read/surfacing path to "fix" the drift (no silent auto-mutation triggered by a read)
 - **AND** user-initiated remediation via `update(name, { repoType: "<enum>" })` remains permitted as a separate, explicit write — see "User-initiated repoType backfill via update" below
 
+### Requirement: repoType Drift Is Remediated via Update
+
+Remediation of the `repoType` drift signal is supported by the `update(name, patch)` write primitive: a caller (e.g. `commander-update`) MAY set `repoType` on a legacy v1 record via `update`, which writes the field in place while preserving the rest of the record byte-for-byte. The registry contract SHALL NOT auto-migrate (silently inject `repoType` on read or on unrelated writes); remediation is always user-initiated via `update`.
+
 #### Scenario: User-initiated repoType backfill via update
 
 - **WHEN** a caller invokes `update(name, { repoType: "<enum>" })` against a legacy v1 record
 - **THEN** the registry SHALL persist the new `repoType` in place (preserving `createdAt`, refreshing `updatedAt`)
 - **AND** SHALL NOT auto-set `repoType` on any other record during the same operation
 
+### Requirement: Missing-Path Drift Is Not Remediable via Update
+
+Remediation of the missing-path drift signal SHALL NOT be supported by `update` — `path` is not in the editable field set. Recovering from a missing path requires `delete` + `add` (or a future dedicated command); the registry contract treats this as an out-of-band recovery flow.
+
 #### Scenario: Missing-path drift not remediable via update
 
 - **WHEN** a caller attempts `update(name, { path: "<new path>" })`
 - **THEN** the operation SHALL fail with `"field 'path' is not editable"`
 - **AND** the on-disk file SHALL remain unchanged
-

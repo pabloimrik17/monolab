@@ -33,7 +33,13 @@ The system SHALL provide a `createContainer()` function in `qup-api/src/containe
 
 The system SHALL provide a `toApiError(error: DomainError): ApiErrorDto` function and an `errorToHttp(error: DomainError): number` function that maps domain errors to HTTP status codes. Every route handler SHALL use `result.match()` to produce the response — never throw.
 
-Mapping:
+#### Scenario: Successful result maps to success response
+- **WHEN** a use case returns `Ok<Order>`
+- **THEN** the API responds with the appropriate 2xx status and the DTO-serialized body
+
+### Requirement: HTTP status of each domain error
+
+The mapping from domain error to HTTP status SHALL be:
 - `SessionNotFoundError` → 404
 - `OrderNotFoundError` → 404
 - `MenuItemNotFoundError` → 404
@@ -49,10 +55,6 @@ Mapping:
 #### Scenario: Domain error maps to correct HTTP status
 - **WHEN** a use case returns `Err<SessionNotFoundError>`
 - **THEN** the API responds with 404 and a JSON body containing `{ code: "SESSION_NOT_FOUND", message: "..." }`
-
-#### Scenario: Successful result maps to success response
-- **WHEN** a use case returns `Ok<Order>`
-- **THEN** the API responds with the appropriate 2xx status and the DTO-serialized body
 
 ### Requirement: CORS middleware
 
@@ -76,6 +78,14 @@ The system SHALL expose the following REST endpoints:
 - `GET /orders?sessionId=X&guest=Y` — list orders with optional filters
 - `PATCH /orders/:id/status` — update order status (admin)
 - `DELETE /orders/:id` — cancel order (admin)
+
+#### Scenario: Sessions and orders are served
+- **WHEN** the host creates a session and a guest creates an order in it
+- **THEN** `POST /sessions` and `POST /orders` each serve the request
+
+### Requirement: Menu and event API routes
+
+The system SHALL also expose the following REST endpoints:
 
 **Menu:**
 - `GET /menu` — list menu items (optional `?available=true` filter)

@@ -1,5 +1,5 @@
 {
-    "extends": ["./.svelte-kit/tsconfig.json", "@m0n0lab/ts-configs/tsconfig.base.json"],
+    "extends": ["$app/tsconfig", "@m0n0lab/ts-configs/tsconfig.base.json"],
     "compilerOptions": {
         "composite": false,
         "incremental": false,
@@ -11,6 +11,7 @@
         "target": "ES2024",
         "lib": ["ES2024", "DOM", "DOM.Iterable"]
     },
+    "include": ["src", "vite.config.ts"],
     "references": [
         {
             "path": "../../packages/ts-configs"

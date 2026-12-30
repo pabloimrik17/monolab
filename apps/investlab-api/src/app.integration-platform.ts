@@ -93,6 +93,7 @@ describe("createApp", () => {
 
         it("answers a generic 500 for a domain error the API does not map", async () => {
             class UnmappedError extends DomainError<"UNMAPPED"> {
+                override name = "UnmappedError";
                 readonly code = "UNMAPPED";
             }
             await using api = await PortfolioItemRouteHarness.launch();

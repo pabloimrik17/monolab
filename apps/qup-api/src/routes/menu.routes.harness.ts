@@ -44,19 +44,19 @@ export class MenuRouteHarness extends ApiHarness {
     }
 
     /** `query` is the raw search string, `?available=true` or empty. */
-    menu(query = "") {
+    async menu(query = "") {
         return this.reply<MenuItemDto[]>(this.request(`/menu${query}`));
     }
 
-    createItem(body: unknown) {
+    async createItem(body: unknown) {
         return this.reply<MenuItemDto>(this.adminJson("/menu", "POST", body));
     }
 
-    updateItem(id: string, body: unknown) {
+    async updateItem(id: string, body: unknown) {
         return this.reply<{ ok: boolean }>(this.adminJson(`/menu/${id}`, "PATCH", body));
     }
 
-    deleteItem(id: string) {
+    async deleteItem(id: string) {
         return this.reply<undefined>(this.admin(`/menu/${id}`, { method: "DELETE" }));
     }
 }

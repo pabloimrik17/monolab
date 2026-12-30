@@ -23,42 +23,38 @@ interface NewStockFieldsProps {
     errors: RogerFieldErrors;
 }
 
-const NewStockFields: FC<NewStockFieldsProps> = ({ symbol, errors }) => {
-    return (
-        <>
-            <p className="roger-form-note">
-                {symbol} is not in the catalog. Add it as a new stock.
-            </p>
-            <label>
-                Name
-                <input
-                    type="text"
-                    name="name"
-                    aria-invalid={errors.name ? true : undefined}
-                />
-                <FieldError message={errors.name} />
-            </label>
-            <label>
-                Sector
-                <select
-                    name="sector"
-                    aria-invalid={errors.sector ? true : undefined}
-                >
-                    <option value="">No sector</option>
-                    {SECTOR_OPTIONS.map(({ value, label }) => (
-                        <option
-                            key={value}
-                            value={value}
-                        >
-                            {label}
-                        </option>
-                    ))}
-                </select>
-                <FieldError message={errors.sector} />
-            </label>
-        </>
-    );
-};
+const NewStockFields: FC<NewStockFieldsProps> = ({ symbol, errors }) => (
+    <>
+        <p className="roger-form-note">{symbol} is not in the catalog. Add it as a new stock.</p>
+        <label>
+            Name
+            <input
+                type="text"
+                name="name"
+                aria-invalid={errors.name ? true : undefined}
+            />
+            <FieldError message={errors.name} />
+        </label>
+        <label>
+            Sector
+            <select
+                name="sector"
+                aria-invalid={errors.sector ? true : undefined}
+            >
+                <option value="">No sector</option>
+                {SECTOR_OPTIONS.map(({ value, label }) => (
+                    <option
+                        key={value}
+                        value={value}
+                    >
+                        {label}
+                    </option>
+                ))}
+            </select>
+            <FieldError message={errors.sector} />
+        </label>
+    </>
+);
 
 interface InstrumentPickerProps {
     typed: string;
@@ -89,7 +85,9 @@ const InstrumentPicker: FC<InstrumentPickerProps> = ({
                     value={typed}
                     name={choice.kind === "new" ? "symbol" : undefined}
                     aria-invalid={error ? true : undefined}
-                    onChange={(e) => onType(e.target.value)}
+                    onChange={(e) => {
+                        onType(e.target.value);
+                    }}
                 />
                 <FieldError message={error} />
             </label>
@@ -159,7 +157,9 @@ export const EntryForm: FC<EntryFormProps> = ({ instruments, onDone }) => {
                         <select
                             name="state"
                             value={state}
-                            onChange={(e) => setState(e.target.value as RogerState)}
+                            onChange={(e) => {
+                                setState(e.target.value as RogerState);
+                            }}
                         >
                             {INITIAL_STATE_OPTIONS.map(({ value, label }) => (
                                 <option
@@ -175,9 +175,9 @@ export const EntryForm: FC<EntryFormProps> = ({ instruments, onDone }) => {
                         inputs={inputsOf(state)}
                         values={values}
                         errors={errors}
-                        onChange={(field, value) =>
-                            setValues((current) => withNewEntryField(current, field, value))
-                        }
+                        onChange={(field, value) => {
+                            setValues((current) => withNewEntryField(current, field, value));
+                        }}
                     />
                 </>
             )}

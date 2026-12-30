@@ -41,12 +41,16 @@ Each repository SHALL use mappers to convert between Drizzle row types and domai
 
 ### Requirement: All repo methods return ResultAsync
 
-Every repository method SHALL return `ResultAsync<T, PersistenceError | E>` from neverthrow, `E` being the domain errors the port names. Database errors are wrapped in `PersistenceError`, except a constraint violation the port names: a foreign key violation on instrument delete becomes `InstrumentInUseError`, whichever table references the instrument; a foreign key violation on a portfolio item or Roger entry insert becomes `InstrumentNotFoundError`; and a unique symbol violation becomes `InstrumentAlreadyExistsError`.
+Every repository method SHALL return `ResultAsync<T, PersistenceError | E>` from neverthrow, `E` being the domain errors the port names.
 
 #### Scenario: Successful query
 
 - **WHEN** a repository query succeeds
 - **THEN** `ResultAsync` contains the `Ok` value
+
+### Requirement: Database errors become PersistenceError or a named domain error
+
+Database errors SHALL be wrapped in `PersistenceError`, except a constraint violation the port names: a foreign key violation on instrument delete becomes `InstrumentInUseError`, whichever table references the instrument; a foreign key violation on a portfolio item or Roger entry insert becomes `InstrumentNotFoundError`; and a unique symbol violation becomes `InstrumentAlreadyExistsError`.
 
 #### Scenario: Database error
 

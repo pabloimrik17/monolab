@@ -1,7 +1,7 @@
 # ci-github-actions-pinning Specification
 
 ## Purpose
-TBD - created by archiving change bump-nx-set-shas-v5-pinned. Update Purpose after archive.
+Defines how GitHub Actions are pinned to commit SHAs and how Renovate keeps those pins up to date, staggers its pull requests and respects the release age window.
 ## Requirements
 ### Requirement: All GitHub Actions SHALL be pinned to commit SHA
 
@@ -24,13 +24,7 @@ Toda referencia `uses:` a una GitHub Action en `.github/workflows/**/*.yml` SHAL
 
 ### Requirement: Renovate SHALL maintain pinned action SHAs automatically
 
-`renovate.json` SHALL enable pinning of GitHub Action digests to semver, either explicitly via the `helpers:pinGitHubActionDigestsToSemver` preset in `extends`, or transitively by extending `config:best-practices` (which already bundles that preset). The literal string `"helpers:pinGitHubActionDigestsToSemver"` is NOT required to appear explicitly in `extends` when `config:best-practices` is present. In either case, Renovate:
-
-- Pins to SHA any new action that appears with a major/minor tag (including `actions/*`)
-- Updates the pinned SHA when a new version is published, keeping the `# vX.Y.Z` comment current
-- Generates separate PRs per update type (patch/minor/major) honoring the existing `packageRules`
-
-`renovate.json` SHALL NOT contain `packageRules` that set `pinDigests: false` for `actions/*` or other owners.
+`renovate.json` SHALL enable pinning of GitHub Action digests to semver, either explicitly via the `helpers:pinGitHubActionDigestsToSemver` preset in `extends`, or transitively by extending `config:best-practices` (which already bundles that preset). The literal string `"helpers:pinGitHubActionDigestsToSemver"` is NOT required to appear explicitly in `extends` when `config:best-practices` is present.
 
 #### Scenario: Pin preset enabled via config:best-practices
 
@@ -42,6 +36,16 @@ Toda referencia `uses:` a una GitHub Action en `.github/workflows/**/*.yml` SHAL
 
 - **WHEN** a `renovate.json` lists `"helpers:pinGitHubActionDigestsToSemver"` explicitly in `extends`
 - **THEN** the reference is still valid and compliant
+
+### Requirement: Renovate SHALL pin and update action SHAs
+
+Whether the preset is explicit or transitive, it SHALL hold that Renovate:
+
+- Pins to SHA any new action that appears with a major/minor tag (including `actions/*`)
+- Updates the pinned SHA when a new version is published, keeping the `# vX.Y.Z` comment current
+- Generates separate PRs per update type (patch/minor/major) honoring the existing `packageRules`
+
+`renovate.json` SHALL NOT contain `packageRules` that set `pinDigests: false` for `actions/*` or other owners.
 
 #### Scenario: Renovate updates a pinned SHA
 
@@ -56,7 +60,7 @@ Toda referencia `uses:` a una GitHub Action en `.github/workflows/**/*.yml` SHAL
 - `minor` → 8th day of the month every 2 months
 - `major` → 15th day of the month every 3 months
 
-Additionally, the effective `minimumReleaseAge` SHALL be at least `14 days` to reduce exposure to recently published, potentially compromised packages. When extending `config:best-practices`, which bundles `security:minimumReleaseAgeNpm` (a shorter window for npm), the configuration SHALL preserve the 14-day floor for npm packages — that is, the preset SHALL NOT silently lower the npm window below 14 days; if needed, it is re-asserted with a trailing `packageRule` or via the existing top-level `minimumReleaseAge`.
+Additionally, the effective `minimumReleaseAge` SHALL be at least `14 days` to reduce exposure to recently published, potentially compromised packages.
 
 #### Scenario: Schedules are staggered
 
@@ -69,6 +73,10 @@ Additionally, the effective `minimumReleaseAge` SHALL be at least `14 days` to r
 - **AND** fewer than 14 days have passed since publication
 - **THEN** Renovate does NOT open a PR for that version until the window is met (except vulnerabilities covered by `:enableVulnerabilityAlertsWithLabel(security)`)
 
+### Requirement: The npm release age window SHALL NOT go below 14 days
+
+When extending `config:best-practices`, which bundles `security:minimumReleaseAgeNpm` (a shorter window for npm), the configuration SHALL preserve the 14-day floor for npm packages — that is, the preset SHALL NOT silently lower the npm window below 14 days; if needed, it is re-asserted with a trailing `packageRule` or via the existing top-level `minimumReleaseAge`.
+
 #### Scenario: best-practices npm window does not undercut the 14-day floor
 
 - **WHEN** `renovate.json` extends `config:best-practices` (which provides `security:minimumReleaseAgeNpm` with a shorter window)
@@ -76,7 +84,7 @@ Additionally, the effective `minimumReleaseAge` SHALL be at least `14 days` to r
 
 ### Requirement: nx-set-shas SHALL run on Node 24 runtime
 
-El step `Set Nx SHA` en `.github/workflows/ci.yml` SHALL usar `nrwl/nx-set-shas` pineado a un commit SHA de 40 caracteres con comentario `# vX.Y.Z`, ejecutándose sobre el runner ya configurado con la versión de Node definida en `.nvmrc` (24.21.0 al momento de escribir), que `actions/setup-node` lee mediante `node-version-file`.
+El step `Set Nx SHA` en `.github/workflows/ci.yml` SHALL usar `nrwl/nx-set-shas` pineado a un commit SHA de 40 caracteres con comentario `# vX.Y.Z`, ejecutándose sobre el runner ya configurado con la versión de Node definida en `.nvmrc` (26.15.1 al momento de escribir), que `actions/setup-node` lee mediante `node-version-file`.
 
 #### Scenario: CI step runs successfully on v5
 

@@ -1,6 +1,6 @@
 import react from "@vitejs/plugin-react-swc";
 import { configDefaults, defineConfig, mergeConfig } from "vitest/config";
-import { coverageThresholds, sharedConfig } from "@m0n0lab/vitest-config";
+import { coverageThresholds, sharedConfig, typesProject } from "@m0n0lab/vitest-config";
 import { headlessChromium } from "@m0n0lab/vitest-config/browser";
 
 export default mergeConfig(
@@ -52,12 +52,7 @@ export default mergeConfig(
                         browser: headlessChromium(),
                     },
                 },
-                {
-                    test: {
-                        name: "types",
-                        typecheck: { enabled: true, only: true, tsconfig: "./tsconfig.test.json" },
-                    },
-                },
+                typesProject(),
             ],
         },
     }),

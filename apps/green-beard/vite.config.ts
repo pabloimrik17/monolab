@@ -1,4 +1,5 @@
 import { codecovSvelteKitPlugin } from "@codecov/sveltekit-plugin";
+import adapter from "@sveltejs/adapter-auto";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { msw } from "msw/vite";
 import { defineConfig, type PluginOption } from "vite";
@@ -15,7 +16,14 @@ const codecovPlugin = codecovSvelteKitPlugin({
 
 export default defineConfig({
     plugins: [
-        sveltekit(),
+        sveltekit({
+            compilerOptions: {
+                // Force runes mode for the project, except for libraries. Can be removed in svelte 6.
+                runes: ({ filename }) =>
+                    filename.split(/[/\\]/).includes("node_modules") ? undefined : true,
+            },
+            adapter: adapter(),
+        }),
         codecovPlugin,
         // worker-only mode also emits the worker into builds, so it only runs on the dev server.
         { ...msw({ mode: "worker-only" }), apply: "serve" },

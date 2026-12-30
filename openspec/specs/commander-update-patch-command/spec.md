@@ -26,8 +26,6 @@ The `experiments` plugin SHALL include `commands/commander-update-patch.md` with
 
 The command SHALL be invokable as `/experiments:commander-update-patch` with no positional arguments. The command SHALL operate exclusively at patch level — it SHALL pass `level=patch` and `target=patch` to the `commander-update-orchestrator` skill and SHALL NOT accept a different level via flags or prompts.
 
-The command SHALL accept no flags in v1. When `ARGUMENTS` is non-empty (after trimming whitespace), the command SHALL print exactly one line `commander-update-patch takes no arguments; ignoring: <verbatim>` and continue normally.
-
 #### Scenario: Invocation with no arguments
 
 - **WHEN** the user runs `/experiments:commander-update-patch`
@@ -37,6 +35,15 @@ The command SHALL accept no flags in v1. When `ARGUMENTS` is non-empty (after tr
 
 - **WHEN** the user attempts to pass `--level minor` or `level=minor`
 - **THEN** the command prints the "ignoring" notice for the unknown argument and proceeds with `level=patch`
+
+### Requirement: No flags in v1
+
+The `commander-update-patch` command SHALL accept no flags in v1. When `ARGUMENTS` is non-empty (after trimming whitespace), the command SHALL print exactly one line `commander-update-patch takes no arguments; ignoring: <verbatim>` and continue normally.
+
+#### Scenario: Stray argument
+
+- **WHEN** `/experiments:commander-update-patch lodash` is run
+- **THEN** it prints `commander-update-patch takes no arguments; ignoring: lodash` and continues normally
 
 ---
 
@@ -49,12 +56,14 @@ The command SHALL invoke the `commander-update-orchestrator` skill exactly once 
 - `overrideRegistryPath`: the default path (`claude-plugins/experiments/skills/scan-npm-updates/data/pkg-upgrade-overrides.yaml`) — the command SHALL NOT override this.
 - `projectsFilter`: omitted, so the orchestrator raises the multi-select project picker.
 
-The command SHALL NOT mutate the orchestrator's behavior, intercept its prompts, or post-process its output. The command SHALL NOT call `scan-npm-updates`, `ncu`, or any package-manager command directly — every action goes through the skill.
-
 #### Scenario: One skill invocation
 
 - **WHEN** the user runs the command
 - **THEN** exactly one `Skill` call is made to `commander-update-orchestrator` with the inputs above
+
+### Requirement: The command adds nothing to the orchestrator
+
+The `commander-update-patch` command SHALL NOT mutate the orchestrator's behavior, intercept its prompts, or post-process its output. The command SHALL NOT call `scan-npm-updates`, `ncu`, or any package-manager command directly — every action goes through the skill.
 
 #### Scenario: Command does not duplicate orchestrator prompts
 
@@ -80,10 +89,6 @@ The command SHALL preserve every hard rule the `commander-update-orchestrator` s
 
 - The command SHALL NOT create commits, push, or open pull requests autonomously; it stops for human-in-the-loop review before any such outward/VCS action (opt-in isolation branch/worktree creation via `update-isolation` is permitted).
 - The command SHALL NOT modify any file when the user selects `cancel` at the orchestrator's confirmation gate.
-- The command SHALL NOT mutate `<HOME>/.claude/commander/projects.json`.
-- The command SHALL NOT mutate any consumer `package.json` entry that is a `catalog:` reference — only the catalog source file (`pnpm-workspace.yaml` for pnpm, the root `package.json` for Bun).
-- The command SHALL NOT auto-execute an override command without the user selecting `run-override` for that entry.
-- The command SHALL NOT run `ncu --upgrade` as a fallback after an override command fails.
 
 #### Scenario: Cancel preserves all files
 
@@ -95,3 +100,27 @@ The command SHALL preserve every hard rule the `commander-update-orchestrator` s
 
 - **WHEN** the command completes a successful apply across multiple projects
 - **THEN** no `git commit`, `git push`, or pull-request-creation command has been invoked by the command or the skill
+
+### Requirement: Registry and catalog hard rules
+
+The command SHALL also preserve these hard rules that the `commander-update-orchestrator` skill enforces:
+
+- The command SHALL NOT mutate `<HOME>/.claude/commander/projects.json`.
+- The command SHALL NOT mutate any consumer `package.json` entry that is a `catalog:` reference — only the catalog source file (`pnpm-workspace.yaml` for pnpm, the root `package.json` for Bun).
+
+#### Scenario: Catalog package bumped
+
+- **WHEN** a bumped package is declared as `catalog:` in a consumer `package.json`
+- **THEN** the version changes in the catalog source file, the `catalog:` entry of the consumer `package.json` is not mutated, and `projects.json` stays as it was
+
+### Requirement: Override hard rules
+
+The command SHALL also preserve these hard rules that the `commander-update-orchestrator` skill enforces:
+
+- The command SHALL NOT auto-execute an override command without the user selecting `run-override` for that entry.
+- The command SHALL NOT run `ncu --upgrade` as a fallback after an override command fails.
+
+#### Scenario: Override not selected
+
+- **WHEN** an override entry matches and the user does not select `run-override` for it
+- **THEN** its command is not executed

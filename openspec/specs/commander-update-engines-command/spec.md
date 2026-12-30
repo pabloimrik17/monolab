@@ -22,7 +22,7 @@ The `experiments` plugin SHALL include a slash command at `claude-plugins/experi
 
 ### Requirement: Single invocation of the orchestrator with the shallow engines input set
 
-The command SHALL invoke `commander-update-orchestrator` exactly **once**, via the `Skill` tool, with `level: "engines"`, `target: "engines"`, `mode: "shallow"` (or `mode` omitted to default shallow), `overrideRegistryPath` omitted, and `projectsFilter` omitted (interactive picker). The command SHALL NOT override `level`/`target` to anything other than `engines`, SHALL NOT pass a `projectsFilter`, and SHALL NOT invoke `detect-toolchain-surfaces`, `apply-engine-bumps`, `scan-npm-updates`, `ncu`, or any package-manager command directly.
+The command SHALL invoke `commander-update-orchestrator` exactly **once**, via the `Skill` tool, with `level: "engines"`, `target: "engines"`, `mode: "shallow"` (or `mode` omitted to default shallow), `overrideRegistryPath` omitted, and `projectsFilter` omitted (interactive picker).
 
 #### Scenario: Orchestrator invoked with shallow engines inputs
 
@@ -34,6 +34,15 @@ The command SHALL invoke `commander-update-orchestrator` exactly **once**, via t
 
 - **WHEN** the orchestrator emits prompts, the rendered plan, summaries, or errors
 - **THEN** the command surfaces every line verbatim and exits with the orchestrator's exit code
+
+### Requirement: The command leaves the inputs and the work to the orchestrator
+
+The `commander-update-engines` command SHALL NOT override `level`/`target` to anything other than `engines`, SHALL NOT pass a `projectsFilter`, and SHALL NOT invoke `detect-toolchain-surfaces`, `apply-engine-bumps`, `scan-npm-updates`, `ncu`, or any package-manager command directly.
+
+#### Scenario: Nothing called directly
+
+- **WHEN** `/experiments:commander-update-engines` runs
+- **THEN** it calls the scan and apply skills only through the orchestrator, never directly
 
 ### Requirement: Hard rules inherited from the orchestrator
 

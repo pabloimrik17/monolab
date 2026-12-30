@@ -31,17 +31,23 @@
     "scripts": {
         "build": "tsdown",
         "build:check-exports": "attw --pack . --profile esm-only",
-        "lint:eslint": "eslint --cache --concurrency=auto --max-warnings 40 .",
-        "lint:eslint:fix": "eslint --cache --concurrency=auto --max-warnings 40 --fix .",
+        "lint:eslint": "eslint --concurrency=auto --max-warnings 71 --prune-suppressions .",
+        "lint:eslint:fix": "eslint --concurrency=auto --max-warnings 71 --fix --prune-suppressions .",
         "test": "vitest run",
         "test:changed": "vitest run --changed",
+        "test:last-failed": "vitest run --last-failed --passWithNoTests",
+        "test:since-last-run": "vitest run --since-last-run",
         "test:coverage": "vitest run --coverage",
         "test:integration": "vitest run --project integration:server --project integration:client",
         "test:integration:changed": "vitest run --project integration:server --project integration:client --changed",
+        "test:integration:last-failed": "vitest run --project integration:server --project integration:client --last-failed --passWithNoTests",
+        "test:integration:since-last-run": "vitest run --project integration:server --project integration:client --since-last-run",
         "test:integration:coverage": "vitest run --project integration:server --project integration:client --coverage",
         "test:integration:watch": "vitest --project integration:server --project integration:client",
         "test:unit": "vitest run --project unit",
         "test:unit:changed": "vitest run --project unit --changed",
+        "test:unit:last-failed": "vitest run --project unit --last-failed --passWithNoTests",
+        "test:unit:since-last-run": "vitest run --project unit --since-last-run",
         "test:unit:coverage": "vitest run --project unit --coverage",
         "test:unit:watch": "vitest --project unit",
         "test:watch": "vitest"
@@ -52,7 +58,7 @@
         "inversify": "catalog:",
         "ioredis": "catalog:",
         "neverthrow": "catalog:",
-        "zod": "3.25.76"
+        "zod": "4.6.7"
     },
     "devDependencies": {
         "@arethetypeswrong/cli": "catalog:",

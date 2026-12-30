@@ -11,20 +11,19 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, test } from "vitest";
 import { computeRunOutcome, copyRunKnowledge, reconstructOutcome } from "./copy-run-knowledge.mjs";
 
-const HERE = dirname(fileURLToPath(import.meta.url));
+const HERE = import.meta.dirname;
 const FIXTURES = join(HERE, "fixtures", "knowledge");
 
 function cloneFixture(name) {
-    const dest = join(mkdtempSync(join(tmpdir(), "knowledge-run-")), name);
-    cpSync(join(FIXTURES, name), dest, { recursive: true });
-    return dest;
+    const destination = join(mkdtempSync(join(tmpdir(), "knowledge-run-")), name);
+    cpSync(join(FIXTURES, name), destination, { recursive: true });
+    return destination;
 }
 
-function tempRoot() {
+function temporaryRoot() {
     return join(mkdtempSync(join(tmpdir(), "knowledge-vault-")), "vault");
 }
 
@@ -104,7 +103,7 @@ describe("copy-run-knowledge", () => {
 
     test("copyRunKnowledge: an empty outcome.projects[] is refused, nothing written", () => {
         const runDir = cloneFixture("dryrun-alpha-minor-1783854242");
-        const root = tempRoot();
+        const root = temporaryRoot();
         const result = copyRunKnowledge({
             runDir,
             outcome: {
@@ -122,7 +121,7 @@ describe("copy-run-knowledge", () => {
 
     test("copyRunKnowledge: failed run persists nothing under the root", () => {
         const runDir = cloneFixture("commander-deep-minor-minor-1784387463");
-        const root = tempRoot();
+        const root = temporaryRoot();
         const failedOutcome = {
             ...CROSS_OUTCOME,
             projects: CROSS_OUTCOME.projects.map((p) => ({
@@ -137,7 +136,7 @@ describe("copy-run-knowledge", () => {
 
     test("copyRunKnowledge: cross-project run bootstraps the vault and copies the allowlist", () => {
         const runDir = cloneFixture("commander-deep-minor-minor-1784387463");
-        const root = tempRoot();
+        const root = temporaryRoot();
         const result = copyRunKnowledge({ runDir, outcome: CROSS_OUTCOME, root });
 
         assert.equal(result.runId, "commander-deep-minor-minor-1784387463");
@@ -198,7 +197,7 @@ describe("copy-run-knowledge", () => {
 
     test("copyRunKnowledge: re-persisting the same run replaces sections in place", () => {
         const runDir = cloneFixture("commander-deep-minor-minor-1784387463");
-        const root = tempRoot();
+        const root = temporaryRoot();
         copyRunKnowledge({ runDir, outcome: CROSS_OUTCOME, root });
         copyRunKnowledge({ runDir, outcome: CROSS_OUTCOME, root });
 
@@ -217,7 +216,7 @@ describe("copy-run-knowledge", () => {
 
     test("copyRunKnowledge: a new range for an already-hubbed package appends a section", () => {
         const runDir = cloneFixture("commander-deep-minor-minor-1784387463");
-        const root = tempRoot();
+        const root = temporaryRoot();
         copyRunKnowledge({ runDir, outcome: CROSS_OUTCOME, root });
 
         const laterOutcome = {
@@ -251,7 +250,7 @@ describe("copy-run-knowledge", () => {
 
     test("copyRunKnowledge: legacy single-project research is marked for distillation", () => {
         const runDir = cloneFixture("dryrun-alpha-minor-1783854242");
-        const root = tempRoot();
+        const root = temporaryRoot();
         const outcome = {
             runId: "dryrun-alpha-minor-1783854242",
             level: "minor",
@@ -294,7 +293,7 @@ describe("copy-run-knowledge", () => {
     test("copyRunKnowledge: a group with no research.md is not a distillation", () => {
         const runDir = cloneFixture("commander-deep-minor-minor-1784387463");
         rmSync(join(runDir, "groups", "nx-1", "research.md"));
-        const root = tempRoot();
+        const root = temporaryRoot();
 
         const result = copyRunKnowledge({ runDir, outcome: CROSS_OUTCOME, root });
         assert.equal(result.distill, 0);
@@ -324,10 +323,11 @@ describe("copy-run-knowledge", () => {
                     "- **File**: /Users/someone/elsewhere/libs/@nx/js/tsconfig.json",
                 ),
         );
-        const root = tempRoot();
+        const root = temporaryRoot();
         copyRunKnowledge({ runDir, outcome: CROSS_OUTCOME, root });
         const applied = readFileSync(join(root, "packages", "@nx__js.md"), "utf8").split(
             "### Applied",
+            2,
         )[1];
 
         assert.match(
@@ -346,11 +346,12 @@ describe("copy-run-knowledge", () => {
                 .replace("### [medium] zod —", "### [medium] zod-extra —")
                 .replace("- **[low] zod —", "- **[low] zod-extra —"),
         );
-        const root = tempRoot();
+        const root = temporaryRoot();
         copyRunKnowledge({ runDir, root });
 
         const applied = readFileSync(join(root, "packages", "zod.md"), "utf8").split(
             "### Applied",
+            2,
         )[1];
         assert.match(applied, /_no findings_/);
         assert.doesNotMatch(applied, /zod-extra/);
@@ -358,10 +359,11 @@ describe("copy-run-knowledge", () => {
 
     test("copyRunKnowledge: a bullet-listed changeset section keeps one title per bullet", () => {
         const runDir = cloneFixture("commander-deep-minor-minor-1784387463");
-        const root = tempRoot();
+        const root = temporaryRoot();
         copyRunKnowledge({ runDir, outcome: CROSS_OUTCOME, root });
         const applied = readFileSync(join(root, "packages", "@commitlint__cli.md"), "utf8").split(
             "### Applied",
+            2,
         )[1];
         assert.match(applied, /applicable: none/);
         assert.match(applied, /inapplicable: 1 title\(s\)/);
@@ -369,7 +371,7 @@ describe("copy-run-knowledge", () => {
 
     test("copyRunKnowledge: a run's own outcome.json survives a re-persist that passes none", () => {
         const runDir = cloneFixture("commander-deep-minor-minor-1784387463");
-        const root = tempRoot();
+        const root = temporaryRoot();
         copyRunKnowledge({ runDir, outcome: CROSS_OUTCOME, root });
         copyRunKnowledge({ runDir, root });
 
@@ -394,7 +396,7 @@ describe("copy-run-knowledge", () => {
 
     test("copyRunKnowledge: Applicable (0) run is still persisted", () => {
         const runDir = cloneFixture("commander-deep-minor-minor-1784387463");
-        const root = tempRoot();
+        const root = temporaryRoot();
         copyRunKnowledge({ runDir, outcome: CROSS_OUTCOME, root });
         const commitlintHub = readFileSync(join(root, "packages", "@commitlint__cli.md"), "utf8");
         assert.ok(existsSync(join(root, "runs", "commander-deep-minor-minor-1784387463.md")));
@@ -417,7 +419,7 @@ describe("copy-run-knowledge", () => {
         rmSync(join(runDir, "changesets"), { recursive: true });
         mkdirSync(join(runDir, "logs"));
         writeFileSync(join(runDir, "logs", "apply-legacy.log"), "applied\n");
-        const root = tempRoot();
+        const root = temporaryRoot();
 
         const result = copyRunKnowledge({ runDir, root });
         const outcome = JSON.parse(readFileSync(join(runDir, "outcome.json"), "utf8"));
@@ -439,7 +441,7 @@ describe("copy-run-knowledge", () => {
 
     test("copyRunKnowledge: omitting --outcome reconstructs one and marks the note seeded-legacy", () => {
         const runDir = cloneFixture("dryrun-alpha-minor-1783854242");
-        const root = tempRoot();
+        const root = temporaryRoot();
         const result = copyRunKnowledge({ runDir, root });
         assert.equal(result.runId, "dryrun-alpha-minor-1783854242");
         const runNote = readFileSync(
@@ -454,7 +456,7 @@ describe("copy-run-knowledge", () => {
         "copyRunKnowledge: a %s changeset status passes through to the run note and hub",
         (status) => {
             const runDir = cloneFixture("dryrun-alpha-minor-1783854242");
-            const root = tempRoot();
+            const root = temporaryRoot();
             copyRunKnowledge({
                 runDir,
                 outcome: {
@@ -496,7 +498,7 @@ describe("copy-run-knowledge", () => {
 
     test("copyRunKnowledge: --synthetic tags the note and every hub marker", () => {
         const runDir = cloneFixture("dryrun-alpha-minor-1783854242");
-        const root = tempRoot();
+        const root = temporaryRoot();
         copyRunKnowledge({
             runDir,
             outcome: {
@@ -538,7 +540,7 @@ describe("copy-run-knowledge", () => {
 
     test("copyRunKnowledge: several outcome.projects[] entries for one project (per-bucket apply) render as one project row", () => {
         const runDir = cloneFixture("dryrun-alpha-minor-1783854242");
-        const root = tempRoot();
+        const root = temporaryRoot();
         const outcome = {
             runId: "dryrun-alpha-minor-1783854242",
             level: "minor",
@@ -597,7 +599,7 @@ describe("copy-run-knowledge", () => {
 
     test("CLI: --outcome-file reads the outcome object from disk", () => {
         const runDir = cloneFixture("dryrun-alpha-minor-1783854242");
-        const root = tempRoot();
+        const root = temporaryRoot();
         const outcomePath = join(dirname(runDir), "outcome-input.json");
         writeFileSync(
             outcomePath,
@@ -627,7 +629,7 @@ describe("copy-run-knowledge", () => {
                 ],
             }),
         );
-        const scriptPath = join(dirname(fileURLToPath(import.meta.url)), "copy-run-knowledge.mjs");
+        const scriptPath = join(import.meta.dirname, "copy-run-knowledge.mjs");
         const out = execFileSync(
             process.execPath,
             [scriptPath, "--run-dir", runDir, "--outcome-file", outcomePath, "--root", root],
