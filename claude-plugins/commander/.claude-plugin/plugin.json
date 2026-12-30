@@ -1,4 +1,5 @@
 {
+    "unknownScratchField": true,
     "name": "commander",
     "version": "0.2.0",
     "description": "User-scoped project registry with CRUD over ~/.claude/commander/projects.json",
