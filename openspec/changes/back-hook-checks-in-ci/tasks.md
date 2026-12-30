@@ -4,8 +4,8 @@ No task changes a package's exports, so no `attw` validation applies. Read desig
 
 ## 1. Whole-repository formatting and knip
 
-- [ ] 1.1 Remove `lint:oxfmt` and `lint:oxfmt:fix` from the 7 packages that define them, and both the `lint:oxfmt` target default and `^lint:oxfmt` from `nx.json`. Add both scripts to the root `includedScripts`. Verify `pnpm nx show projects --withTarget lint:oxfmt` lists only `@m0n0lab/source`, and that `pnpm nx run @m0n0lab/source:lint:oxfmt` fails after a package file is badly formatted, twice in a row (no cache).
-- [ ] 1.2 In the `lint` job, run `pnpm run lint:oxfmt` and `pnpm run lint:knip` on every event, and drop them from the affected step and `lint:oxfmt` from the push step. Verify `mise x -- actionlint -pyflakes=` and `mise x -- zizmor --offline .` report nothing.
+- [x] 1.1 Remove `lint:oxfmt` and `lint:oxfmt:fix` from the 7 packages that define them, and both the `lint:oxfmt` target default and `^lint:oxfmt` from `nx.json`. Add both scripts to the root `includedScripts`. Verify `pnpm nx show projects --withTarget lint:oxfmt` lists only `@m0n0lab/source`, and that `pnpm nx run @m0n0lab/source:lint:oxfmt` fails after a package file is badly formatted, twice in a row (no cache).
+- [x] 1.2 In the `lint` job, run `pnpm run lint:oxfmt` and `pnpm run lint:knip` on every event, and drop them from the affected step and `lint:oxfmt` from the push step. Verify `mise x -- actionlint -pyflakes=` and `mise x -- zizmor --offline .` report nothing.
 
 ## 2. Naming checks
 

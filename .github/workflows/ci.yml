@@ -104,14 +104,20 @@ jobs:
                           "Totals: \(.summary.totals.passed) passed, \(.summary.totals.failed) failed (\(.summary.totals.items) items)"
                       '
 
+            - name: 🔍 Check the formatting of the whole repository
+              run: pnpm run lint:oxfmt
+
             - name: 🔍 Check Markdown schema version
               run: pnpm run lint:markdownlint:schema
 
             - name: 🔍 Lint Markdown
               run: pnpm run lint:markdownlint
 
+            - name: 🔍 Run knip on the whole repository
+              run: pnpm run lint:knip
+
             - name: 🔍 Execute lint checks for affected files (Affected)
-              run: pnpm exec nx affected -t lint:eslint lint:stylelint lint:oxfmt && pnpm run lint:knip
+              run: pnpm exec nx affected -t lint:eslint lint:stylelint
               if: ${{ github.event_name == 'pull_request' }}
 
             - name: 🔍 Fallow audit (changed-code quality gate)
@@ -123,7 +129,7 @@ jobs:
               if: ${{ github.event_name == 'pull_request' }}
 
             - name: 🔍 Execute lint checks for all files (All)
-              run: pnpm exec nx run-many -t lint:publint lint:knip lint:eslint lint:stylelint lint:oxfmt lint:fallow
+              run: pnpm exec nx run-many -t lint:publint lint:knip lint:eslint lint:stylelint lint:fallow
               if: ${{ github.event_name == 'push' }}
 
             - name: 🔍 Check the lowered ESLint counts are committed

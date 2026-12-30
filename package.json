@@ -124,6 +124,8 @@
             "lint:fallow",
             "lint:legacy-tests",
             "lint:markdownlint",
+            "lint:oxfmt",
+            "lint:oxfmt:fix",
             "typecheck"
         ]
     }
