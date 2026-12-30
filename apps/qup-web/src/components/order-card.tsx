@@ -13,8 +13,10 @@ interface OrderCardProps {
 export function OrderCard(props: OrderCardProps) {
     return (
         <div class="bg-white rounded-lg shadow p-4 space-y-3">
-            <div class="flex justify-between items-center gap-2">
-                <span class="font-medium text-stone-800">{props.order.guestName}</span>
+            <div class="flex flex-wrap justify-end items-center gap-x-2">
+                <span class="w-min min-w-0 grow font-medium text-stone-800 wrap-break-word">
+                    {props.order.guestName}
+                </span>
                 <Show
                     when={props.age}
                     fallback={<OrderStatusBadge status={props.order.status} />}
