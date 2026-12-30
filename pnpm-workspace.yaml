@@ -71,7 +71,7 @@ overrides:
     # serialize-javascript advisory group: Nitro 2.13.2 moves the Terser plugin to serializer 7.
     "nitropack@>=2 <2.13.2": ^2.13.2
     # node-forge advisory groups (Vinxi and Nitro TLS tooling).
-    "node-forge@>=1 <1.4.3": ^1.4.3
+    "node-forge@>=1 <1.5.0": 1.5.0
     # parse5 advisory group (jsdom, Solid's JSX compiler); 8.1.1 is the first release that fixes it, past their ^7 ranges.
     "parse5@>=7 <8": 8.1.1
     # picomatch 2 advisory groups (anymatch, micromatch).
@@ -82,7 +82,7 @@ overrides:
     # source-map-js advisory group (Tailwind, css-tree).
     "source-map-js@>=1 <1.2.2": ^1.2.2
     # tar advisory groups (Nitro native dependency tracing); 8.0.2 is the first release that fixes them, past @mapbox/node-pre-gyp's ^7.4.0.
-    "tar@>=7 <8.0.2": 8.0.2
+    "tar@>=7 <8.0.2": 8.2.1
     # undici 6, 7 and 8 advisory groups (Actions clients, Nx, Testcontainers); 7 is owner-approved past Nx's exact pin.
     "undici@>=6 <6.29.1": ^6.29.1
     "undici@>=7 <7.30.2": ^7.30.2
