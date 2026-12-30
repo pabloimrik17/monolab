@@ -8,12 +8,12 @@ Defines which branch names, commit messages and pull request titles the reposito
 
 ### Requirement: Branch names follow one pattern
 
-`validate-branch-name.config.cjs` SHALL hold the only branch-name pattern, used by the pre-commit hook and by CI. It SHALL accept the long-lived branches, the working prefixes (`feature/`, `bugfix/`, `fix/`, `hotfix/`, `release/`) and the branches automation creates (`renovate/`, `backmerge/`, `release-please--branches--`).
+`validate-branch-name.config.cjs` SHALL hold the only branch-name pattern, used by the pre-commit hook and by CI. It SHALL accept the long-lived branches, the working prefixes (`feature/`, `bugfix/`, `fix/`, `hotfix/`, `release/`) and the branches automation creates (`renovate/`, `backmerge/`, `release-please--branches--`, and `revert-<number>-` of GitHub's Revert button).
 
 #### Scenario: Automation branches
 
-- **WHEN** `validate-branch-name --test` runs on `backmerge/main-e4cf938`, `renovate/pg-8.x` and `release-please--branches--main`
-- **THEN** it accepts all three
+- **WHEN** `validate-branch-name --test` runs on `backmerge/main-e4cf938`, `renovate/pg-8.x`, `release-please--branches--main` and `revert-600-fix/y`
+- **THEN** it accepts all four
 
 #### Scenario: Unknown prefix
 

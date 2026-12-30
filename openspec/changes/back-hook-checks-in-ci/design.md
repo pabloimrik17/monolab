@@ -44,7 +44,7 @@ All three run only on pull requests and take event values through `env`.
 - The range starts at the fetched base branch. `pull_request.base.sha` can be stale and would bring in old commits of `develop` when a branch merges it. It ends at the head commit, because `HEAD` is GitHub's merge commit.
 - The title comes from `gh api "repos/$REPO/pulls/$PR_NUMBER" --jq .title`. A re-run replays the old event, so reading the title from the event would keep a corrected title red.
 - `ci.yml` does not listen to `edited`: every change to a description would run the whole CI, and skipping the other jobs on that event would let `main` go green over a failed run.
-- The pattern gains only `backmerge`.
+- The pattern gains `backmerge/` and `revert-<number>-`.
 
 ### D3. Formatting and knip run from the root, uncached
 
@@ -103,6 +103,10 @@ Decided during the implementation, without a human:
 - **Only this repository's branches are exempt from the naming checks.** A fork can name its branch `develop` or `backmerge/x`.
 - **The loop of `lint:claude-plugins` runs inside `sh -c`.** With a bare `for`, fallow reported three unlisted binaries.
 - **The formatting command fails on the original head of #472.** It carries the badly formatted `plugin.json` of #471. After `oxfmt`, which the repaired `prettify-pr` job runs, it passes.
+
+Decided during the verification, without a human:
+
+- **The pattern also accepts `revert-<number>-<branch>`**, the head branch of GitHub's Revert button. The hook never runs for that button, so before this change nothing rejected those pull requests; commitlint's default ignores already pass their title and commit.
 
 ## Test runs
 
