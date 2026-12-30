@@ -5,15 +5,25 @@ import type { JSX } from "solid-js";
 
 interface OrderCardProps {
     order: OrderDto;
+    /** Shown in place of the status badge. */
+    age?: string;
     children?: JSX.Element;
 }
 
 export function OrderCard(props: OrderCardProps) {
     return (
         <div class="bg-white rounded-lg shadow p-4 space-y-3">
-            <div class="flex justify-between items-center">
+            <div class="flex justify-between items-center gap-2">
                 <span class="font-medium text-stone-800">{props.order.guestName}</span>
-                <OrderStatusBadge status={props.order.status} />
+                <Show
+                    when={props.age}
+                    fallback={<OrderStatusBadge status={props.order.status} />}
+                >
+                    {/* Same line box as the badge, never wrapping: equal card height */}
+                    <span class="shrink-0 whitespace-nowrap py-0.5 text-xs text-stone-500">
+                        {props.age}
+                    </span>
+                </Show>
             </div>
 
             <For each={props.order.items}>
