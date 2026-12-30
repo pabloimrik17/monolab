@@ -9,8 +9,8 @@ No task changes a package's exports, so no `attw` validation applies. Read desig
 
 ## 2. Naming checks
 
-- [ ] 2.1 Add `backmerge` to `validate-branch-name.config.cjs`. Verify `validate-branch-name --test` accepts `backmerge/main-e4cf938`, `renovate/pg-8.x`, `release-please--branches--main` and `develop`, and rejects `my-change`.
-- [ ] 2.2 Add the branch, commit and title steps to the `lint` job (design D2). Verify by running each command locally against real history: the head of a `renovate/*` branch, #471 and this branch pass; a scratch commit `fixed stuff` fails; `Fix the hooks (#1)` fails.
+- [x] 2.1 Add `backmerge` to `validate-branch-name.config.cjs`. Verify `validate-branch-name --test` accepts `backmerge/main-e4cf938`, `renovate/pg-8.x`, `release-please--branches--main` and `develop`, and rejects `my-change`.
+- [x] 2.2 Add the branch, commit and title steps to the `lint` job (design D2). Verify by running each command locally against real history: the head of a `renovate/*` branch, #471 and this branch pass; a scratch commit `fixed stuff` fails; `Fix the hooks (#1)` fails.
 
 ## 3. Renovate validator
 

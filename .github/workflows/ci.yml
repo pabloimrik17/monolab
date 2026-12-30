@@ -69,6 +69,40 @@ jobs:
                   path: node_modules
                   key: ${{ steps.cache-dependencies-restore.outputs.cache-primary-key }}
 
+            - name: 🔍 Check the branch name
+              if: ${{ github.event_name == 'pull_request' }}
+              env:
+                  HEAD_REF: ${{ github.head_ref }}
+              run: pnpm exec validate-branch-name --test="$HEAD_REF"
+
+            # The exempt pull requests carry commits that are already on a protected branch.
+            # A fork can use any branch name, so only this repository's branches are exempt.
+            - name: 🔍 Check the commit messages
+              if: >-
+                  ${{ github.event_name == 'pull_request' && !(
+                  github.event.pull_request.head.repo.full_name == github.repository && (
+                  (github.head_ref == 'develop' && github.base_ref == 'main') ||
+                  (startsWith(github.head_ref, 'backmerge/') && github.base_ref == 'develop'))) }}
+              env:
+                  BASE_REF: ${{ github.base_ref }}
+                  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+              run: pnpm exec commitlint --from "origin/$BASE_REF" --to "$HEAD_SHA" --verbose
+
+            # Read live, because a re-run replays the old event. The number is what a squash merge appends.
+            - name: 🔍 Check the pull request title
+              if: >-
+                  ${{ github.event_name == 'pull_request' && !(
+                  github.event.pull_request.head.repo.full_name == github.repository &&
+                  github.head_ref == 'develop' && github.base_ref == 'main') }}
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  REPO: ${{ github.repository }}
+                  PR_NUMBER: ${{ github.event.pull_request.number }}
+              run: |
+                  set -o pipefail
+                  title="$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq .title)"
+                  printf '%s (#%s)\n' "$title" "$PR_NUMBER" | pnpm exec commitlint --verbose
+
             # Whole .nx, so the cache index in .nx/workspace-data travels with the entries.
             # Key per job and commit: cache entries are immutable, and a shared key would let jobs overwrite each other.
             - name: Restore Nx cache
