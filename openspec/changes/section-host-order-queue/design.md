@@ -28,7 +28,7 @@ See proposal.md - Why. What shapes the approach:
 
 After a successful mutation, `patchOrder` sets the new status and `updatedAt` = the latest `updatedAt` among all held orders + 1 ms. It is only a sort key until the next read, and nothing displays it. It puts a started order last in Preparing and a finished one first in Finished, whatever the browser's clock says.
 
-If the held order already has the target status, the patch does nothing: the live event's refetch can land before the mutation's promise resolves, and the server's value must win.
+The patch does nothing if the held order already has the target status, or if it is `DONE` or `CANCELLED`, whatever the target: the live event's refetch can land before the mutation's promise resolves, and the server's value must win.
 
 - `new Date()` in the browser: a clock behind the server's puts the started order first, today's bug again.
 - Returning the order from the API: an API change, out of scope.

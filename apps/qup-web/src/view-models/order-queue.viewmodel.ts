@@ -124,8 +124,15 @@ export class OrderQueueViewModel extends BaseViewModel {
     private patchOrder(orderId: string, status: OrderDto["status"]): void {
         this._orders[1]((prev) => {
             const order = prev.find((o) => o.id === orderId);
-            // The live event's refetch may land first: the server's value wins.
-            if (!order || order.status === status) return prev;
+            // The live event's refetch may land first, and a finished order is final:
+            // the server's value wins.
+            if (
+                !order ||
+                order.status === status ||
+                order.status === "DONE" ||
+                order.status === "CANCELLED"
+            )
+                return prev;
 
             // A sort key until the next read, placed after every held one. The browser's
             // clock may disagree with the server's.
