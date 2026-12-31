@@ -440,12 +440,13 @@ Mutation testing runs automatically in CI with the following behavior:
 - **Execution**: Affected projects on every pull request; all projects on pushes to `main` and `develop`
 - **Incremental Mode**: Reuses results from previous runs to minimize execution
   time
-- **Caching**: Incremental cache is restored/saved with multi-level fallback
-  strategy
-- **Dashboard**: Results are uploaded to
+- **Caching**: Incremental cache is restored on every run with multi-level
+  fallback strategy, and saved only on pushes to `main` and `develop`
+- **Dashboard**: Results of pushes to `main` and `develop` are uploaded to
   [Stryker Dashboard](https://dashboard.stryker-mutator.io/reports/github.com/pabloimrik17/monolab/develop)
   for historical tracking
-- **Artifacts**: Mutation reports are uploaded as CI artifacts for 30 days
+- **Artifacts**: Mutation reports are uploaded as CI artifacts for 30 days on
+  pushes to `main` and `develop`
 
 #### Local Development
 
