@@ -437,7 +437,7 @@ Each package has graduated thresholds based on complexity:
 
 Mutation testing runs automatically in CI with the following behavior:
 
-- **Execution**: Only on push to `main` or `develop` branches (skipped on PRs)
+- **Execution**: Affected projects on every pull request; all projects on pushes to `main` and `develop`
 - **Incremental Mode**: Reuses results from previous runs to minimize execution
   time
 - **Caching**: Incremental cache is restored/saved with multi-level fallback
