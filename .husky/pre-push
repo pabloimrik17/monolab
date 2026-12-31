@@ -10,9 +10,13 @@ gitleaks_bin="$(mise which gitleaks)" || exit 1
 # A deletion pushes no commit, so the checked-out tree must not block it.
 if [ -z "$refs" ] || printf '%s\n' "$refs" | grep -qv '^(delete) 0* '; then
     pnpm run lint:knip || exit 1
-    # In a linked worktree git exports GIT_DIR here, so a test that runs git in a temporary directory would write to this repository.
-    env $(git rev-parse --local-env-vars | sed 's/^/-u /') APP_ENV=ci \
-        nx affected --base=origin/develop --head=HEAD -t typecheck test:unit || exit 1
+    if git rev-parse -q --verify 'origin/develop^{commit}' >/dev/null; then
+        # In a linked worktree git exports GIT_DIR here, so a test that runs git in a temporary directory would write to this repository.
+        env $(git rev-parse --local-env-vars | sed 's/^/-u /') APP_ENV=ci \
+            nx affected --base=origin/develop --head=HEAD -t typecheck test:unit || exit 1
+    else
+        echo "origin/develop is missing. Skipping typecheck and unit tests, CI runs them. To get it: git fetch <remote> develop:refs/remotes/origin/develop"
+    fi
 fi
 
 # OSV findings are advisory. Gitleaks above must still pass.
