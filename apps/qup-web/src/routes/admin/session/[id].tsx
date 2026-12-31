@@ -2,7 +2,6 @@ import { useParams } from "@solidjs/router";
 import { For, Show } from "solid-js";
 import { useViewModel } from "@m0n0lab/solid-clean";
 import { OrderCard } from "../../../components/order-card.tsx";
-import { VmStatus } from "../../../components/vm-status.tsx";
 import { container } from "../../../container.ts";
 import { TOKENS } from "../../../tokens.ts";
 import type { OrderQueueViewModel } from "../../../view-models/order-queue.viewmodel.ts";
@@ -19,7 +18,7 @@ export default function OrderQueuePage() {
     return (
         // No scroll anchoring: it would hold the next "Start preparing" under the pointer
         // while the started card moves up.
-        <main class="min-h-screen bg-stone-50 p-4 [overflow-anchor:none]">
+        <main class="min-h-screen bg-stone-50 p-4 pb-28 [overflow-anchor:none]">
             <div class="max-w-2xl mx-auto space-y-6">
                 <div class="flex justify-between items-center">
                     <div>
@@ -38,10 +37,10 @@ export default function OrderQueuePage() {
                     </a>
                 </div>
 
-                <VmStatus
-                    loading={vm.loading}
-                    error={vm.error}
-                />
+                {/* The orders can arrive before loading ends; it must not shift them then */}
+                <Show when={vm.loading() && !vm.loaded()}>
+                    <p class="text-stone-500">Loading...</p>
+                </Show>
 
                 <Show when={vm.loaded()}>
                     <section
@@ -136,6 +135,16 @@ export default function OrderQueuePage() {
                     </section>
                 </Show>
             </div>
+
+            {/* Out of flow so it never shifts the buttons; main's bottom padding clears it */}
+            <Show when={vm.error()}>
+                <p
+                    role="alert"
+                    class="fixed inset-x-4 bottom-4 mx-auto max-h-20 max-w-2xl overflow-y-auto rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm wrap-anywhere text-red-700"
+                >
+                    {vm.error()}
+                </p>
+            </Show>
         </main>
     );
 }

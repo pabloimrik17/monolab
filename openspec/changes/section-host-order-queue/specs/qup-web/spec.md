@@ -90,7 +90,7 @@ Each card in Preparing and Pending SHALL show how long ago the order arrived, in
 
 ### Requirement: Second click after Start preparing changes nothing
 
-After "Start preparing" on the first Pending order has moved it to Preparing, no order control SHALL lie at the point that was clicked, at phone and desktop widths and at any scroll position. This SHALL NOT apply when an error message appears above the sections between the two clicks.
+After "Start preparing" on the first Pending order has moved it to Preparing, no order control SHALL lie at the point that was clicked, at phone and desktop widths and at any scroll position. An error message appearing or disappearing SHALL NOT move the sections.
 
 #### Scenario: Second click at the same point
 
@@ -106,3 +106,8 @@ After "Start preparing" on the first Pending order has moved it to Preparing, no
 
 - **WHEN** Preparing is empty and the host clicks twice as above
 - **THEN** the second click changes nothing
+
+#### Scenario: Error between the two clicks
+
+- **WHEN** an error message appears or disappears between the two clicks
+- **THEN** the list does not move and the second click changes nothing

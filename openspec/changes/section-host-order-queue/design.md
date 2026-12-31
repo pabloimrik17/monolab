@@ -84,6 +84,15 @@ The delta only adds requirements. `add-public-order-board` already rewrites the 
 
 This design needs no dynamic class. If #511 lands first, any that appears goes through its `cn`.
 
+### The error message is out of flow
+
+The page renders its own loading and error messages instead of `VmStatus`, which other screens keep. The error is `fixed` at the bottom of the viewport, opaque, so a tap on it is absorbed and never reaches a button behind it. It scrolls inside itself past about two lines, and `<main>` always has more bottom padding than its height, so the last card can be scrolled above it. "Loading..." stays in flow and is shown only until the sections are, as the orders can arrive before loading ends.
+
+In flow, above the sections, the message moved the list 48 px against the 69 px the started card moves up, so a second click could hit the same order's "Mark done" (offsets 0-14 of the 36 px button; static mock-up with the built CSS at 390 and 1280 px). In the app the two-line rejection at 390 px moved it 72 px, and the tap landed on "Mark done" at every offset tried.
+
+- Space reserved above the sections: an empty gap on every visit, and a longer message still outgrows it.
+- `sticky`: the element keeps its place in the flow, so it still moves what follows.
+
 ### No tests
 
 ADR 0008 keeps unit tests out of apps, and qup-web has no integration-platform harness yet; `agentic-task-vdxkx` brings it and covers this screen. Verification is in the browser.
@@ -97,10 +106,10 @@ Taken without the owner (autonomous proposal):
 3. Age wording and the 30 s refresh, as above.
 4. The age uses the browser's clock, so a wrong clock shows a wrong age. It never moves an order.
 5. "At any scroll position" and the empty-Preparing case are part of the second-click criterion. The definition does not mention scrolling.
-6. If the API takes longer than the gap between the clicks, the second click sends "Start preparing" again for the same order. The API rejects it and no order changes, but the queue shows its existing error message. Accepted: blocking quick clicks is a non-goal.
+6. If the API takes longer than the gap between the clicks, the second click sends "Start preparing" again for the same order. The API rejects it and no order changes, but the queue shows its existing error message, without moving the list. Accepted: blocking quick clicks is a non-goal.
 
 7. The gap from a section title to its first card equals the gap between cards. The next pending card then keeps its place when Preparing goes from empty to one order (implementation).
-8. The second-click criterion does not hold if an error message appears above the sections between the two clicks. See the last item under Risks / Trade-offs (verify).
+8. The second-click criterion also holds when an error appears or disappears between the clicks: the message is out of flow (owner).
 
 ## Risks / Trade-offs
 
@@ -108,4 +117,4 @@ Taken without the owner (autonomous proposal):
 - [With anchoring off, cards shift when something above the visible part changes, such as an order finished from another device] → accepted; the definition already lets orders move after "Mark done" and "Cancel".
 - [A refetch started before the mutation can land after the patch and briefly show the old status] → exists today; the mutation's own live event triggers the read that corrects it.
 - [`qup-module-packages` will move these files] → whichever lands second moves or rebases; no shared decision.
-- [An error message (lost live updates or a failed refetch) appears above the sections between the two clicks] → it pushes the list 48 px down against the 69 px the started card moves up, so the second click can hit the same order's "Mark done" (offsets 0-14 of the 36 px button; static mock-up with the built CSS at 390 and 1280 px, not the app). Accepted: it needs a failure inside a window under half a second. This deviates from the definition's second-click criterion, decided at verify without the owner.
+- [The error message covers whatever is at the bottom of the viewport] → a tap there does nothing; the list scrolls, and the bottom padding lets the last card clear it.
