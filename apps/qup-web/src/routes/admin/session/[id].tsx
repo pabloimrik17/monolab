@@ -90,7 +90,7 @@ export default function OrderQueuePage() {
                                     order={order}
                                     age={vm.age(order)}
                                 >
-                                    <div class="flex gap-2 pt-1">
+                                    <div class="-mx-1 -mb-1 flex scroll-px-[40%] gap-2 overflow-x-auto px-1 pt-1 pb-1">
                                         <button
                                             onClick={() =>
                                                 vm.handleUpdateStatus(order.id, "PREPARING")
