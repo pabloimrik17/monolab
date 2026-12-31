@@ -13,6 +13,7 @@ Task: `agentic-task-t56h8` (beads:agentic-task-t56h8). Its definition holds the 
 - Finished holds the finished orders (done and cancelled), most recently finished first, and starts collapsed.
 - Cards of open orders show how long ago the order arrived, where the status badge was. Finished cards keep the badge.
 - Starting the first Pending order leaves no button under the pointer, at any scroll position.
+- Queue errors are shown without moving the list: fixed at the bottom of the screen, over the page.
 
 Non-goals: undoing "Mark done" or "Cancel" (`agentic-task-6ce7w`); blocking or delaying quick clicks; columns; the public order board, guest screens and dashboard; the order status rules and the API; a UI test harness for qup-web (`agentic-task-vdxkx`).
 

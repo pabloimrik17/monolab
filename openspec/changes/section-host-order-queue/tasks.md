@@ -4,7 +4,7 @@
 
 - [x] 1.1 Merge `origin/develop` into the branch; verify `pnpm install --frozen-lockfile` passes. If #511 has landed, dynamic classes go through its `cn` and `pnpm nx run @m0n0lab/qup-web:lint:eslint` joins the checks in 3.1
 - [x] 1.2 In `order-queue.viewmodel.ts`, expose `preparing()`, `pending()`, `finished()` and `loaded()`; verify `pnpm nx run @m0n0lab/qup-web:typecheck` passes
-- [x] 1.3 Make `patchOrder` stamp `updatedAt` (latest held + 1 ms) and skip an order that already has the target status; verify in the browser, with the live stream blocked, that a started order is last in Preparing and a finished one first in Finished
+- [x] 1.3 Make `patchOrder` stamp `updatedAt` (latest held + 1 ms) and skip an order that already has the target status or is already finished (`DONE`/`CANCELLED`); verify in the browser, with the live stream blocked, that a started order is last in Preparing and a finished one first in Finished
 - [x] 1.4 Add the `now` signal (30 s interval, refresh when the tab becomes visible, cleanup on unmount) and the age text; verify that leaving the page by client-side navigation clears the interval
 
 ## 2. Screen
