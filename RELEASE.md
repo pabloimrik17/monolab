@@ -90,6 +90,6 @@ The CLI checks that `plugin.json` and the matching `marketplace.json` entry agre
     - `extra-files`:
         - `.claude-plugin/plugin.json` (`type: json`, `jsonpath: $.version`)
         - `package.json` (`type: json`, `jsonpath: $.version`) — only if step 3 was followed
-        - `../../.claude-plugin/marketplace.json` (`type: json`, `jsonpath: $.plugins[<your-index>].version`)
+        - `/.claude-plugin/marketplace.json` (`type: json`, `jsonpath: $.plugins[<your-index>].version`)
 5. Seed `.release-please-manifest.json` with `"claude-plugins/<new-plugin>": "<initial-version>"`.
 6. Document the plugin in `claude-plugins/<new-plugin>/README.md`, including how releases are triggered (point at this file).
