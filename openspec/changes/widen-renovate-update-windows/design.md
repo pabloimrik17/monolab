@@ -43,6 +43,7 @@ No human was asked; review these.
 3. "Only inside the window" covers Renovate's own scheduled runs: a Dependency Dashboard request or a security update is not bound.
 4. `openspec/changes/add-workflow-lint-and-audit/design.md` mentions "the 8th, every 2 months". It records another change's reasoning, so it stays.
 5. A "human commit" is a commit by a person on the branch that is not on `develop`.
+6. `develop` was merged into this branch during implementation: the CVE gate failed on the older lockfile, and `develop` already had the fix.
 
 ## Risks / Trade-offs
 
