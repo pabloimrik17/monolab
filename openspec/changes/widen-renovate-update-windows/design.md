@@ -39,7 +39,7 @@ Keep:
 No human was asked; review these.
 
 1. No README or other document edit: none states the schedule or the limits.
-2. The stagger requirement keeps its "at least 14 days" release age, although `renovate-config-hardening` and `renovate.json` set 3 days for patches. The mismatch predates this change, and release ages are out of scope.
+2. The stagger requirement keeps its "at least 14 days" release age, although `renovate-config-hardening` and `renovate.json` set 3 days for patches. So does the other `ci-github-actions-pinning` requirement that the npm release age window not go below 14 days. Both mismatches predate this change, and release ages are out of scope.
 3. "Only inside the window" covers Renovate's own scheduled runs: a Dependency Dashboard request or a security update is not bound.
 4. `openspec/changes/add-workflow-lint-and-audit/design.md` mentions "the 8th, every 2 months". It records another change's reasoning, so it stays.
 5. A "human commit" is a commit by a person on the branch that is not on `develop`.
