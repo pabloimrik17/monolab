@@ -64,7 +64,7 @@ overrides:
     # h3 advisory groups (Vinxi server, listeners, storage); owner-approved past Vinxi's exact pin.
     "h3@>=1 <1.15.11": ~1.15.11
     # js-yaml advisory groups (cosmiconfig).
-    "js-yaml@>=4 <4.3.2": ^4.3.2
+    "js-yaml@>=4 <4.3.3": 4.3.3
     # minimatch 5 and 9 advisory groups (archive file matching).
     "minimatch@>=5 <5.1.8": ^5.1.8
     "minimatch@>=9 <9.0.9": ^9.0.9
@@ -94,6 +94,8 @@ overrides:
     # Scoped by parent line: a bare zod range would rewrite "^3.25.0 || ^4.0.0" peer ranges.
     "mutation-server-protocol@0>zod": ^4.6.6
     "vinxi@0.5>zod": ^4.6.6
+    # ws 8 advisory group (dev servers, test browsers).
+    "ws@>=8 <8.23.4": 8.23.4
 
 catalog:
     "@arethetypeswrong/cli": 0.18.5

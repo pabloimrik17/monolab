@@ -28,6 +28,14 @@ _Avoid_: Order
 A read-only view of the session's orders for guests who know the session code, opened without the host PIN. Each order is identified by guest name and exposes its status and a compact product summary, but not notes or customizations.
 _Avoid_: Admin queue, general status
 
+**Order queue**:
+The host's view of the session's orders, where the host starts, completes or cancels them. Unlike the public order board, it shows notes and customizations.
+_Avoid_: Admin queue, order list
+
 **Completed order**:
 An order that the host has both prepared and served. Its status is `DONE`; preparation and service are not tracked separately, and it remains on the public order board only briefly.
 _Avoid_: Ready order, collected order
+
+**Finished order**:
+An order that needs nothing more from the host: a completed order or a cancelled one.
+_Avoid_: Completed order when cancelled orders are included, closed order
