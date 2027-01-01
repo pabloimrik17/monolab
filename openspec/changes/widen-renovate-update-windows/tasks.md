@@ -11,6 +11,6 @@ No nx target covers these files, and no export changes.
 
 ## 2. Leftover branches
 
-- [ ] 2.1 For each branch design.md lists for deletion, verify the tip is unchanged, it has no open PR and its commits are Renovate's only, then delete it; keep any that fails a check
-- [ ] 2.2 Recheck the other `renovate/*` branches for new leftovers with the same checks; verify each has an open PR or a recorded reason
-- [ ] 2.3 Record on the task the branches deleted (with tip SHAs) and kept, and any divergence from the policy with its reason; verify the comment is there
+- [x] 2.1 For each branch design.md lists for deletion, verify the tip is unchanged, it has no open PR and its commits are Renovate's only, then delete it; keep any that fails a check
+- [x] 2.2 Recheck the other `renovate/*` branches for new leftovers with the same checks; verify each has an open PR or a recorded reason
+- [x] 2.3 Record on the task the branches deleted (with tip SHAs) and kept, and any divergence from the policy with its reason; verify the comment is there
