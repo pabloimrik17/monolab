@@ -140,6 +140,7 @@ export default function OrderQueuePage() {
             <Show when={vm.error()}>
                 <p
                     role="alert"
+                    tabindex="0"
                     class="fixed inset-x-4 bottom-4 mx-auto max-h-20 max-w-2xl overflow-y-auto rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm wrap-anywhere text-red-700"
                 >
                     {vm.error()}
