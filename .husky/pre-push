@@ -1,4 +1,5 @@
-refs=$(cat)
+# A hand run has a terminal on stdin, where cat would hang; empty refs runs every check.
+refs=$([ -t 0 ] || cat)
 
 command -v mise >/dev/null 2>&1 || { echo "pre-push: install mise (https://mise.jdx.dev/getting-started.html) to run the git hooks"; exit 1; }
 # Install first: it trusts mise.toml on a fresh clone, which mise lock --check does not.
