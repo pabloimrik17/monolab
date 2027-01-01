@@ -44,6 +44,7 @@ No human was asked; review these.
 4. `openspec/changes/add-workflow-lint-and-audit/design.md` mentions "the 8th, every 2 months". It records another change's reasoning, so it stays.
 5. A "human commit" is a commit by a person on the branch that is not on `develop`.
 6. `develop` was merged into this branch during implementation: the CVE gate failed on the older lockfile, and `develop` already had the fix.
+7. Chromium was installed with the repository's `setup:browsers` script so the browser tests could run.
 
 ## Risks / Trade-offs
 
