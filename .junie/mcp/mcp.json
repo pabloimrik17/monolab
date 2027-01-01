@@ -27,7 +27,7 @@
         "playwright": {
             "command": "pnpx",
             "args": [
-                "@playwright/mcp@0.0.68"
+                "@playwright/mcp@0.0.88"
             ]
         },
         "chrome-devtools": {
