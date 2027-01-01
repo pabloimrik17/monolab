@@ -161,7 +161,7 @@ The pre-push tests need neither 1Password nor Docker. Some unit tests run in a b
 
 CI repeats these checks:
 
-- On every pull request, the branch name, the commits and the title. A `develop` → `main` pull request skips the commits and the title, and a `backmerge/*` → `develop` one skips the commits. The title is checked with the pull request's number appended, as it lands on `develop`.
+- On every pull request, the branch name, the commits and the title. A `develop` → `main` pull request skips the commits and the title, and a `backmerge/*` → `develop` one skips the commits. Both skips need the head branch in this repository. The title is checked with the pull request's number appended, as it lands on `develop`.
 - On every pull request and push, oxfmt and knip on the whole repository, and `claude plugin validate --strict` on the plugin manifests.
 - On pull requests that change a Renovate config file or a file that pins the validator's version (`ci.yml`, `lint-staged.config.ts`), the Renovate config validator.
 - The rest of the hooks' checks: ESLint, Stylelint, markdownlint, fallow, `typecheck`, unit tests, gitleaks, actionlint, zizmor and the CVE scan.
