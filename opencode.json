@@ -8,7 +8,7 @@
         },
         "eslint": {
             "type": "local",
-            "command": ["pnpx", "@eslint/mcp@0.3.16"],
+            "command": ["pnpx", "@eslint/mcp@0.3.17"],
             "enabled": true
         },
         "context7": {

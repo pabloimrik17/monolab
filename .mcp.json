@@ -3,7 +3,7 @@
         "eslint": {
             "type": "stdio",
             "command": "pnpx",
-            "args": ["@eslint/mcp@0.3.16"]
+            "args": ["@eslint/mcp@0.3.17"]
         },
         "context7": {
             "type": "stdio",
