@@ -13,7 +13,7 @@
         "knip": {
             "type": "stdio",
             "command": "pnpx",
-            "args": ["@knip/mcp@0.0.34"]
+            "args": ["@knip/mcp@0.0.44"]
         },
         "playwright": {
             "type": "stdio",

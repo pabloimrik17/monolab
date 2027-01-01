@@ -15,7 +15,7 @@
         "knip": {
             "command": "pnpx",
             "args": [
-                "@knip/mcp@0.0.19"
+                "@knip/mcp@0.0.44"
             ]
         },
         "memory": {
