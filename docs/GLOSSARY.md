@@ -155,6 +155,14 @@ _Avoid_: old test.
 
 ### Tooling
 
+**Image**:
+An app packaged with everything it needs to run, in a development variant that reloads on every change or a production variant that carries only what the app runs.
+_Avoid_: container, which is one running instance of an image.
+
+**Stack**:
+A product's apps together with the services they depend on, such as its database and cache, started and stopped as one on a single machine.
+_Avoid_: environment, compose; Staging, which is a deployment.
+
 **Node toolchain**:
 The Node and pnpm versions the whole workspace installs, builds and runs its scripts with.
 _Avoid_: runtime, engines.
