@@ -10,7 +10,7 @@ Task: `agentic-task-hpms8` (beads:agentic-task-hpms8). Its definition holds the 
 
 - When another screen changes an order out of view, the page scrolls by as much as the list moved, so the cards in view stay where they were.
 - A change that arrives while the page is scrolling, such as the glide after a swipe, is applied when the browser reports the end of the scroll. Safari before 26.2 does not report it: there the change is applied at once, as today.
-- The host's own actions never scroll the page, also when a re-read brings them before the response to the click.
+- The queue never scrolls the page to make up for the host's own actions, also when a re-read brings them before the response to the click.
 - A re-read that started before one of the host's own changes no longer undoes it on the screen for a moment.
 
 Known limit, set by the owner: when the order that changes is in view, some visible cards still move and a tap can still act on another order. Fewer move than today (design.md - One rule).

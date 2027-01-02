@@ -14,17 +14,17 @@ When an order is finished, cancelled or started on another host screen and that 
 #### Scenario: Any change out of view
 
 - **WHEN** an order above or below the visible part is finished, cancelled or started elsewhere, out of view
-- **THEN** no card in view moves, except finished cards in the last scenario below
+- **THEN** no open order's card in view moves
 
 #### Scenario: Near the bottom of the page
 
 - **WHEN** the page is scrolled to its end and an order above the visible part is finished or cancelled elsewhere
-- **THEN** no card in view moves
+- **THEN** no open order's card in view moves
 
 #### Scenario: Several changes in a row
 
 - **WHEN** two orders are finished elsewhere out of view, one after the other, and the host does not scroll between them
-- **THEN** both changes appear and no card in view moves
+- **THEN** both changes appear and no open order's card in view moves
 
 #### Scenario: Order finished elsewhere while Finished is open and in view
 
@@ -43,7 +43,7 @@ Where the browser reports the end of a scroll, a change from elsewhere that arri
 #### Scenario: Out of view when the scroll ends
 
 - **WHEN** such a change is out of view at the moment the scroll ends
-- **THEN** no card in view moves when it is applied
+- **THEN** no open order's card in view moves when it is applied
 
 #### Scenario: Page hidden during a scroll
 
@@ -57,7 +57,7 @@ Where the browser reports the end of a scroll, a change from elsewhere that arri
 
 ### Requirement: Changes from elsewhere leave the host's own actions alone
 
-The page SHALL NOT scroll by itself because of the host's own "Start preparing", "Mark done" or "Cancel", whichever reaches the screen first: the response to the click or a re-read. A re-read that started before an own change was shown SHALL NOT undo it on the screen.
+The queue SHALL NOT scroll the page to make up for the host's own "Start preparing", "Mark done" or "Cancel", whichever reaches the screen first: the response to the click or a re-read. The browser may still lower the scroll position when the page gets shorter at its end. A re-read that started before an own change was shown SHALL NOT undo it on the screen.
 
 #### Scenario: Re-read before the response
 

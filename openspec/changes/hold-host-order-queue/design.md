@@ -45,7 +45,7 @@ When the change is out of view, all open cards in view move by the same amount, 
 
 ### Own changes first, without holding
 
-The view model notes the order id and target status of each own request before sending it, and forgets it when the request settles. When a read arrives:
+The view model notes the order id and target status of each own request before sending it, and forgets that note when that request settles. One note per request, not per order: a slow "Start preparing" must not erase the note of a later "Mark done". When a read arrives:
 
 1. each noted order that the read shows with its target status goes through `patchOrder`, not held;
 2. the whole read is then applied inside `hold`.
@@ -87,16 +87,16 @@ Taken without the owner (autonomous proposal):
 1. A change in view is held too, by the same rule. The definition promises nothing there and allows doing nothing.
 2. **Deviation:** with Finished open and in view next to open cards, an order finished elsewhere is inserted between them, so both cannot stay still. The open cards do; the finished ones, which have no buttons, move.
 3. Safari before 26.2 applies changes at once, with the hold.
-4. A hidden page does not wait for the end of a scroll.
-5. Dropping reads older than an own change is part of this task, because waiting would make an existing flicker last.
-6. A new order from a guest goes through the same path: it also waits for the end of a scroll.
+4. **Deviation:** the second click is safe when one re-read brings the own start and a change made elsewhere out of view. With that change in view, it can still hit a button: 30 of 3492 points, against 276 today. With nothing preparing, 3 points per width hit the host's own "Mark done", where today none does. No choice of held card tried brought it to zero, and it is inside the definition's known limit.
+5. A hidden page does not wait for the end of a scroll.
+6. Dropping reads older than an own change is part of this task, because waiting would make an existing flicker last.
+7. A new order from a guest goes through the same path: it also waits for the end of a scroll.
 
 ## Risks / Trade-offs
 
-- [Desktop Safari is unverified: WebDriver is turned off in its settings where this was prepared, and a page opened there stayed hidden, which slows it down] → task 1.2 checks it before any code. If a `scroll` there has no `scrollend`, stop and bring it back to the owner: the alternatives change what the owner decided.
+- [Desktop Safari could not be checked in this stage] → task 1.2 checks it before any code. If a `scroll` there has no `scrollend`, stop and bring it back to the owner: the alternatives change what the owner decided.
 - [All numbers come from a mock-up] → task 3 repeats them in the app.
 - [iOS cannot be checked by an agent] → a person repeats two cases on an iPhone before merging.
-- [With a change in view, holding can bring a button under a second click where today there is none: 3 of 336 points with nothing preparing at 390 px, the host's own "Mark done"] → inside the known limit; overall hits fall from 276 to 30.
 - [Safari can fire `scrollend` on every frame during Page Down or Space ([WebKit 326038](https://bugs.webkit.org/show_bug.cgi?id=326038))] → a change can then be applied during that animation of about 200 ms, still held.
 - [A host who keeps scrolling sees changes late] → what the definition asks for; the trailing read catches up.
 - [An own request fails on the network after the server applied it] → the next read treats it as made elsewhere and holds the page. Rare, and nothing is lost.
