@@ -42,8 +42,6 @@
         "lint:eslint:fix": "eslint --concurrency=auto --max-warnings 40 --fix --prune-suppressions .",
         "lint:knip": "knip --max-issues 60 --exclude catalogReferences",
         "lint:knip:fix": "knip --fix",
-        "lint:oxfmt": "oxfmt --check .",
-        "lint:oxfmt:fix": "oxfmt .",
         "test": "vitest run",
         "test:changed": "vitest run --changed",
         "test:last-failed": "vitest run --last-failed --passWithNoTests",

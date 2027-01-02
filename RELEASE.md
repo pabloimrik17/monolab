@@ -29,12 +29,16 @@ The `v` prefix on the version is required (`include-v-in-tag: true`).
 
 release-please derives bump levels from conventional-commit messages on commits that touch a plugin's path:
 
-| Commit                                                      | Bump  |
-| ----------------------------------------------------------- | ----- |
-| `feat(<plugin>): ...` or `feat: ...` affecting plugin path  | minor |
-| `fix(<plugin>): ...` or `fix: ...` affecting plugin path    | patch |
-| `feat!: ...` or any commit with `BREAKING CHANGE:` footer   | major |
-| `chore`, `docs`, `refactor`, `test`, `build`, `ci` (no `!`) | none  |
+| Commit                                                      | Bump                          |
+| ----------------------------------------------------------- | ----------------------------- |
+| `feat(<plugin>): ...` or `feat: ...` affecting plugin path  | minor                         |
+| `fix(<plugin>): ...` or `fix: ...` affecting plugin path    | patch                         |
+| `feat!: ...` or any commit with `BREAKING CHANGE:` footer   | major from 1.0.0, minor below |
+| `chore`, `docs`, `refactor`, `test`, `build`, `ci` (no `!`) | none                          |
+
+Below 1.0.0 a breaking change bumps the minor version (`bump-minor-pre-major`, which covers npm packages too). To reach 1.0.0, land a commit with the footer `Release-As: 1.0.0` that changes files of that one plugin or package only. The footer must end the message that lands: a footer in the middle of a squashed body, or above its `---------` co-author block, is ignored.
+
+The footer forces the version of every plugin and package whose files the landed commit changes, so a squashed pull request counts as a whole. A commit with no files (`--allow-empty`) applies it to all of them.
 
 When no bumping commit exists for a plugin since its last tag, release-please does **not** open a release PR for that plugin.
 
@@ -44,16 +48,9 @@ Each plugin entry in `release-please-config.json` declares the files release-ple
 
 - `claude-plugins/<plugin>/.claude-plugin/plugin.json` — `version` field (canonical source of truth).
 - `claude-plugins/<plugin>/package.json` — `version` field (kept in sync with the manifest).
-- `.claude-plugin/marketplace.json` — the matching entry under `plugins[]`, reached via array-index jsonpath (e.g. `$.plugins[0].version`).
+- `.claude-plugin/marketplace.json` — the matching entry under `plugins[]`, reached via a jsonpath that selects it by name (e.g. `$.plugins[?(@.name=='commander')].version`).
 
-> ⚠️ **Array-index coupling.** The `extra-files` jsonpath uses array indices, **not** filter expressions. If you reorder entries in `.claude-plugin/marketplace.json`, you **must** update the jsonpath indices in `release-please-config.json` to match, or release-please will silently bump the wrong plugin. Current order:
->
-> | Index | Plugin           |
-> | ----- | ---------------- |
-> | 0     | `expo-developer` |
-> | 1     | `experiments`    |
-
-A future hardening step is to switch to jsonpath filter expressions (`$.plugins[?(@.name=='<plugin>')].version`) once support is empirically verified — tracked as a follow-up.
+> ⚠️ **Array order.** The order of entries in `plugins[]` is significant for an `extra-files` jsonpath that uses an index (`$.plugins[0].version`): after a reorder it bumps the wrong plugin. Select the entry by name, as every entry does today.
 
 ### Release Cadence
 
@@ -77,7 +74,7 @@ The CLI checks that `plugin.json` and the matching `marketplace.json` entry agre
 ### Adding a New Plugin
 
 1. Scaffold `claude-plugins/<new-plugin>/.claude-plugin/plugin.json` with `name`, initial `version` (e.g. `0.1.0`), and `description`.
-2. Add the matching entry under `plugins[]` in `.claude-plugin/marketplace.json`. **Note the new entry's array index** — you will need it in step 4.
+2. Add the matching entry under `plugins[]` in `.claude-plugin/marketplace.json`. Its `name` goes in the jsonpath of step 4.
 3. Add a `package.json` with `"private": true` if you want a workspace-friendly tooling target (optional but recommended).
 4. Append a `claude-plugins/<new-plugin>` entry to `release-please-config.json`'s `packages` map, mirroring the existing plugin entries:
     - `release-type: "simple"`
@@ -86,6 +83,6 @@ The CLI checks that `plugin.json` and the matching `marketplace.json` entry agre
     - `extra-files`:
         - `.claude-plugin/plugin.json` (`type: json`, `jsonpath: $.version`)
         - `package.json` (`type: json`, `jsonpath: $.version`) — only if step 3 was followed
-        - `../../.claude-plugin/marketplace.json` (`type: json`, `jsonpath: $.plugins[<your-index>].version`)
+        - `/.claude-plugin/marketplace.json` (`type: json`, `jsonpath: $.plugins[?(@.name=='<new-plugin>')].version`)
 5. Seed `.release-please-manifest.json` with `"claude-plugins/<new-plugin>": "<initial-version>"`.
 6. Document the plugin in `claude-plugins/<new-plugin>/README.md`, including how releases are triggered (point at this file).

@@ -147,6 +147,27 @@ pnpm exec portless clean
 
 Then revert the change. To use the URLs again instead, repeat the [one-time setup](#one-time-setup). `PORTLESS=0` is the immediate way out without a revert.
 
+### Git hooks
+
+`pnpm install` sets up the [husky](https://typicode.github.io/husky/) hooks. The first check that fails stops the commit or the push.
+
+| Hook         | What it runs                                                                                                                                                                                                                       |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pre-commit` | The branch name; oxfmt, markdownlint, the Renovate config validator, actionlint, zizmor and gitleaks on the staged changes; ESLint and Stylelint on the projects they affect; the fallow audit                                     |
+| `commit-msg` | commitlint                                                                                                                                                                                                                         |
+| `pre-push`   | gitleaks on the unpushed commits; knip on the whole repository; `typecheck` and `test:unit` of the projects affected since `origin/develop`; when `pnpm-lock.yaml` changed, OSV-Scanner, which reports advisories without blocking |
+
+The pre-push tests need neither 1Password nor Docker. Some unit tests run in a browser: install Chromium once with `pnpm run setup:browsers`.
+
+CI repeats these checks:
+
+- On every pull request, the branch name, the commits and the title. A `develop` → `main` pull request skips the commits and the title, and a `backmerge/*` → `develop` one skips the commits. Both skips need the head branch in this repository. The title is checked with the pull request's number appended, as it lands on `develop`.
+- On every pull request and push, oxfmt and knip on the whole repository, and `claude plugin validate --strict` on the plugin manifests.
+- On pull requests that change a Renovate config file or a file that pins the validator's version (`ci.yml`, `lint-staged.config.ts`), the Renovate config validator.
+- The rest of the hooks' checks: ESLint, Stylelint, markdownlint, fallow, `typecheck`, unit tests, gitleaks, actionlint, zizmor and the CVE scan.
+
+The integration, integration-platform, type and mutation tests run only in CI.
+
 ### External tools
 
 An external tool is a command-line program that a check runs and that is not an npm package. Node.js and pnpm are not external tools: they stay on `.nvmrc` and `packageManager`.
@@ -416,15 +437,16 @@ Each package has graduated thresholds based on complexity:
 
 Mutation testing runs automatically in CI with the following behavior:
 
-- **Execution**: Only on push to `main` or `develop` branches (skipped on PRs)
+- **Execution**: Affected projects on every pull request; all projects on pushes to `main` and `develop`
 - **Incremental Mode**: Reuses results from previous runs to minimize execution
   time
-- **Caching**: Incremental cache is restored/saved with multi-level fallback
-  strategy
-- **Dashboard**: Results are uploaded to
+- **Caching**: Incremental cache is restored on every run with multi-level
+  fallback strategy, and saved only on pushes to `main` and `develop`
+- **Dashboard**: Results of pushes to `main` and `develop` are uploaded to
   [Stryker Dashboard](https://dashboard.stryker-mutator.io/reports/github.com/pabloimrik17/monolab/develop)
   for historical tracking
-- **Artifacts**: Mutation reports are uploaded as CI artifacts for 30 days
+- **Artifacts**: Mutation reports are uploaded as CI artifacts for 30 days on
+  pushes to `main` and `develop`
 
 #### Local Development
 
@@ -467,7 +489,10 @@ must follow this format:
 #### Breaking Changes
 
 To trigger a MAJOR version bump, add `BREAKING CHANGE:` in the commit footer
-or append `!` after the type/scope:
+or append `!` after the type/scope. Below 1.0.0, a breaking change bumps the
+MINOR version instead (0.4.1 → 0.5.0). To release 1.0.0, land a commit that
+touches only that package and ends with the footer `Release-As: 1.0.0` (see
+[`RELEASE.md`](./RELEASE.md)).
 
 ```text
 feat(api)!: remove deprecated endpoint
@@ -494,7 +519,7 @@ feat(react-hooks): add useWillUnmount hook
 # Bug fix (patch version bump)
 fix(react-hooks): prevent memory leak in useDidMount
 
-# Breaking change (major version bump)
+# Breaking change (major version bump, minor below 1.0.0)
 feat(ts-configs)!: require Node.js 24.12.0 or higher
 
 BREAKING CHANGE: Dropped support for Node.js versions below 24.12.0

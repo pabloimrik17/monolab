@@ -69,6 +69,40 @@ jobs:
                   path: node_modules
                   key: ${{ steps.cache-dependencies-restore.outputs.cache-primary-key }}
 
+            - name: 🔍 Check the branch name
+              if: ${{ github.event_name == 'pull_request' }}
+              env:
+                  HEAD_REF: ${{ github.head_ref }}
+              run: pnpm exec validate-branch-name --test="$HEAD_REF"
+
+            # The exempt pull requests carry commits that are already on a protected branch.
+            # A fork can use any branch name, so only this repository's branches are exempt.
+            - name: 🔍 Check the commit messages
+              if: >-
+                  ${{ github.event_name == 'pull_request' && !(
+                  github.event.pull_request.head.repo.full_name == github.repository && (
+                  (github.head_ref == 'develop' && github.base_ref == 'main') ||
+                  (startsWith(github.head_ref, 'backmerge/') && github.base_ref == 'develop'))) }}
+              env:
+                  BASE_REF: ${{ github.base_ref }}
+                  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+              run: pnpm exec commitlint --from "origin/$BASE_REF" --to "$HEAD_SHA" --verbose
+
+            # Read live, because a re-run replays the old event. The number is what a squash merge appends.
+            - name: 🔍 Check the pull request title
+              if: >-
+                  ${{ github.event_name == 'pull_request' && !(
+                  github.event.pull_request.head.repo.full_name == github.repository &&
+                  github.head_ref == 'develop' && github.base_ref == 'main') }}
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  REPO: ${{ github.repository }}
+                  PR_NUMBER: ${{ github.event.pull_request.number }}
+              run: |
+                  set -o pipefail
+                  title="$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq .title)"
+                  printf '%s (#%s)\n' "$title" "$PR_NUMBER" | pnpm exec commitlint --verbose
+
             # Whole .nx, so the cache index in .nx/workspace-data travels with the entries.
             # Key per job and commit: cache entries are immutable, and a shared key would let jobs overwrite each other.
             - name: Restore Nx cache
@@ -104,14 +138,39 @@ jobs:
                           "Totals: \(.summary.totals.passed) passed, \(.summary.totals.failed) failed (\(.summary.totals.items) items)"
                       '
 
+            - name: 🔍 Validate the Claude Code plugins and marketplace
+              run: pnpm run lint:claude-plugins
+
+            - name: 🔍 Validate the Renovate config
+              if: ${{ github.event_name == 'pull_request' }}
+              env:
+                  BASE_REF: ${{ github.base_ref }}
+              run: |
+                  changed="$(git diff --name-only "origin/$BASE_REF...HEAD" -- \
+                      .github/workflows/ci.yml lint-staged.config.ts \
+                      renovate.json renovate.json5 \
+                      .renovaterc .renovaterc.json .renovaterc.json5 \
+                      .github/renovate.json .github/renovate.json5)"
+                  if [ -z "$changed" ]; then
+                      echo "No Renovate config or validator pin changed: skipping."
+                      exit 0
+                  fi
+                  pnpx --package renovate@44.239.1 renovate-config-validator --strict renovate.json
+
+            - name: 🔍 Check the formatting of the whole repository
+              run: pnpm run lint:oxfmt
+
             - name: 🔍 Check Markdown schema version
               run: pnpm run lint:markdownlint:schema
 
             - name: 🔍 Lint Markdown
               run: pnpm run lint:markdownlint
 
+            - name: 🔍 Run knip on the whole repository
+              run: pnpm run lint:knip
+
             - name: 🔍 Execute lint checks for affected files (Affected)
-              run: pnpm exec nx affected -t lint:eslint lint:stylelint lint:oxfmt && pnpm run lint:knip
+              run: pnpm exec nx affected -t lint:eslint lint:stylelint
               if: ${{ github.event_name == 'pull_request' }}
 
             - name: 🔍 Fallow audit (changed-code quality gate)
@@ -123,7 +182,7 @@ jobs:
               if: ${{ github.event_name == 'pull_request' }}
 
             - name: 🔍 Execute lint checks for all files (All)
-              run: pnpm exec nx run-many -t lint:publint lint:knip lint:eslint lint:stylelint lint:oxfmt lint:fallow
+              run: pnpm exec nx run-many -t lint:publint lint:knip lint:eslint lint:stylelint lint:fallow
               if: ${{ github.event_name == 'push' }}
 
             - name: 🔍 Check the lowered ESLint counts are committed

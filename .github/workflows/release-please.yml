@@ -50,6 +50,8 @@ jobs:
             contents: write
         env:
             NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_ACCESS_TOKEN }}
+            # No hooks: they need mise, which this runner does not have.
+            HUSKY: 0
         steps:
             - name: Checkout release PR branch
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
