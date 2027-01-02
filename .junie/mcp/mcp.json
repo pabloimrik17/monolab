@@ -3,7 +3,7 @@
         "eslint": {
             "command": "pnpx",
             "args": [
-                "@eslint/mcp@0.3.0"
+                "@eslint/mcp@0.3.17"
             ]
         },
         "context7": {
