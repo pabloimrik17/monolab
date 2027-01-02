@@ -2,7 +2,9 @@
 
 ## Purpose
 Defines how GitHub Actions are pinned to commit SHAs and how Renovate keeps those pins up to date, staggers its pull requests and respects the release age window.
+
 ## Requirements
+
 ### Requirement: All GitHub Actions SHALL be pinned to commit SHA
 
 Toda referencia `uses:` a una GitHub Action en `.github/workflows/**/*.yml` SHALL usar un commit SHA de 40 caracteres como ref, seguido de un comentario `# vX.Y.Z` con la versión semver legible. La regla aplica por igual a actions de terceros (`nrwl/*`, `pnpm/*`, `codecov/*`, etc.) y a las actions oficiales de GitHub (`actions/*`).
@@ -54,18 +56,25 @@ Whether the preset is explicit or transitive, it SHALL hold that Renovate:
 
 ### Requirement: Renovate SHALL stagger PR creation across update types
 
-`renovate.json` SHALL define separate schedules per `matchUpdateTypes` to avoid PR spikes when cycles coincide:
+`renovate.json` SHALL define separate week-long schedules per `matchUpdateTypes` to avoid PR spikes when cycles coincide:
 
-- `patch` → first day of the month
-- `minor` → 8th day of the month every 2 months
-- `major` → 15th day of the month every 3 months
+- `patch` → days 1 to 7 of every month
+- `minor` → days 8 to 14, every 2 months
+- `major` → days 15 to 21, every 3 months
 
 Additionally, the effective `minimumReleaseAge` SHALL be at least `14 days` to reduce exposure to recently published, potentially compromised packages.
 
 #### Scenario: Schedules are staggered
 
 - **WHEN** `renovate.json` is inspected
-- **THEN** the `packageRules` with `matchUpdateTypes: ["patch"|"minor"|"major"]` have distinct `schedule` values by day/month
+- **THEN** the `packageRules` with `matchUpdateTypes: ["patch"]`, `["minor"]` and `["major"]` have the `schedule` values `["* * 1-7 * *"]`, `["* * 8-14 */2 *"]` and `["* * 15-21 */3 *"]`
+- **AND** `timezone` is `"Europe/Madrid"`
+
+#### Scenario: Scheduled runs respect the window
+
+- **WHEN** Renovate runs on its own schedule outside the window of a `patch`, `minor` or `major` update
+- **THEN** it opens no new PR for that update
+- **BUT** a request from the Dependency Dashboard or a security update is not bound by the window
 
 #### Scenario: Release age window enforced
 
@@ -90,4 +99,3 @@ El step `Set Nx SHA` en `.github/workflows/ci.yml` SHALL usar `nrwl/nx-set-shas`
 
 - **WHEN** se ejecuta el job `main` en el workflow CI
 - **THEN** el step `Set Nx SHA` completa sin error y exporta `NX_BASE` y `NX_HEAD` para los steps posteriores de `nx affected`
-
