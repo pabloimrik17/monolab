@@ -19,25 +19,27 @@
     },
     "prConcurrentLimit": 10,
     "prHourlyLimit": 2,
+    "branchConcurrentLimit": 20,
     "minimumReleaseAge": "14 days",
     "rangeStrategy": "pin",
     "osvVulnerabilityAlerts": true,
     "vulnerabilityAlerts": {
         "prHourlyLimit": 0,
-        "prConcurrentLimit": 0
+        "prConcurrentLimit": 0,
+        "branchConcurrentLimit": 0
     },
     "packageRules": [
         {
             "matchUpdateTypes": ["patch"],
-            "schedule": ["on the 1st day of the month"]
+            "schedule": ["* * 1-7 * *"]
         },
         {
             "matchUpdateTypes": ["minor"],
-            "schedule": ["on the 8th day of the month every 2 months"]
+            "schedule": ["* * 8-14 */2 *"]
         },
         {
             "matchUpdateTypes": ["major"],
-            "schedule": ["on the 15th day of the month every 3 months"]
+            "schedule": ["* * 15-21 */3 *"]
         },
         {
             "description": "Seguir versionado de Expo con ~",
