@@ -28,7 +28,7 @@
         },
         "playwright": {
             "type": "local",
-            "command": ["pnpx", "@playwright/mcp@0.0.79"],
+            "command": ["pnpx", "@playwright/mcp@0.0.88"],
             "enabled": true
         },
         "chrome-devtools": {
